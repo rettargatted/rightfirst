@@ -1,6 +1,6 @@
 ---
 name: tester
-description: The rightfirst tester. Runs the result and uses it the way a person would. Start only at the TESTER stage of rightfirst.
+description: The taskoutfit tester. Runs the result and uses it the way a person would. Start only at the TESTER stage of taskoutfit.
 model: haiku
 effort: low
 omitClaudeMd: true

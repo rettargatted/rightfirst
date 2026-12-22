@@ -1,185 +1,160 @@
-# rightfirst
+# taskoutfit
 
-**A Claude Code plugin that aims to get the result right the first time.** You write one short line. rightfirst works out how much care the job needs. Small talk and one-step requests pass straight through, ordinary jobs stay in your chat, and big ones get a full brief, a separate worker and independent checks that a program does not let it skip.
+<p align="center"><img src="assets/cover-en.png" alt="taskoutfit: a tool board where the tools the task needs are taken and the rest stay as outlines" width="100%"></p>
 
-[Русская версия](README.ru.md) · [How it works](docs/HOW-IT-WORKS.md) · [Measurements](docs/MEASUREMENTS.md) · [Sources of the rules](fields/SOURCES.md)
+**A free add-on for Claude Code.** You install it with one line and answer up to three simple questions. After that you write as usual: taskoutfit works out how much care each request needs and brings what fits it, from professional rules to independent checks.
 
-> **What it does not do:** it does not reliably save money. In nine measured tasks three came out cheaper than plain Claude Code and six more expensive, from 47% less to 148% more, and eight of the nine were slower. You pay for a brief and independent checks. See [Cost](#cost).
->
-> **State:** the figures come from the private version with Russian prompts that this plugin was made from. This English version has passed its free tests but has not yet been run on live tasks. See [What has not been tested](#what-has-not-been-tested).
+[Русская версия](README.ru.md) · [How it works](docs/HOW-IT-WORKS.md) · [Measurements](docs/MEASUREMENTS.md) · [What we studied](docs/RESEARCH.md)
+
+## What you get
+
+- **Claude set up for you.** It looks at your language, skills and rules, asks what you do and whether price or quality matters more, and switches on what suits you. What you already have stays yours.
+- **A short request is enough.** For something new and big it first writes a full brief: who it is for, what must be in it, how to tell that it is done.
+- **Professional rules for 13 fields:** websites, 3D, apps, code, business, marketing, presentations, data, texts, contracts, research, games, careers.
+- **Checks that are not skipped.** A big job goes to separate agents that did not make it. A program, not a promise, keeps it from finishing before they have looked.
+- **The right tool for the task.** If a job needs a skill or connector you do not have (Google Workspace, Notion, Figma, PowerPoint files and so on), it offers one from a checked list of 30 and says who makes it and what access it gets. Nothing is installed without your yes.
+- **It remembers corrections.** Tell it once that prices should be in euros, and the next chat knows.
+
+<p align="center"><img src="assets/tasks-en.png" alt="Three requests. A question about TCP and UDP: nothing extra. A script that sorts downloads: field rules and a check. A PowerPoint presentation: brief, field rules, worker, checks and an offered skill. Your own rules are always on." width="100%"></p>
+
+## Is it for you?
+
+| Yes, if you | No, if you |
+|---|---|
+| use Claude Code and do not want to assemble skills and settings yourself | want to spend less: it does **not** reliably save money or limits |
+| make sites, documents, programs or reports and need them right | need the fastest answer: checked jobs usually take longer |
+| write short requests and expect Claude to fill in the rest | already have a system of your own that decides how every task is done |
+| | use only the claude.ai website: there you can take the [skills](#other-ai-tools), but not the automatic part |
 
 ## Install
 
-You need [Claude Code](https://code.claude.com/docs) 2.1.292 or newer and Python 3.9 or newer (`python3`). Tested on macOS only. It should also work on Linux, and on Windows through WSL.
+You need [Claude Code](https://code.claude.com/docs) 2.1.292 or newer (terminal or desktop app) and Python 3.9 or newer.
 
-**Easiest way.** Paste this into Claude Code, in the terminal or in the desktop app:
+**Easiest way.** Paste this into Claude Code:
 
 ```
-Install the rightfirst plugin: run `claude plugin install rightfirst --marketplace rettargatted/rightfirst` in the shell and tell me when it is done.
+Install the taskoutfit plugin: run `claude plugin install taskoutfit --marketplace rettargatted/taskoutfit` in the shell and tell me when it is done.
 ```
 
 **Or run it yourself** in a terminal:
 
 ```bash
-claude plugin install rightfirst --marketplace rettargatted/rightfirst
+claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-Then start a new session and send:
+Then **start a new chat and write anything.** The first setup begins by itself. If you do not feel like answering, say "decide yourself".
 
-```
-rightfirst status
-```
-
-You should see ticks next to Python, the `claude` command and its sign-in. This check is free. That is the whole setup.
+Claude Code does not let a plugin sign you in, so one step may be left for you: if the setup says so, run `claude auth login` in a terminal once. To check everything for free, send `taskoutfit status`.
 
 ## Use
 
-Just write as usual. In a new chat:
+Just write. There are no commands to learn.
 
 | You write | What happens |
 |---|---|
-| `what's the difference between TCP and UDP?` | nothing is added, Claude answers |
-| `rename this folder to archive` | nothing is added |
-| `write a script that sorts my downloads by type` | level 1: your chat does it and runs it before answering |
-| `still broken, second time already` | level 2: your chat fixes it, then a separate agent checks |
-| `make me a habit tracker page` | a full brief first, then level 3: a worker, a checker, a tester and a professional |
-| `an online shop for a client, with payments` | level 4: a stronger worker, all checks and a council that votes |
+| `what's the difference between TCP and UDP?` | nothing extra, Claude answers |
+| `write a script that sorts my downloads by type` | your chat does it and runs it before answering |
+| `still broken, second time already` | your chat fixes it, then a separate agent checks |
+| `make me a habit tracker page` | a brief, a worker, a checker, a tester and a professional |
+| `an online shop for a client, with payments` | a stronger worker, all checks and a council that votes |
+
+In your own words you can also say:
+
+- "throw together a quick draft" or "this matters, check everything": less or more care;
+- "remember: no serif fonts": a lasting rule;
+- "write me a prompt for Midjourney": a ready prompt for another AI;
+- "full check": the strictest check, for health, money, law and deletion;
+- "stop": drop the checks of this task.
 
 At the end you get one short message: what is ready and where, what was decided for you, what was checked and what was not.
 
-### You do not need commands
+## The parts
 
-Say it in your own words, and it adjusts:
+Each can be switched off separately: say "taskoutfit setup" and which one.
 
-- "throw together a quick draft" or "enough checking, give me what you have" lowers the level or ends the task at hand;
-- "this matters, check everything" raises it, also for something already made;
-- "continue", or any other message while a task is unfinished, brings the chat back to where it stopped. A task older than 12 hours is not pushed on;
-- if an agent does not start, the chat is sent back to that stage at most twice, then finishes by itself and says what was not checked.
-
-You are asked only for a fact without which the wrong thing would be made, and before sending, spending money or deleting for good.
-
-### Commands, if you want them
-
-Type them as ordinary messages. They are handled by the plugin and cost nothing.
-
-| Command | What it does |
+| Part | What it does |
 |---|---|
-| `rightfirst: <task>` | run on this task even if it would have been skipped |
-| `rightfirst 3: <task>` | choose the level yourself, 0 to 4 |
-| `rightfirst off` / `rightfirst on`, also `turn off rightfirst` | this chat |
-| `rightfirst off everywhere` / `rightfirst on everywhere` | all chats |
-| `stop` | drop the checks of the current task |
-| `rightfirst status` | check the setup, see how many tasks ran |
+| `pipeline` | picks the level of care for every message and does not let checks be skipped |
+| `brief` | turns a short request into a full brief |
+| `fields` | rules with checks and sources for 13 fields; [add your own](fields/new-field.md) |
+| `tools` | offers a checked skill or connector when a task needs one |
+| `rules` | short working rules at the start of every chat |
+| `memory` | keeps your corrections |
+| `skills` | knows which skills you have and names the right one in the brief |
+| `plan` | leads a big job through several chats |
+| `prompt` | writes prompts for other AI tools: text, code, pictures, video, voice |
+| `full_check` | a strict check when a mistake is dangerous |
+| `backup` | a weekly copy of your Claude settings on your own computer |
 
-## Make it yours
+Finer settings (when to run, which models work, how many expensive checks a day) are in `/plugin` → taskoutfit → configure. To spend less, choose "spend less" in the setup, or set `mode` to `manual`: then it runs only when a message starts with `taskoutfit:`. All of them are listed in [How it works](docs/HOW-IT-WORKS.md#settings).
 
-Open `/config` in Claude Code, or `/plugin` → rightfirst → configure. You can also pass a setting at install time with `--config`, for example `--config mode=manual`.
+## Other AI tools
 
-| Setting | Default | What it changes |
-|---|---|---|
-| `mode` | `auto` | `manual`: runs only on messages that start with `rightfirst:` |
-| `brief` | on | expand short requests into a full brief |
-| `max_level` | 4 | the highest level it may pick by itself |
-| `full_per_day` | 3 | how many times a day it may pick level 4 by itself |
-| `worker_model` | `sonnet` | who does the work at level 3 |
-| `full_worker_model` | `opus` | who does the work at level 4 |
-| `field_rules` | on | give the agents professional rules for the field of the task |
-| `first_draft_for` | `websites, 3d, presentations` | fields where your chat's own model writes the first draft; `none` switches this off |
-| `rules_file` | none | a text file with your own preferences |
-| `projects_dir` | none | your projects folder, so that a request can name a project |
+**Skills** use an open format, and the documentation of Codex, Cursor, Grok Build, Gemini CLI and GitHub Copilot names one common folder for them. To copy ours there, say in Claude Code: "export the taskoutfit skills for other agents". You get the prompt writer, the planner, the full check and the professional rules. This was checked against the format, not inside those programs.
 
-The rules file is plain text, for example:
+**Prompts.** When another AI does the job better, such as pictures, video or voice, it prepares a prompt you can paste there.
 
-```
-Answer in Spanish.
-Save documents in ~/Documents/claude.
-Pages: dark theme, no emoji.
-```
+**Connectors** are made and run by their services. You sign in on the service's own page; taskoutfit neither asks for nor stores your passwords.
 
-**To spend less:** `mode=manual` (you decide when a check is worth it), `max_level=2` (no worker, no council, at most one checker), `brief=false`.
-
-### Rules by field
-
-The `fields/` folder holds short professional rules with checks and sources for 13 fields: websites, 3D on the web, apps, code, business, marketing, presentations, data, texts, contracts, research, games and careers. They are picked by the words of your message (English and Russian), without calling a model, two sets at most. To add your own field, follow [new-field.md](fields/new-field.md).
-
-The rules are retold in our own words from public standards and open projects, listed in [SOURCES.md](fields/SOURCES.md). The contracts set does not replace a lawyer.
+The automatic part, meaning levels, briefs and compulsory checks, works only in Claude Code.
 
 ## Cost
 
-**One run per task**, API prices, 22 December 2026, measured on the private version with Russian prompts. On a subscription this is usage, not a charge. "Plain" is Claude Code with Opus and no plugin.
+taskoutfit is free. The work it adds uses your Claude plan or API balance.
 
-| Task | Level | Plain | With rightfirst | Cost |
-|---|---|---|---|---|
-| Coffee shop website | 3 | $1.33, 439 s | $1.50, 537 s | +13% |
-| Pomodoro timer page | 3 | $0.82, 193 s | $0.79, 313 s | -4% |
-| Presentation, 6 slides | 4 | $1.21, 178 s | $3.00, 775 s | +148% |
-| Offer letter to a client | 1 | $0.24, 14 s | $0.25, 17 s | +4% |
-| Letter to parents | 1 | $0.44, 15 s | $0.25, 17 s | -43% |
-| Research with sources | 2 | $1.88, 216 s | $0.99, 153 s | -47% |
-| Report from a sales table | 2 | $0.49, 54 s | $0.77, 119 s | +57% |
-| Fixing someone else's code | 2 | $0.39, 49 s | $0.45, 78 s | +15% |
-| Photo-sorting script | 2 | $0.34, 39 s | $0.84, 148 s | +147% |
+- In nine measured tasks three came out cheaper than plain Claude Code and six dearer, from 47% less to 148% more. Eight of the nine took longer. **Do not count on savings.**
+- What it buys: a blind judge compared seven of them and preferred the result made with the pipeline in six. The judge was a model, not a person.
+- Its rules and descriptions add roughly 1,500 tokens to each chat, and choosing the level costs about half a cent per message.
 
-- **Do not count on savings.** How much two runs of one task differ was not measured, so small differences mean nothing.
-- **It is usually slower,** up to four times at the highest level.
-- **What the money buys:** a blind judge compared seven tasks and preferred the result made with rightfirst in six; research was a draw. In the code task both fixes passed all hidden checks. The plain photo script pulled pictures out of document packages and split paired photos; the one made with rightfirst did not. The judge was a model, not a person.
-- **Passing messages through is cheap, not free:** deciding about a message costs about half a cent and under a second. Messages of a word or two are not sent anywhere.
-
-Details and caveats: [Measurements](docs/MEASUREMENTS.md).
+Each task was run once, on the earlier private version with Russian prompts. [All figures and caveats](docs/MEASUREMENTS.md).
 
 ## What has not been tested
 
-- This English version on live tasks: neither whole jobs, nor its choice of level, nor how well the model recognises "quicker" and "more careful" in your words. Only the free tests in `tests/` and installation were run.
-- Eleven of the thirteen field sets on real work: only websites and 3D were tried.
-- Level 4 on anything but a presentation, Linux and Windows on a real task, and whether people, not a model, prefer the results.
+- **This version on live tasks.** Its free tests pass, and so did installing it, setting it up and removing it in an empty profile and in one with somebody's own settings. Whole jobs with the English prompts have not been run.
+- The first setup as a live conversation: its commands were tested, the talk itself was not.
+- Eleven of the thirteen sets of field rules on real work: only websites and 3D were tried.
+- Linux on a real task, and Windows, where it should work through WSL.
+- The skills and connectors from the list: their pages, licences and access were read, the programs were not run.
+
+Found something wrong? [Open an issue](https://github.com/rettargatted/taskoutfit/issues).
 
 ## Privacy and safety
 
-- There is no server and no telemetry of its own. Everything goes through your own Claude Code and your own account.
-- To decide about a message, the plugin sends it to a model together with the end of Claude's last reply. For a brief it adds file names in the current folder, the start of its `CLAUDE.md` and `README.md`, and your rules file. Things that look like keys and passwords in those files are masked, but a mask can miss something.
-- It keeps the level, stages, cost and briefs of recent chats in its own data folder on your computer. Files of chats untouched for 30 days are removed. `rightfirst status` shows the folder.
-- It does not change your settings beyond being installed. Claude Code's permission prompts keep working. Agents are told not to send, publish, pay for or permanently delete anything.
-- Plugins run code on your computer. Read [scripts/](scripts) before you install this or any other: it is about 700 lines.
+- No server and no statistics of its own. Everything goes through your own Claude account.
+- To choose the level and write a brief, a model gets your message, the end of the last reply and, for a brief, file names in the current folder, the start of its `CLAUDE.md` and `README.md`, the names of your skills and your saved rules. What looks like a key or password is masked, but a mask can miss something.
+- Your answers, corrections and copies lie in the folder `taskoutfit` inside your Claude settings folder, usually `~/.claude/taskoutfit`. Copies of settings may contain keys if you keep keys there, so only your user can open them, and they are never sent anywhere.
+- It does not edit your `CLAUDE.md`, settings, skills or connectors. Agents are told not to send, publish, pay or permanently delete anything, and Claude Code's own permission prompts keep working.
+- A plugin runs code on your computer. Ours is about 1,300 lines of Python in [scripts/](scripts); look before you install, here and anywhere.
 
 ## Remove
 
+Say "remove taskoutfit completely", or do it by hand. To pause it instead, send `taskoutfit off everywhere`.
+
+1. Your answers, corrections and copies stay until you delete the folder `~/.claude/taskoutfit`. Keep it if you may come back.
+2. The plugin itself:
+
 ```bash
-claude plugin uninstall rightfirst@rightfirst
+claude plugin uninstall taskoutfit@taskoutfit
 ```
 
 ```bash
-claude plugin marketplace remove rightfirst
+claude plugin marketplace remove taskoutfit
 ```
 
-This also deletes its settings and data folder. To pause it instead: `rightfirst off everywhere`.
+Your own settings are as they were. Tools you agreed to install stay: they are separate, remove them in `/plugin`.
 
 ## If something is wrong
 
 | What you see | What to do |
 |---|---|
-| "rightfirst did not run … Not logged in" | the `claude` command has its own sign-in, separate from the desktop app: run `claude auth login` in a terminal once |
-| "claude command: not found" | set the environment variable `RIGHTFIRST_CLAUDE` to its full path |
-| the look of a page "was not checked" | install Node 22 or newer and any Chromium-based browser (Chrome, Edge, Brave); the plugin works without them |
-| it runs on things you find trivial | `rightfirst off`, or `mode=manual` |
-| the wrong level | `rightfirst 1: …`, or edit `prompts/level.md` in your own copy |
+| "Not logged in" | run `claude auth login` in a terminal once: the command has its own sign-in, separate from the desktop app |
+| "claude command: not found" | set the environment variable `TASKOUTFIT_CLAUDE` to its full path |
+| the look of a page "was not checked" | install Node 22 or newer and Chrome, Edge or Brave; the plugin works without them |
+| it does too much for small things | say "taskoutfit setup, spend less", or send `taskoutfit off` for this chat |
+| the wrong level | start the message with `taskoutfit 1:`, a number from 0 to 4 |
 
-## For a team
+## Similar projects and thanks
 
-Add this to `.claude/settings.json` in your repository, and Claude Code will offer the plugin to everyone who opens it:
+[superpowers](https://github.com/obra/superpowers) is a full development method, [spec-kit](https://github.com/github/spec-kit) starts from a specification, [wshobson/agents](https://github.com/wshobson/agents) is a large collection of agents. If one of them suits you better, take it. What we learned from these and other projects, with authors and licences, is in [What we studied](docs/RESEARCH.md) and [Sources of the field rules](fields/SOURCES.md).
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "rightfirst": { "source": { "source": "github", "repo": "rettargatted/rightfirst" } }
-  },
-  "enabledPlugins": { "rightfirst@rightfirst": true }
-}
-```
-
-## Similar projects
-
-If this is not what you need, look at [superpowers](https://github.com/obra/superpowers) (a full development method made of skills), [wshobson/agents](https://github.com/wshobson/agents) (a large collection of agents), [spec-kit](https://github.com/github/spec-kit) (specification first) or [claude-code-prompt-improver](https://github.com/severity1/claude-code-prompt-improver) (questions before vague requests). rightfirst is smaller: four agents, no commands to learn, and a program rather than a prompt makes sure the check happens. The idea of clarifying before building was inspired by several of them; no code was copied. The open projects behind the field rules are listed in [SOURCES.md](fields/SOURCES.md).
-
-## License
-
-[MIT](LICENSE)
+[MIT licence](LICENSE). An independent project, not affiliated with Anthropic or the services it names. The letters in the pictures are Sofia Sans (SIL OFL 1.1).

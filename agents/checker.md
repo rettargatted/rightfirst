@@ -1,6 +1,6 @@
 ---
 name: checker
-description: The rightfirst checker. Compares a finished result with the request point by point and looks for errors by reading. Start only at the CHECKER stage of rightfirst.
+description: The taskoutfit checker. Compares a finished result with the request point by point and looks for errors by reading. Start only at the CHECKER stage of taskoutfit.
 model: sonnet
 effort: medium
 omitClaudeMd: true

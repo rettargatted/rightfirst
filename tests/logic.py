@@ -4,11 +4,13 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-os.environ.update(RIGHTFIRST_STATE=tempfile.mkdtemp(), RIGHTFIRST_TEST="1", RIGHTFIRST_CLAUDE="/nonexistent")
+os.environ.update(TASKOUTFIT_STATE=tempfile.mkdtemp(), CLAUDE_CONFIG_DIR=tempfile.mkdtemp(), TASKOUTFIT_TEST="1", TASKOUTFIT_CLAUDE="/nonexistent")
 for k in [k for k in os.environ if k.startswith("CLAUDE_PLUGIN_OPTION_")]:
     del os.environ[k]
 sys.path.insert(0, str(ROOT / "scripts"))
-import intake, rightfirst as r
+import home, intake, taskoutfit as r
+
+home.save({"asked": 1})  # the first setup has its own tests in tests/setup.py
 
 BAD = "**VERDICT:** ERRORS"
 
@@ -30,7 +32,7 @@ def start(level):
 
 
 def agent(who, text="VERDICT: CLEAN"):
-    return ev("a", agent_type="rightfirst:" + who, last_assistant_message=text)
+    return ev("a", agent_type="taskoutfit:" + who, last_assistant_message=text)
 
 
 def stop(**d):
@@ -47,8 +49,8 @@ for a, yes in {"CREATE BIG 1": 1, "CREATE MEDIUM 3": 0, "CREATE SMALL 0": 0, "PR
 
 # order of stages
 start(1); assert not stop() and not r.Chat("x").s["active"]
-start(2); assert "rightfirst:checker" in stop(); agent("checker", BAD); assert not stop()
-start(3); assert "rightfirst:checker" in stop(); agent("checker", BAD); assert "rightfirst:tester" in stop(); agent("tester", BAD)
+start(2); assert "taskoutfit:checker" in stop(); agent("checker", BAD); assert not stop()
+start(3); assert "taskoutfit:checker" in stop(); agent("checker", BAD); assert "taskoutfit:tester" in stop(); agent("tester", BAD)
 assert "retest" in stop(); agent("tester", BAD); assert not stop()
 # only minor points need no retest, one important point does
 start(3); agent("checker"); agent("tester", "1. [minor] a typo\n" + BAD); assert not stop()
@@ -60,7 +62,7 @@ for _ in range(3): agent("council", "for: 1")
 assert "after the council" in stop(); agent("tester"); assert not stop()
 
 # the worker cannot finish before its stages; after it the main chat runs nothing more
-start(3); agent("checker"); assert "rightfirst:tester" in agent("worker", "done")["reason"]; agent("tester"); assert agent("worker", "done") == {}
+start(3); agent("checker"); assert "taskoutfit:tester" in agent("worker", "done")["reason"]; agent("tester"); assert agent("worker", "done") == {}
 assert r.Chat("x").s["worker"] and not stop()
 # waiting is not finishing
 start(2); assert not stop(background_tasks=[{"id": "1"}]) and not stop(last_assistant_message="Two ways.\n**Which colour?**")
@@ -89,27 +91,27 @@ def live(level, age=0):
 
 
 model("NONE LOW SIMPLER"); live(3); assert "hand over what is done" in note("enough checking, give me what you have"); assert not stop()
-model("NONE LOW"); live(3); agent("checker"); assert "rightfirst:tester" in note("go on from where you stopped"); assert "rightfirst:tester" in stop()
-for t in ("continue", "да"): live(3); assert "rightfirst:checker" in note(t), t
+model("NONE LOW"); live(3); agent("checker"); assert "taskoutfit:tester" in note("go on from where you stopped"); assert "taskoutfit:tester" in stop()
+for t in ("continue", "да"): live(3); assert "taskoutfit:checker" in note(t), t
 live(3, r.OLD + 9); assert "just answer" in note("hello"); assert not stop()
-model("NONE HIGH CAREFUL"); live(1); assert "level 2" in note("this matters, check everything in there"); assert "rightfirst:checker" in stop()
+model("NONE HIGH CAREFUL"); live(1); assert "level 2" in note("this matters, check everything in there"); assert "taskoutfit:checker" in stop()
 model("LARGE LOW SIMPLER", True); live(1); t = note("throw together a quick website"); assert "level 1" in t and "BRIEF (" not in t
 model(TimeoutError()); live(1); a = ev("p", prompt="make me a website for a bakery")
 assert "level 1" in a["hookSpecificOutput"]["additionalContext"] and "could not choose" in a["systemMessage"]
 intake.ask_model, intake.worth, intake.draft = real
-for t, off in {"rightfirst off": 1, "rightfirst on": 0, "turn off rightfirst": 1, "turn rightfirst on": 0, "disable rightfirst.": 1, "Enable rightfirst!": 0,
-               "отключи конвейер": 1, "включи rightfirst": 0}.items():
+for t, off in {"taskoutfit off": 1, "taskoutfit on": 0, "turn off taskoutfit": 1, "turn taskoutfit on": 0, "disable taskoutfit.": 1, "Enable taskoutfit!": 0,
+               "отключи конвейер": 1, "включи taskoutfit": 0}.items():
     assert "this chat" in ev("p", prompt=t).get("reason", ""), t; assert r.Chat("x").s["off"] == bool(off), t
-for t in ("rightfirst off the shelf", "turn on rightfirst in the slides", "why is rightfirst off"): assert not r.SWITCH.match(t), t
+for t in ("taskoutfit off the shelf", "turn on taskoutfit in the slides", "why is taskoutfit off"): assert not r.SWITCH.match(t), t
 ev("p", prompt="stop")
 
 # commands answer without a model (there is none here)
-assert "off in this chat" in ev("p", prompt="rightfirst off")["reason"] and ev("p", prompt="make me a big website please") == {}
+assert "off in this chat" in ev("p", prompt="taskoutfit off")["reason"] and ev("p", prompt="make me a big website please") == {}
 assert "on in this chat" in ev("p", prompt="конвейер вкл")["reason"]
-assert "off in all" in ev("p", prompt="rightfirst off everywhere")["reason"] and "still off" in ev("p", prompt="rightfirst on")["reason"]
-assert "on in all" in ev("p", prompt="rightfirst on everywhere")["reason"]
-assert "claude command: not found" in ev("p", prompt="rightfirst status")["reason"]
-for quiet in ("/help", "<task-notification>x", "yes", "ok", "rightfirst 0: rename the folder", "rightfirst:"):
+assert "off in all" in ev("p", prompt="taskoutfit off everywhere")["reason"] and "still off" in ev("p", prompt="taskoutfit on")["reason"]
+assert "on in all" in ev("p", prompt="taskoutfit on everywhere")["reason"]
+assert "claude command: not found" in ev("p", prompt="taskoutfit status")["reason"]
+for quiet in ("/help", "<task-notification>x", "yes", "ok", "taskoutfit 0: rename the folder", "taskoutfit:"):
     assert ev("p", prompt=quiet) == {}, quiet
 
 # settings
@@ -117,20 +119,20 @@ os.environ["CLAUDE_PLUGIN_OPTION_MODE"] = "manual"; assert ev("p", prompt="make 
 os.environ["CLAUDE_PLUGIN_OPTION_BRIEF"] = "false"
 told = lambda msg: ev("p", prompt=msg)["hookSpecificOutput"]["additionalContext"]
 task_file = lambda text: Path(text.split("TASK IN FILE (read it whole first): ")[1].split("\n")[0]).read_text(encoding="utf-8")
-light, second, heavy = (told(f"rightfirst {n}: make me a landing page") for n in (1, 2, 3))
-assert "do it yourself in this chat" in light and "rightfirst:worker" not in light and "websites.md" in light and "`rightfirst:checker`" not in light
-assert "`rightfirst:checker` once" in second and "{" not in light + second + heavy
+light, second, heavy = (told(f"taskoutfit {n}: make me a landing page") for n in (1, 2, 3))
+assert "do it yourself in this chat" in light and "taskoutfit:worker" not in light and "websites.md" in light and "`taskoutfit:checker`" not in light
+assert "`taskoutfit:checker` once" in second and "{" not in light + second + heavy
 assert 'model "sonnet"' in heavy and "websites.md" not in heavy  # the worker gets the rules from the file, the chat does not pay for them
 task = task_file(heavy); assert "make me a landing page" in task and "websites.md" in task
 check = Path(task.split("FOR THE CHECKERS: ")[1].strip()); assert "| LCP, CLS |" in check.read_text(encoding="utf-8")
-assert "FIRST DRAFT READY" in heavy and "FIRST DRAFT READY" not in light + told("rightfirst 3: write a telegram bot")
-os.environ["CLAUDE_PLUGIN_OPTION_FIRST_DRAFT_FOR"] = "none"; assert "FIRST DRAFT READY" not in told("rightfirst 3: make me a landing page")
+assert "FIRST DRAFT READY" in heavy and "FIRST DRAFT READY" not in light + told("taskoutfit 3: write a telegram bot")
+os.environ["CLAUDE_PLUGIN_OPTION_FIRST_DRAFT_FOR"] = "none"; assert "FIRST DRAFT READY" not in told("taskoutfit 3: make me a landing page")
 del os.environ["CLAUDE_PLUGIN_OPTION_FIRST_DRAFT_FOR"]
-os.environ["CLAUDE_PLUGIN_OPTION_FIELD_RULES"] = "false"; assert "FIELD RULES" not in task_file(told("rightfirst 3: make me a landing page"))
+os.environ["CLAUDE_PLUGIN_OPTION_FIELD_RULES"] = "false"; assert "FIELD RULES" not in task_file(told("taskoutfit 3: make me a landing page"))
 del os.environ["CLAUDE_PLUGIN_OPTION_FIELD_RULES"]
 os.environ["CLAUDE_PLUGIN_OPTION_WORKER_MODEL"] = "haiku"; assert 'model "haiku"' in r.orders(3) and 'model "opus"' in r.orders(4)
-rules = Path(os.environ["RIGHTFIRST_STATE"]) / "rules.md"; rules.write_text("Metric units. api_key = abcdef123456")
-os.environ["CLAUDE_PLUGIN_OPTION_RULES_FILE"] = str(rules); assert str(rules) in told("rightfirst 1: make me a page") and str(rules) in task_file(told("rightfirst 3: make me a page"))
+rules = Path(os.environ["TASKOUTFIT_STATE"]) / "rules.md"; rules.write_text("Metric units. api_key = abcdef123456")
+os.environ["CLAUDE_PLUGIN_OPTION_RULES_FILE"] = str(rules); assert str(rules) in told("taskoutfit 1: make me a page") and str(rules) in task_file(told("taskoutfit 3: make me a page"))
 ctx = intake.known("x", str(ROOT), "", str(rules)); assert "Metric units" in ctx and "abcdef" not in ctx and "CURRENT PROJECT" in ctx
 
 # old chats are removed, fresh ones stay
@@ -139,14 +141,14 @@ assert not old.exists() and (r.STATE / "chats/x").exists()
 
 # six agents finishing at the same moment, as real processes: no mark is lost
 start(4)
-ps = [subprocess.Popen([sys.executable, str(ROOT / "scripts/rightfirst.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(6)]
-for p in ps: p.stdin.write(json.dumps(dict(hook_event_name="SubagentStop", session_id="x", agent_type="rightfirst:council", last_assistant_message="x"))); p.stdin.close()
+ps = [subprocess.Popen([sys.executable, str(ROOT / "scripts/taskoutfit.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(6)]
+for p in ps: p.stdin.write(json.dumps(dict(hook_event_name="SubagentStop", session_id="x", agent_type="taskoutfit:council", last_assistant_message="x"))); p.stdin.close()
 for p in ps: p.wait()
 assert len(r.Chat("x").s["done"]) == 6, r.Chat("x").s["done"]
 
 # a broken input or a missing model lets the message through
-for bad, says in (("not json", "goes on as usual"), (json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="y", prompt="rightfirst: make me a page")), "could not choose")):
-    p = subprocess.run([sys.executable, str(ROOT / "scripts/rightfirst.py")], input=bad, capture_output=True, text=True)
+for bad, says in (("not json", "goes on as usual"), (json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="y", prompt="taskoutfit: make me a page")), "could not choose")):
+    p = subprocess.run([sys.executable, str(ROOT / "scripts/taskoutfit.py")], input=bad, capture_output=True, text=True)
     assert p.returncode == 0 and says in p.stdout, p
 
 # the worker's copy of the stages is the same as the file for the main chat

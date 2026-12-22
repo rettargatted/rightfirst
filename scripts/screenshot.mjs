@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
 const [bin, url, folder, js, after] = process.argv.slice(2);
-const home = mkdtempSync(join(tmpdir(), 'rightfirst-'));
+const home = mkdtempSync(join(tmpdir(), 'taskoutfit-'));
 // Inside Claude Code's sandbox the browser cannot start its own one; go without it for local pages only.
 const local = /^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(url);
 const p = spawn(bin, ['--headless', ...(local ? ['--no-sandbox'] : []), '--use-mock-keychain', '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + home, 'about:blank']);

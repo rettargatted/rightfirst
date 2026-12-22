@@ -10,13 +10,13 @@ import {pathToFileURL} from 'node:url';
 const [page, folder] = process.argv.slice(2);
 if (!page) { console.log('node measure.mjs <page> [folder for screenshots]'); process.exit(2); }
 const H = homedir(), app = n => `/Applications/${n}.app/Contents/MacOS/${n}`, shell = '*/{headless_shell,chrome-headless-shell}';
-const own = process.env.RIGHTFIRST_BROWSER ?? '';
+const own = process.env.TASKOUTFIT_BROWSER ?? '';
 const bin = [own.replace(/^~/, H), ...globSync([join(H, 'Library/Caches/ms-playwright/chromium*', shell), join(H, '.cache/ms-playwright/chromium*', shell), join(H, '.cache/puppeteer/chrome-headless-shell/*/*/chrome-headless-shell')]),
   app('Google Chrome'), app('Chromium'), app('Microsoft Edge'), app('Brave Browser'), '/usr/bin/google-chrome', '/usr/bin/chromium', '/opt/pw-browsers/chromium'].find(x => x && existsSync(x));
-if (!bin) { console.log('No browser found: set RIGHTFIRST_BROWSER to the path of a Chromium-based one. The page was not checked.'); process.exit(3); }
+if (!bin) { console.log('No browser found: set TASKOUTFIT_BROWSER to the path of a Chromium-based one. The page was not checked.'); process.exit(3); }
 
 const url = /^(https?|file):/.test(page) ? page : pathToFileURL(resolve(page)).href;
-const home = mkdtempSync(join(tmpdir(), 'rightfirst-'));
+const home = mkdtempSync(join(tmpdir(), 'taskoutfit-'));
 // Inside Claude Code's sandbox the browser cannot start its own one; go without it for local pages only.
 const local = /^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(url);
 const p = spawn(bin, ['--headless', ...(local ? ['--no-sandbox'] : []), '--use-mock-keychain', '--hide-scrollbars', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', '--user-data-dir=' + home, 'about:blank']);

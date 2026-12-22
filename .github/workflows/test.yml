@@ -16,4 +16,5 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python3 tests/logic.py
+      - run: python3 tests/setup.py
       - run: python3 tests/fields.py

@@ -46,4 +46,4 @@ The choice of field rules is free and is tested on 144 messages in `tests/fields
 
 ## Measure it yourself
 
-`/usage` in Claude Code shows the total use. `rightfirst status` shows how many tasks ran and what sorting and briefs cost.
+`/usage` in Claude Code shows the total use. `taskoutfit status` shows how many tasks ran and what sorting and briefs cost.

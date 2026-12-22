@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import intake, rightfirst as r
+import intake, taskoutfit as r
 
 CASES = [  # message, allowed levels, brief needed (None: not checked)
     ("What's the difference between TCP and UDP?", {0}, False),

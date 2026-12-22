@@ -1,12 +1,12 @@
 {
-  "name": "rightfirst",
-  "description": "The rightfirst plugin for Claude Code",
-  "owner": { "name": "rightfirst contributors" },
+  "name": "taskoutfit",
+  "description": "The taskoutfit plugin for Claude Code",
+  "owner": { "name": "taskoutfit contributors" },
   "plugins": [
     {
-      "name": "rightfirst",
+      "name": "taskoutfit",
       "source": "./",
-      "description": "Brief, delegate, check: a cost-aware work pipeline for Claude Code"
+      "description": "Sets Claude Code up for you, then picks the rules, skills, agents and checks each task needs"
     }
   ]
 }

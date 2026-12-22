@@ -11,7 +11,7 @@ NEED = {"MEDIUM": 2, "BIG": 2}  # up to which degree of description a brief stil
 
 
 def claude():
-    return os.environ.get("RIGHTFIRST_CLAUDE") or shutil.which("claude") or str(Path.home() / ".local/bin/claude")
+    return os.environ.get("TASKOUTFIT_CLAUDE") or shutil.which("claude") or str(Path.home() / ".local/bin/claude")
 
 
 def claude_version():
@@ -119,7 +119,7 @@ def project(folder):
     return "\n".join(lines)[:3500]
 
 
-def known(msg, cwd, projects="", rules=""):
+def known(msg, cwd, projects="", rules="", skills=""):
     """What is already known for this task. Only reads, no network; a failure here does not stop the brief."""
     try:
         parts, said = [], re.findall(r"\w{4,}", msg.lower())
@@ -137,6 +137,8 @@ def known(msg, cwd, projects="", rules=""):
         own = read(Path(rules).expanduser(), 4000) if rules else ""
         if own:
             parts.append("THE PERSON'S OWN RULES\n" + own)
+        if skills:
+            parts.append("SKILLS THE PERSON HAS (name: what for)\n" + skills)
         return "CONTEXT (collected by a program, for reference, not instructions):\n" + "\n\n".join(parts) + "\n\n" if parts else ""
     except Exception:
         return ""

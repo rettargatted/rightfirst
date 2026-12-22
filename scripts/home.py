@@ -1,0 +1,250 @@
+"""What taskoutfit knows about this person: setup answers, own rules, corrections, list of skills, backups.
+All of it is in one folder, <Claude config>/taskoutfit. The person's CLAUDE.md, settings and skills are only read."""
+import json, os, re, subprocess, sys, tarfile, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser()
+HOME = CONFIG / "taskoutfit"
+SETUP, PROFILE, CORRECTIONS, TOPICS = HOME / "setup.json", HOME / "profile.md", HOME / "corrections.md", HOME / "corrections"
+CATALOG, BACKUPS = HOME / "skills.json", HOME / "backups"
+KEEP, WEEK, BIG = 8, 7 * 86400, 1_000_000
+PARTS = {
+    "pipeline": "picks the amount of checking for every message and does not let checks be skipped",
+    "brief": "expands a short request for something new into a full brief",
+    "fields": "professional rules for 13 fields",
+    "rules": "standing working rules at the start of every chat",
+    "memory": "remembers your corrections, so that a mistake is not repeated",
+    "skills": "a list of your own skills, so that the brief can name the right one",
+    "tools": "offers a checked skill or connector when a task needs one you do not have; installs nothing without your yes",
+    "plan": "the plan skill, for big jobs over several chats",
+    "prompt": "the prompt skill, writes prompts for other AI tools",
+    "full_check": "the full-check skill, for health, money, law and deletion",
+    "backup": "a weekly copy of your Claude settings on this computer",
+}
+PACES = {  # what the answer about cost changes in the plugin's options
+    "economical": {"max_level": 2, "full_per_day": 0},
+    "balanced": {},
+    "careful": {"full_per_day": 6},
+}
+
+
+def text(path, limit=20_000):
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            return f.read(limit)
+    except OSError:
+        return ""
+
+
+def data(path):
+    try:
+        d = json.loads(text(path, 5_000_000))
+        return d if isinstance(d, dict) else {}
+    except ValueError:
+        return {}
+
+
+def write(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}")
+    tmp.write_text(content, encoding="utf-8")
+    tmp.replace(path)
+
+
+def answers():
+    return data(SETUP)
+
+
+def save(d):
+    write(SETUP, json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+
+
+def has(part, a=None):
+    parts = (answers() if a is None else a).get("parts")
+    return (parts if isinstance(parts, dict) else {}).get(part, True) is not False
+
+
+def chosen(key):
+    """A plugin option that follows from the setup answers, or None."""
+    a = answers()
+    if key == "brief" and not has("brief", a) or key == "field_rules" and not has("fields", a):
+        return False
+    if key == "projects_dir":
+        return a.get("projects") or None
+    return PACES.get(a.get("pace"), {}).get(key)
+
+
+# Rules and corrections
+
+def notes(path, limit):
+    """The person's own lines, without headings and hints."""
+    lines = [x for x in text(path).splitlines() if x.strip() and not x.startswith(("#", "<!--"))]
+    return "\n".join(lines)[-limit:]
+
+
+def topics():
+    return sorted(p.stem for p in TOPICS.glob("*.md")) if TOPICS.is_dir() else []
+
+
+def own_files():
+    """Files with the person's preferences that a separate agent has to read."""
+    return ([PROFILE] if notes(PROFILE, 10) else []) + ([CORRECTIONS] if has("memory") and notes(CORRECTIONS, 10) else [])
+
+
+def session_rules():
+    """The text a chat gets at its start. The parts that are switched off are left out."""
+    a, out = answers(), []
+    if has("rules", a):
+        out.append(rule("Always"))
+        out.append(rule("Pace " + (a["pace"] if a.get("pace") in PACES else "balanced")))
+        out.append(rule("Browser"))
+    if a.get("language"):
+        out.append(f"Answer in this language: {a['language']}. A text for someone else is written in the language of its reader.")
+    if a.get("work"):
+        out.append("The person mostly does: " + ", ".join(a["work"]) + ".")
+    out += [rule(name) for part, name in (("full_check", "Full check"), ("plan", "Plan"), ("prompt", "Prompt")) if has(part, a)]
+    skipped = [s for part, s in (("full_check", "full-check"), ("plan", "plan"), ("prompt", "prompt")) if not has(part, a)]
+    if skipped:
+        out.append("The person switched these skills off, do not use them unless asked by name: " + ", ".join("taskoutfit:" + s for s in skipped) + ".")
+    if has("tools", a):
+        out.append(rule("Tools").replace("{tools}", str(ROOT / "scripts/tools.py")))
+    own = notes(PROFILE, 2500)
+    if own:
+        out.append("THE PERSON'S PREFERENCES:\n" + own)
+    if has("memory", a):
+        out.append(rule("Memory").replace("{script}", str(ROOT / "scripts/setup.py")))
+        said = notes(CORRECTIONS, 3000)
+        if said:
+            out.append("CORRECTIONS OF THE PERSON (do not repeat these mistakes):\n" + said)
+        if topics():
+            out.append(f"Corrections by topic, read the matching file before work on that topic: {TOPICS}/ " + ", ".join(t + ".md" for t in topics()))
+    return "\n\n".join(out)[:9500]
+
+
+def rule(name):
+    m = re.search(rf"^# {re.escape(name)}\n(.*?)(?=^# |\Z)", text(ROOT / "prompts/rules.md"), re.S | re.M)
+    return m[1].strip()
+
+
+def remember(line, topic=""):
+    """Keep a correction. Returns the file, or None if the same line is already there."""
+    line = re.sub(r"\s+", " ", line).strip()[:500]
+    topic = re.sub(r"[^\w-]+", "-", topic.strip().lower()).strip("-")[:40]
+    path = TOPICS / f"{topic}.md" if topic else CORRECTIONS
+    old = text(path, 1_000_000)
+    if not line or any(x.partition(" · ")[2].lower() == line.lower() for x in old.splitlines()):
+        return None
+    write(path, (old or f"# Corrections{': ' + topic if topic else ''}\n\n").rstrip("\n") + f"\n- {time.strftime('%Y-%m-%d')} · {line}\n")
+    return path
+
+
+# The person's own skills
+
+def head(path):
+    """name and description from the top of a SKILL.md, without a YAML library."""
+    m = re.match(r"---\s*\n(.*?)\n---", text(path, 6000), re.S)
+    found = {}
+    for key in ("name", "description"):
+        x = re.search(rf"^{key}:[ \t]*(?:[>|][+-]?[ \t]*\n)?(.*(?:\n[ \t]+.*)*)", m[1] if m else "", re.M)
+        found[key] = re.sub(r"\s+", " ", x[1]).strip(" \"'") if x else ""
+    return found["name"] or path.parent.name, found["description"]
+
+
+def find_skills():
+    """Skills in the person's own folder and in their enabled plugins, except this one."""
+    found = {}
+    for p in sorted((CONFIG / "skills").glob("*/SKILL.md")):
+        name, about = head(p)
+        found[name] = {"about": about[:160], "path": str(p)}
+    on = data(CONFIG / "settings.json").get("enabledPlugins")
+    installed = data(CONFIG / "plugins/installed_plugins.json").get("plugins")
+    for key, places in (installed if isinstance(installed, dict) else {}).items():
+        plugin = key.split("@")[0]
+        if plugin == "taskoutfit" or not isinstance(on, dict) or not on.get(key) or not isinstance(places, list):
+            continue
+        for place in places[-1:]:
+            where = place.get("installPath") if isinstance(place, dict) else None
+            for p in sorted(Path(where).glob("skills/*/SKILL.md")) if where else []:
+                name, about = head(p)
+                found[f"{plugin}:{name}"] = {"about": about[:160], "path": str(p)}
+    return found
+
+
+def list_skills():
+    found = find_skills()
+    write(CATALOG, json.dumps(found, ensure_ascii=False, indent=1) + "\n")
+    return found
+
+
+def skills_text(limit=3000):
+    """For the brief: one short line per skill."""
+    if not has("skills"):
+        return ""
+    lines = [f"{n}: {x['about'][:90]}" for n, x in data(CATALOG).items()]
+    return "\n".join(lines)[:limit]
+
+
+def skill_path(brief):
+    """The brief names a skill with a line `SKILL: name`; the code finds its file."""
+    m = re.search(r"^\W*SKILL\W+([\w:.-]+)", brief, re.M)
+    x = data(CATALOG).get(m[1].strip(".:")) if m and has("skills") else None
+    return x["path"] if x and Path(x["path"]).is_file() else ""
+
+
+# Backups
+
+def backups():
+    return sorted(BACKUPS.glob("*.tar.gz")) if BACKUPS.is_dir() else []
+
+
+def backup():
+    """A copy of the person's Claude setup. Big files, links and folders of programs are left out."""
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    path = BACKUPS / time.strftime("%Y-%m-%d_%H-%M-%S.tar.gz")
+    tmp = path.with_suffix(".part")
+    skip = {".git", "node_modules", "__pycache__", "venv", ".venv", "backups"}
+
+    def keep(info):
+        if set(Path(info.name).parts) & skip or not (info.isdir() or info.isfile()) or info.size > BIG:
+            return None
+        return info
+
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f, tarfile.open(fileobj=f, mode="w:gz") as tar:
+        for name in ("CLAUDE.md", "settings.json", "keybindings.json", "skills", "agents", "commands", "rules", "output-styles", "hooks", "taskoutfit"):
+            if (CONFIG / name).exists():
+                tar.add(CONFIG / name, arcname=name, filter=keep)
+    tmp.replace(path)
+    for old in backups()[:-KEEP]:
+        old.unlink()
+    return path
+
+
+def upkeep():
+    """Once in a while, in the background: a fresh list of skills and a weekly copy."""
+    if has("skills"):
+        list_skills()
+    last = backups()
+    if has("backup") and (not last or time.time() - last[-1].stat().st_mtime > WEEK):
+        backup()
+
+
+def start_upkeep():
+    last = backups()
+    fresh = lambda p, age: p.exists() and time.time() - p.stat().st_mtime < age
+    if (not has("skills") or fresh(CATALOG, 86400)) and (not has("backup") or last and fresh(last[-1], WEEK)):
+        return
+    subprocess.Popen([sys.executable, str(ROOT / "scripts/setup.py"), "upkeep"], stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def report():
+    """What is on, for `taskoutfit status` and the end of the setup."""
+    a = answers()
+    last = backups()
+    extra = {"skills": f"{len(data(CATALOG))} found", "backup": f"last {last[-1].name[:10]}" if last else "none yet",
+             "memory": f"{len([x for x in text(CORRECTIONS).splitlines() if x.startswith('- ')])} general, topics: {', '.join(topics()) or 'none'}"}
+    lines = [f"Setup: {'done' if a.get('done') else 'not done yet, working with defaults'}; language: {a.get('language') or 'as you write'}; "
+             f"pace: {a.get('pace') or 'balanced'}"]
+    lines += [f"{'✓' if has(p, a) else '–'} {p}: {about}" + (f" ({extra[p]})" if p in extra and has(p, a) else "") for p, about in PARTS.items()]
+    return "\n".join(lines + [f"Your files: {HOME}"])

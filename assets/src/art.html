@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>taskoutfit pictures</title>
+<!-- Source of the pictures in assets/. Made by make.mjs in this folder. ?p=cover or ?p=tasks, &l=en or &l=ru -->
+<style>
+@font-face{font-family:X;src:url(x.ttf);font-weight:1 1000}
+@font-face{font-family:C;src:url(c.ttf);font-weight:1 1000}
+:root{--board:#17456b;--hole:#0e3352;--paint:#7fa6c4;--white:#f4f7f9;--on:#ffc21a;--ink:#0b2538}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;font-family:C;color:var(--white);background:var(--board) radial-gradient(circle,var(--hole) 3.2px,transparent 3.8px) 0 0/32px 32px}
+svg{overflow:visible;display:block}
+.t{fill:none;stroke:var(--paint);stroke-width:3;stroke-dasharray:7 6;stroke-linejoin:round;stroke-linecap:round}
+.t .d{display:none}
+.on .t{fill:var(--on);stroke:var(--on);stroke-dasharray:none;filter:drop-shadow(5px 8px 0 #0a2a44)}
+.on .t .d{display:block;fill:none;stroke:var(--ink);stroke-width:4}
+.on .t .f{display:block;fill:var(--ink);stroke:none}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.slot b{font-weight:600;color:var(--paint);text-align:center;white-space:nowrap;background:var(--board);padding:0 8px}
+.slot.on b{color:var(--white)}
+/* cover */
+#cover{height:640px;padding:64px 0 0 64px;position:relative;overflow:hidden}
+#cover h1{font:800 184px/.86 X;letter-spacing:-2px}
+#cover p{font-size:37px;line-height:1.24;font-weight:500;width:500px;margin-top:34px;background:var(--board);box-shadow:0 0 0 10px var(--board)}
+#cover .rack{position:absolute;right:56px;top:62px;width:560px;display:grid;grid-template-columns:repeat(3,1fr);row-gap:34px}
+#cover .slot{height:236px}#cover .slot b{font-size:25px;margin-top:16px}
+/* tasks */
+#tasks{padding:44px 56px 40px}
+.row{display:grid;grid-template-columns:400px 1fr;gap:36px;align-items:center;padding:26px 0}
+.row+.row{border-top:3px solid var(--paint)}
+.row q{quotes:none;display:block;background:var(--white);color:var(--ink);font-size:29px;line-height:1.2;font-weight:600;padding:18px 22px;border-radius:4px}
+.row em{display:block;font-style:normal;font-size:25px;line-height:1.25;margin-top:14px;color:var(--white);background:var(--board);font-weight:500}
+.row .rack{display:grid;grid-template-columns:repeat(6,1fr)}
+.row .slot{height:166px}.row .slot b{font-size:20px;margin-top:12px;padding:0 3px}
+</style><body><script>
+const T={ // each tool: size of its drawing, silhouette, details
+ brief:[110,140,'<path d="M8 22h28v-8h12a8 8 0 0 1 14 0h12v8h28v112H8z"/><path class="d" d="M28 58h54M28 80h54M28 102h34"/><path class="d f" d="M36 14h38v18H36z"/>'],
+ rules:[140,140,'<path fill-rule="evenodd" d="M10 6v126h126zM36 70v36h36z"/><path class="d" d="M10 30h10M10 48h10M10 66h10M10 84h10M10 102h10M40 132v-10M58 132v-10M76 132v-10M94 132v-10"/>'],
+ worker:[140,140,'<path d="M22 12h66c16 0 28 8 36 22l-10 4c-6-6-12-8-20-8H82v100a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8V46H22z"/><path class="d" d="M58 46h24M58 84h24"/>'],
+ check:[130,140,'<path fill-rule="evenodd" d="M54 6a46 46 0 1 0 25 85l32 40a9 9 0 0 0 14-12L94 80A46 46 0 0 0 54 6zm0 17a29 29 0 1 1 0 58 29 29 0 0 1 0-58z"/><path class="d" d="M42 53l9 9 16-19" style="stroke:#ffc21a;stroke-width:7"/>'],
+ plug:[110,140,'<path d="M30 6h12v30h26V6h12v30h16v30a41 41 0 0 1-32 40v30H46v-30a41 41 0 0 1-32-40V36h16z"/><path class="d" d="M14 54h82M46 118h18"/>'],
+ memory:[120,140,'<path fill-rule="evenodd" d="M60 4l42 34v98H18V38zM60 28a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path class="d" d="M36 70h48M36 90h48M36 110h30"/>']};
+const W={en:{brief:'brief',rules:'field rules',worker:'worker',check:'check',plug:'connector',memory:'your rules',
+  tag:'Sets Claude Code up for you, then picks the rules, skills, agents and checks each task needs.',
+  rows:[['What’s the difference between TCP and UDP?','Nothing extra. Claude just answers.',''],
+   ['Write a script that sorts my downloads by type','Small job: your chat does it and runs it before answering.','rules check'],
+   ['Make a PowerPoint presentation for our coffee shop','Big job: brief, worker, separate checks. Offers a checked skill for PowerPoint files.','brief rules worker check plug']]},
+ ru:{brief:'бриф',rules:'правила сферы',worker:'исполнитель',check:'проверка',plug:'коннектор',memory:'ваши правила',
+  tag:'Настраивает Claude Code под вас и подбирает к каждой задаче правила, навыки, агентов и проверки.',
+  rows:[['Чем TCP отличается от UDP?','Ничего лишнего: Claude просто отвечает.',''],
+   ['Напиши скрипт, который разложит загрузки по типам','Небольшая работа: чат делает сам и запускает перед ответом.','rules check'],
+   ['Сделай презентацию PowerPoint для нашей кофейни','Большая работа: бриф, исполнитель, отдельные проверки. Предложит проверенный навык для файлов PowerPoint.','brief rules worker check plug']]}};
+const q=new URLSearchParams(location.search),p=q.get('p')||'cover',l=q.get('l')||'en',w=W[l];document.documentElement.lang=l;
+const slot=(n,on,h,name)=>`<div class="slot ${on?'on':''}"><svg height="${h}" width="${T[n][0]*h/140}" viewBox="0 0 ${T[n][0]} 140"><g class="t">${T[n][2]}</g></svg><b>${name||w[n]}</b></div>`;
+document.body.innerHTML=p==='cover'?`<div id="cover"><h1>task<br>outfit</h1><p>${w.tag}</p><div class="rack">${Object.keys(T).map(n=>slot(n,'brief rules check memory'.includes(n),168)).join('')}</div></div>`
+ :`<div id="tasks">${w.rows.map(([a,b,on])=>`<div class="row"><div><q>${a}</q><em>${b}</em></div><div class="rack">${Object.keys(T).map(n=>slot(n,n==='memory'||on.split(' ').includes(n),104,n==='plug'?(l==='ru'?'навык':'skill'):'')).join('')}</div></div>`).join('')}</div>`;
+</script>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""rightfirst for Claude Code. One script on three hook events:
-UserPromptSubmit: pick a level, write the brief; SubagentStop: record a stage; Stop: do not let the work end early.
+"""taskoutfit for Claude Code. One script on four hook events:
+SessionStart: give the chat the person's rules; UserPromptSubmit: pick a level, write the brief; SubagentStop: record a stage; Stop: do not let the work end early.
 If anything here fails, the message goes through unchanged."""
 import contextlib, datetime, json, os, re, shutil, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -8,11 +8,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import intake
+import home, intake
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
-STATE = Path(os.environ.get("RIGHTFIRST_STATE") or os.environ.get("CLAUDE_PLUGIN_DATA") or ROOT / "state")
+STATE = Path(os.environ.get("TASKOUTFIT_STATE") or os.environ.get("CLAUDE_PLUGIN_DATA") or ROOT / "state")
 MAX_BLOCKS = 8    # guard against an endless loop
 SAME = 2          # returns to one and the same stage; no progress means the agent is broken, the chat finishes by itself
 OLD = 12 * 3600   # an unfinished task older than this is not forced on
@@ -25,22 +25,28 @@ LEVELS = {        # how many runs of each agent a level needs at most
     4: dict(name="full with council", checker=1, tester=3, council=3),
 }
 
-NAME = r"(?:rightfirst|конвейер)"
+NAME = r"(?:taskoutfit|конвейер)"
 TURN = r"(?:(?:turn|switch)\s+)?(?:on|off)|enable|disable|вкл\w*|выкл\w*|откл\w*"
 SWITCH = re.compile(rf"^(?:{NAME}\s+(?:{TURN})|(?:{TURN})\s+{NAME}|(?:turn|switch)\s+{NAME}\s+(?:on|off))"
                     r"(?P<all>\s+(?:everywhere|in all chats|везде|во всех чатах))?[\s.!]*$", re.I)
 INFO = re.compile(rf"^{NAME}(\s+(?:status|help|статус|помощь))?[\s.!?]*$", re.I)
+SETUP = re.compile(rf"^(?:{NAME}\s+(?:setup|set up|настрой\w*)|(?:set\s*up|remove|uninstall|export|настро\w+|удали\w*|перенеси)\s+(?:the\s+)?(?:(?:skills|навыки)\s+)?{NAME})\b", re.I)
+KEEP = re.compile(r"^(?:remember|запомни)\s*:\s*(\S.*)$", re.I | re.S)
 FORCE = re.compile(rf"^{NAME}\s*([0-4])?\s*:\s*", re.I)
 STOP = re.compile(r"^(stop|cancel|enough|no checks|стоп|хватит|отмена|достаточно|без проверки)[\s.!]*$", re.I)
 SHORT_REPLY = re.compile(r"^(yes|no|ok|okay|go|go on|start|continue|thanks|thank you|да|нет|ок|окей|давай|делай|начинай|продолжай|спасибо)[\s!.+]*$", re.I)
 WORK = {"NONE": 0, "SMALL": 0, "NORMAL": 1, "LARGE": 3}
 
 
+NOTE = ""  # the offer of the first setup, goes out together with whatever this message gets
+
+
 def option(key, default):
-    """A value from the plugin's settings; an empty or broken one gives the default."""
+    """A value from the plugin's settings; one left at its default gives way to the answers of the first setup."""
     v = (os.environ.get("CLAUDE_PLUGIN_OPTION_" + key.upper()) or "").strip()
-    if not v:
-        return default
+    if not v or v.lower() == str(default).lower():
+        own = home.chosen(key)
+        return default if own is None else own
     if isinstance(default, bool):
         return v.lower() in ("true", "1", "yes", "on")
     if isinstance(default, int):
@@ -52,6 +58,13 @@ def option(key, default):
 
 
 def out(obj=None):
+    global NOTE
+    if NOTE and not (obj or {}).get("decision"):
+        note, NOTE = NOTE, ""
+        home.save({**home.answers(), "asked": int(time.time())})  # offered once, never again
+        obj = obj or {}
+        more = (obj.get("hookSpecificOutput") or {}).get("additionalContext", "")
+        obj["hookSpecificOutput"] = {"hookEventName": "UserPromptSubmit", "additionalContext": note + ("\n\n" + more if more else "")}
     if obj:
         print(json.dumps(obj, ensure_ascii=False))
     sys.exit(0)
@@ -99,6 +112,21 @@ def field_rules(text):
         return []
 
 
+def offer(text):
+    """At most one tool from the checked list that this message needs and the person lacks; each is offered once."""
+    if NOTE or not home.has("tools"):
+        return ""
+    try:
+        import tools
+        t = tools.needed(text)
+        if not t:
+            return ""
+        tools.offered(t["name"])
+        return section("Offer").replace("{offer}", tools.describe(t))
+    except Exception:  # an extra: if it breaks, work goes on without it
+        return ""
+
+
 def write_task(folder, text, brief, rules):
     """The worker reads the task from a file: the chat does not spend its expensive tokens on retelling it."""
     now = int(time.time())
@@ -114,8 +142,8 @@ def write_task(folder, text, brief, rules):
 
 def own_rules():
     own = option("rules_file", "")
-    ok = own and Path(own).expanduser().is_file()
-    return f"THE PERSON'S OWN RULES (read before you start): {Path(own).expanduser()}" if ok else ""
+    files = ([Path(own).expanduser()] if own and Path(own).expanduser().is_file() else []) + home.own_files()
+    return "THE PERSON'S OWN RULES (read before you start): " + ", ".join(map(str, files)) if files else ""
 
 
 def rules_line(rules):
@@ -139,18 +167,18 @@ def missing(s):
     c, d = LEVELS[s["level"]], s["done"]
     runs = lambda who: [x for x in d if x[0] == who]
     if len(runs("checker")) < c["checker"]:
-        return "CHECKER: start rightfirst:checker"
+        return "CHECKER: start taskoutfit:checker"
     t = runs("tester")
     if not t and c["tester"]:
-        return "TESTER: start rightfirst:tester"
+        return "TESTER: start taskoutfit:tester"
     if t and t[-1][1] == "errors" and len(t) < c["tester"]:
-        return "TESTER found errors: fix them and start a new rightfirst:tester for a retest"
+        return "TESTER found errors: fix them and start a new taskoutfit:tester for a retest"
     n = len(runs("council"))
     if n < c["council"]:
-        return f"COUNCIL: {n} of {c['council']} have spoken, start the remaining rightfirst:council"
+        return f"COUNCIL: {n} of {c['council']} have spoken, start the remaining taskoutfit:council"
     if c["council"]:
         if n < c["council"] * 2 - 1:  # one vote may get lost, there is a majority anyway
-            return "VOTE: start three rightfirst:council with the word VOTE and the merged list"
+            return "VOTE: start three taskoutfit:council with the word VOTE and the merged list"
         last = max(i for i, x in enumerate(d) if x[0] == "council")
         if not any(x[0] == "tester" for x in d[last:]) and len(t) < c["tester"] + 1:
             return "TESTER after the council: apply what was accepted and send the result for the last test"
@@ -212,10 +240,10 @@ def status(chat):
     ok = lambda good, text: ("✓ " if good else "✗ ") + text
     version = intake.claude_version()
     depth = os.environ.get("CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH", "")
-    lines = ["rightfirst: " + ("off everywhere" if (STATE / "off").exists() else "off in this chat" if chat.s.get("off") else "on")
+    lines = ["taskoutfit: " + ("off everywhere" if (STATE / "off").exists() else "off in this chat" if chat.s.get("off") else "on")
              + f", mode {option('mode', 'auto')}, brief {'on' if option('brief', True) else 'off'}", "",
              ok(sys.version_info >= (3, 9), f"Python {sys.version.split()[0]} (3.9 or newer)"),
-             ok(version, f"claude command: {version or 'not found; set RIGHTFIRST_CLAUDE to its full path'}")]
+             ok(version, f"claude command: {version or 'not found; set TASKOUTFIT_CLAUDE to its full path'}")]
     if version:
         lines.append(ok(intake.signed_in(), "claude command is signed in (if not: run `claude auth login` in a terminal)"))
     if depth in ("0", "1"):
@@ -230,11 +258,13 @@ def status(chat):
     lines += ["", f"Tasks: {len(starts)}" + "".join(f", level {n}: {sum(r['level'] == n for r in starts)}" for n in LEVELS),
               f"Finished: {len(ends)}, with a stage skipped: {sum(bool(r['skipped']) for r in ends)}, sent back to a stage: {sum(r['blocks'] for r in ends)} times",
               f"Sorting and briefs: ${sum(r['usd'] or 0 for r in spent):.2f} in {len(spent)} calls (API prices; the agents' own cost is in /usage)",
-              f"Data: {STATE}", "",
+              f"Data: {STATE}", "", home.report(), "",
               "No commands are needed: say \"quick draft\", \"check everything\" or \"continue\" in your own words. If you want them anyway:",
-              "rightfirst: <task>     run on this task      rightfirst 3: <task>   choose the level, 0-4",
-              "rightfirst off | on    this chat             add \"everywhere\"       all chats",
-              "stop                   drop the checks of the current task"]
+              "taskoutfit: <task>     run on this task      taskoutfit 3: <task>   choose the level, 0-4",
+              "taskoutfit off | on    this chat             add \"everywhere\"       all chats",
+              "stop                   drop the checks of the current task",
+              "remember: <rule>       keep a rule for all chats",
+              "taskoutfit setup       the setup questions again"]
     return "\n".join(lines)
 
 
@@ -257,7 +287,24 @@ def go_on(chat):
     out()
 
 
+def on_session(data, sid):
+    """A new, resumed or compacted chat: the person's rules. Their files are only read, nothing of theirs is edited."""
+    if (STATE / "off").exists():
+        out()
+    result, rules = {}, home.session_rules()
+    if rules:
+        result["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": rules}
+    if data.get("source") == "startup" and not home.answers().get("asked"):
+        result["systemMessage"] = "taskoutfit is installed and already works. With your first message it will ask up to three short questions to fit itself to you."
+    try:
+        home.start_upkeep()
+    except OSError:
+        pass
+    out(result)
+
+
 def on_prompt(data, sid):
+    global NOTE
     msg = (data.get("prompt") or "").strip()
     if not msg or msg[0] in "/!#" or (msg[0] in "<[" and not msg.startswith("<pasted_content")):
         out()  # commands and messages from Claude Code itself
@@ -271,8 +318,15 @@ def on_prompt(data, sid):
         else:
             s["off"] = turn_off
             chat.save()
-        note = " It is still off everywhere: rightfirst on everywhere." if not turn_off and off.exists() else ""
-        say(f"rightfirst is {'off' if turn_off else 'on'} {'in all chats' if m['all'] else 'in this chat'}.{note}")
+        note = " It is still off everywhere: taskoutfit on everywhere." if not turn_off and off.exists() else ""
+        say(f"taskoutfit is {'off' if turn_off else 'on'} {'in all chats' if m['all'] else 'in this chat'}.{note}")
+    m = KEEP.match(msg)
+    if m:
+        path = home.remember(m[1])
+        say(f"Saved for all new chats: {path}" if path else "This is already saved.")
+    if SETUP.match(msg):
+        home.save({**home.answers(), "asked": int(time.time())})
+        tell("The person wants to change, export or remove taskoutfit. Use the skill taskoutfit:setup now and do what their message says.")
     if INFO.match(msg):
         say(status(chat))
     if STOP.match(msg):
@@ -281,6 +335,10 @@ def on_prompt(data, sid):
             chat.save()
         out()
     if s.get("off") or off.exists():
+        out()
+    if not home.answers().get("asked"):
+        NOTE = section("First setup")
+    if not home.has("pipeline"):
         out()
 
     force = FORCE.match(msg)
@@ -315,7 +373,7 @@ def on_prompt(data, sid):
             level, why = b.result()
         except Exception as e:
             level, why = 1, f"failed: {type(e).__name__}"
-            failed = f"rightfirst could not choose a level ({type(e).__name__}), work goes on without it. To check the setup: rightfirst status"
+            failed = f"taskoutfit could not choose a level ({type(e).__name__}), work goes on without it. To check the setup: taskoutfit status"
     if why.endswith("SIMPLER"):
         need = False  # they want it quick: no long brief
         if level == 0 and s.get("active"):
@@ -337,7 +395,7 @@ def on_prompt(data, sid):
     brief = ""
     if need:
         content = (f"MODE: {'FOLLOW-UP' if reply else 'NEW'}\nWORKING FOLDER: {data.get('cwd', '')}\n"
-                   + intake.known(text, data.get("cwd"), option("projects_dir", ""), option("rules_file", ""))
+                   + intake.known(text, data.get("cwd"), option("projects_dir", ""), option("rules_file", "") or str(home.PROFILE), home.skills_text())
                    + (f"LAST REPLY OF CLAUDE:\n{reply}\n\n" if reply else "") + f"MESSAGE OF THE PERSON:\n{text}")
         try:
             kind, body = intake.draft(content, ask)
@@ -348,8 +406,10 @@ def on_prompt(data, sid):
                      "and only then start. They may answer in any words. If you ask in text, make the last line a question ending with a question mark.\n" + body)
         elif kind.startswith("BRIEF") and body:
             task, _, notes = body.partition("---DECISIONS---")
+            skill = home.skill_path(task)
             brief = ("BRIEF (expanded from the person's message; if it contradicts their words, their words win):\n" + task.strip()
-                     + "\n\nDECIDED FOR THE PERSON (name the main ones in the summary):\n" + (notes.strip() or "nothing"))
+                     + "\n\nDECIDED FOR THE PERSON (name the main ones in the summary):\n" + (notes.strip() or "nothing")
+                     + (f"\n\nTHE PERSON'S SKILL FOR THIS (read it and work by it): {skill}" if skill else ""))
     made, task, rules = bool(brief), "", field_rules(text)
     if level >= HEAVY:
         task = write_task(chat.dir, text, brief, rules)
@@ -360,8 +420,9 @@ def on_prompt(data, sid):
     chat.save()
     journal(what="start", chat=sid, level=level, labels=why, brief=made, fields=[n for n, _, _ in rules])
     tidy()
-    tell(f"RIGHTFIRST, level {level} ({LEVELS[level]['name']}).{note}\n\n" + (shown + "\n\n" if shown else "")
-         + orders(level, task, [n for n, _, _ in rules]), **({"systemMessage": failed} if failed else {}))
+    extra = offer(text)
+    tell(f"TASKOUTFIT, level {level} ({LEVELS[level]['name']}).{note}\n\n" + (shown + "\n\n" if shown else "")
+         + orders(level, task, [n for n, _, _ in rules]) + ("\n\n" + extra if extra else ""), **({"systemMessage": failed} if failed else {}))
 
 
 def refuse(chat, need):
@@ -372,12 +433,12 @@ def refuse(chat, need):
         return
     s.update(blocks=s["blocks"] + 1, need=need, same=same)
     chat.save()
-    out({"decision": "block", "reason": f"rightfirst: a stage is not done. {need}. If the agent does not start or crashed, check this yourself, "
+    out({"decision": "block", "reason": f"taskoutfit: a stage is not done. {need}. If the agent does not start or crashed, check this yourself, "
          "finish the work and name what was not checked in the summary; do not ask the person about it."})
 
 
 def on_agent(data, sid):
-    m = re.search(r"^rightfirst:(worker|checker|tester|council)$", data.get("agent_type") or "")
+    m = re.search(r"^taskoutfit:(worker|checker|tester|council)$", data.get("agent_type") or "")
     if not m:
         out()
     with locked(sid):
@@ -426,13 +487,13 @@ def on_stop(data, sid):
 
 def main():
     data = json.load(sys.stdin)
-    if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli" and not os.environ.get("RIGHTFIRST_TEST"):
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli" and not os.environ.get("TASKOUTFIT_TEST"):
         out()  # leave scripted `claude -p` runs alone
     sid = re.sub(r"[^\w-]", "", data.get("session_id") or "")
     if not sid:
         out()
     STATE.mkdir(parents=True, exist_ok=True)
-    {"UserPromptSubmit": on_prompt, "SubagentStop": on_agent, "Stop": on_stop}[data["hook_event_name"]](data, sid)
+    {"SessionStart": on_session, "UserPromptSubmit": on_prompt, "SubagentStop": on_agent, "Stop": on_stop}[data["hook_event_name"]](data, sid)
 
 
 if __name__ == "__main__":
@@ -441,4 +502,4 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:
-        out({"systemMessage": f"rightfirst did not run ({type(e).__name__}: {str(e)[:100]}), work goes on as usual."})
+        out({"systemMessage": f"taskoutfit did not run ({type(e).__name__}: {str(e)[:100]}), work goes on as usual."})

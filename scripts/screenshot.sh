@@ -5,7 +5,7 @@
 [ $# -ge 2 ] || { echo 'usage: screenshot.sh <file or address> <folder> ["JS"] ["JS after reload"]'; exit 2; }
 node -e 'process.exit(process.versions.node.split(".")[0] < 22 ? 1 : 0)' 2>/dev/null ||
   { echo "no Node 22 or newer for screenshots: the look was not checked, say so"; exit 3; }
-B="$RIGHTFIRST_BROWSER"
+B="$TASKOUTFIT_BROWSER"
 for x in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "/Applications/Chromium.app/Contents/MacOS/Chromium" \
   "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
   "$(command -v google-chrome || command -v chromium || command -v chromium-browser)" \

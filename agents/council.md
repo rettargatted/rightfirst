@@ -1,6 +1,6 @@
 ---
 name: council
-description: A member of the rightfirst council. Looks at an already working result in a given role and proposes what to keep, improve, remove or add. Start only at the COUNCIL stage of rightfirst.
+description: A member of the taskoutfit council. Looks at an already working result in a given role and proposes what to keep, improve, remove or add. Start only at the COUNCIL stage of taskoutfit.
 model: sonnet
 effort: medium
 omitClaudeMd: true

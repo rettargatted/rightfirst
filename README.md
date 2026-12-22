@@ -47,7 +47,18 @@ Just write as usual. In a new chat:
 
 At the end you get one short message: what is ready and where, what was decided for you, what was checked and what was not.
 
-### Commands
+### You do not need commands
+
+Say it in your own words, and it adjusts:
+
+- "throw together a quick draft" or "enough checking, give me what you have" lowers the level or ends the task at hand;
+- "this matters, check everything" raises it, also for something already made;
+- "continue", or any other message while a task is unfinished, brings the chat back to where it stopped. A task older than 12 hours is not pushed on;
+- if an agent does not start, the chat is sent back to that stage at most twice, then finishes by itself and says what was not checked.
+
+You are asked only for a fact without which the wrong thing would be made, and before sending, spending money or deleting for good.
+
+### Commands, if you want them
 
 Type them as ordinary messages. They are handled by the plugin and cost nothing.
 
@@ -55,7 +66,7 @@ Type them as ordinary messages. They are handled by the plugin and cost nothing.
 |---|---|
 | `rightfirst: <task>` | run on this task even if it would have been skipped |
 | `rightfirst 3: <task>` | choose the level yourself, 0 to 4 |
-| `rightfirst off` / `rightfirst on` | this chat |
+| `rightfirst off` / `rightfirst on`, also `turn off rightfirst` | this chat |
 | `rightfirst off everywhere` / `rightfirst on everywhere` | all chats |
 | `stop` | drop the checks of the current task |
 | `rightfirst status` | check the setup, see how many tasks ran |
@@ -118,7 +129,7 @@ Details and caveats: [Measurements](docs/MEASUREMENTS.md).
 
 ## What has not been tested
 
-- This English version on live tasks: neither whole jobs nor its choice of level. Only the free tests in `tests/` and installation were run.
+- This English version on live tasks: neither whole jobs, nor its choice of level, nor how well the model recognises "quicker" and "more careful" in your words. Only the free tests in `tests/` and installation were run.
 - Eleven of the thirteen field sets on real work: only websites and 3D were tried.
 - Level 4 on anything but a presentation, Linux and Windows on a real task, and whether people, not a model, prefer the results.
 

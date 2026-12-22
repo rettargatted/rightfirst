@@ -30,5 +30,5 @@ If the person's files are moved, changed or deleted: name in the order what lies
 A fix after the check does not make the text or the report longer: the new takes the place of the weak. If "short" was asked for, remove reservations, small numbers and extra sources, even correct ones.
 
 # Summary
-One short message in the person's language: what is ready and where it is; what was decided for them and is easy to change (up to 3 points); what was not checked or not fixed. Do not retell the stages or the agents. Last line: what was checked and what was not. Do not end with an offer or a question.
-If you cannot go on without the person (no access, no consent, or a decision that changes the goal), make the last line one question to them, ending with a question mark. A limit, time or price is not such a reason.
+One short message in the person's language: what is ready and where it is; what was decided for them and is easy to change (up to 3 points); what was not checked or not fixed. Do not retell the stages or the agents, do not name rightfirst's commands or inner words and do not ask the person to type them. Last line: what was checked and what was not. Do not end with an offer or a question.
+If you cannot go on without the person (no access, no consent, or a decision that changes the goal), make the last line one question to them, ending with a question mark. A limit, time or price is not such a reason. The level, continuing, a failed agent and anything easy to change you decide yourself.

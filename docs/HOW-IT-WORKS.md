@@ -23,7 +23,7 @@ flowchart TD
 ```
 
 1. **`UserPromptSubmit`** runs before Claude sees your message. Commands (`/…`), very short replies ("ok", "continue") and Claude Code's own notifications are let through at once, with no model call. For the rest, two questions are asked at the same time:
-   - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. The code, not the model, turns the labels into a level.
+   - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. If you said how to run the work (quicker, or more carefully), it adds a third, which lowers or raises the level. The code, not the model, turns the labels into a level.
    - *Is a brief worth it?* A quick filter drops the obvious cases, a precise one labels the kind of request, its size and how much you have already described. A brief is written only for something new, of at least medium size, that you left mostly open. If the thing cannot be made without facts only you know, you get up to three questions instead.
    - *Which field is it?* `scripts/fields.py` picks up to two sets of professional rules from `fields/` by the words of the message. No model is called for this. The agents get the paths and check the result against the "Checks" table of each set.
 2. **The work.** At levels 1 and 2 your chat does it itself: for a small job, starting an agent costs more than it saves. At levels 3 and 4 it is done by the `worker` agent. It starts with an almost empty context, so each of its steps is cheaper than the same step in a long chat. Your chat passes the request on with a short decision about the look, and reports the result. For a new website, 3D scene or presentation (setting `first_draft_for`) your chat's own model writes the first draft in one go, and the worker checks and finishes it.
@@ -51,7 +51,9 @@ The checking agents do not see the worker's reasoning. They get your request, th
 
 ## Safety limits
 
-- A task can be sent back at most 8 times, then it is let through.
+- A task is sent back to one and the same stage at most twice and at most 8 times in all, then the chat finishes by itself and names what was not checked.
+- If the choice of level fails, level 1 is used and you see a short notice. If the brief fails, the work goes on without it.
+- A message sent while a task is unfinished reminds the chat what is left. After 12 hours it only mentions the old task.
 - If anything in the script fails (no network, a changed format, a bug), your message goes through unchanged and you see one line saying so.
 - Level 4 is picked automatically at most 3 times a day by default; after that level 3 is used.
 - Scripted `claude -p` runs are left alone.

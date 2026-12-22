@@ -2,7 +2,7 @@
 
 Measured on 22 December 2026 with Claude Code 2.1.355 on macOS. Costs are API prices reported by Claude Code; on a subscription they are usage, not a charge.
 
-**Read this first.** All figures on this page were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation. The English plugin itself has only been through free tests, not through live tasks. Every row is **one run**, and the spread between two runs of the same task was not measured.
+**Read this first.** All figures on this page were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has only been through free tests, not through live tasks. Every row is **one run**, and the spread between two runs of the same task was not measured.
 
 ## Whole tasks
 
@@ -32,7 +32,7 @@ Four errors were planted in a finished thing. In three runs the tester found 3, 
 
 ## Choosing the level
 
-30 of 31 test messages got the expected level, at about $0.005 and 0.7 s each. One expectation was corrected after the run. The wording about the cost of a mistake was changed after that and has not been measured again. `tests/levels.py` checks a small set in English, Spanish and Russian for about $0.10; it has not been run on the current version.
+30 of 31 test messages got the expected level, at about $0.005 and 0.7 s each. One expectation was corrected after the run. The wording about the cost of a mistake was changed after that and has not been measured again. `tests/levels.py` checks a small set in English, Spanish and Russian for about $0.10; it has not been run on the current version. The third label ("quicker", "more careful") has been tested only in code, with the model's answers substituted.
 
 The choice of field rules is free and is tested on 144 messages in `tests/fields.py`. The messages were also used while writing the patterns, so expect mistakes on others.
 

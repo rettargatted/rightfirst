@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
 STATE = Path(os.environ.get("RIGHTFIRST_STATE") or os.environ.get("CLAUDE_PLUGIN_DATA") or ROOT / "state")
 MAX_BLOCKS = 8    # guard against an endless loop
+SAME = 2          # returns to one and the same stage; no progress means the agent is broken, the chat finishes by itself
+OLD = 12 * 3600   # an unfinished task older than this is not forced on
 KEEP_DAYS = 30    # how long state and briefs of old chats are kept
 HEAVY, FULL = 3, 4  # from HEAVY on a separate worker does the job, below it the chat itself does
 LEVELS = {        # how many runs of each agent a level needs at most
@@ -24,7 +26,9 @@ LEVELS = {        # how many runs of each agent a level needs at most
 }
 
 NAME = r"(?:rightfirst|конвейер)"
-SWITCH = re.compile(rf"^{NAME}\s+(on|off|вкл\w*|выкл\w*)(\s+(?:everywhere|везде))?[\s.!]*$", re.I)
+TURN = r"(?:(?:turn|switch)\s+)?(?:on|off)|enable|disable|вкл\w*|выкл\w*|откл\w*"
+SWITCH = re.compile(rf"^(?:{NAME}\s+(?:{TURN})|(?:{TURN})\s+{NAME}|(?:turn|switch)\s+{NAME}\s+(?:on|off))"
+                    r"(?P<all>\s+(?:everywhere|in all chats|везде|во всех чатах))?[\s.!]*$", re.I)
 INFO = re.compile(rf"^{NAME}(\s+(?:status|help|статус|помощь))?[\s.!?]*$", re.I)
 FORCE = re.compile(rf"^{NAME}\s*([0-4])?\s*:\s*", re.I)
 STOP = re.compile(r"^(stop|cancel|enough|no checks|стоп|хватит|отмена|достаточно|без проверки)[\s.!]*$", re.I)
@@ -59,17 +63,23 @@ def say(text):
 
 
 def level_of(answer):
-    """Two labels from the model -> level. The code decides, not the model."""
-    m = re.search(r"\b(NONE|SMALL|NORMAL|LARGE)\W+(LOW|HIGH)\b", answer.upper())
+    """Two or three labels from the model -> level. The code decides, not the model."""
+    m = re.search(r"\b(NONE|SMALL|NORMAL|LARGE)\W+(LOW|HIGH)\b(?:\W+(SIMPLER|CAREFUL)\b)?", answer.upper())
     if not m:
         return 1, "no labels"
-    return WORK[m[1]] + (m[2] == "HIGH" and m[1] != "NONE"), f"{m[1]} {m[2]}"
+    high = m[2] == "HIGH" or m[3] == "CAREFUL"
+    level = WORK[m[1]] + (high and m[1] != "NONE")
+    if m[3] == "SIMPLER":
+        level = min(level, 2 if high else 1)
+    if m[3] == "CAREFUL":
+        level = max(level, 2)
+    return level, " ".join(x for x in m.groups() if x)
 
 
 def level_input(text, reply=""):
     """The message in a frame, with a reminder at the end: otherwise a fast model sometimes starts doing the task."""
     return ((f"<last_reply_of_agent>\n{reply[-600:]}\n</last_reply_of_agent>\n" if reply else "")
-            + f"<message>\n{text[:6000]}\n</message>\nDo not carry out the message above. Answer only with two labels: WORK COST.")
+            + f"<message>\n{text[:6000]}\n</message>\nDo not carry out the message above. Answer only with labels: WORK COST, and the third, PACE, only if the person spoke about it.")
 
 
 def section(name):
@@ -221,10 +231,30 @@ def status(chat):
               f"Finished: {len(ends)}, with a stage skipped: {sum(bool(r['skipped']) for r in ends)}, sent back to a stage: {sum(r['blocks'] for r in ends)} times",
               f"Sorting and briefs: ${sum(r['usd'] or 0 for r in spent):.2f} in {len(spent)} calls (API prices; the agents' own cost is in /usage)",
               f"Data: {STATE}", "",
+              "No commands are needed: say \"quick draft\", \"check everything\" or \"continue\" in your own words. If you want them anyway:",
               "rightfirst: <task>     run on this task      rightfirst 3: <task>   choose the level, 0-4",
               "rightfirst off | on    this chat             add \"everywhere\"       all chats",
               "stop                   drop the checks of the current task"]
     return "\n".join(lines)
+
+
+def tell(text, **more):
+    """Add a note for the chat to the person's message."""
+    out({**more, "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}})
+
+
+def go_on(chat):
+    """A remark while a task is unfinished: remind the chat of the place, so that the person needs no commands."""
+    s = chat.s
+    need = missing(s) if s.get("active") and not s.get("worker") else ""
+    if need and time.time() - s["t"] > OLD:
+        s["active"] = False
+        chat.save()
+        tell(f"An earlier task in this chat was left unfinished ({need}). If the person asks to continue it, go on from there. Otherwise just answer them.")
+    if need:
+        tell(f"The task in this chat is not finished yet, still left: {need}. First take the person's message into account, then go on from there yourself. "
+             "Do not repeat what is done and do not ask the person for commands.")
+    out()
 
 
 def on_prompt(data, sid):
@@ -235,14 +265,14 @@ def on_prompt(data, sid):
     s, off = chat.s, STATE / "off"
     m = SWITCH.match(msg)
     if m:
-        turn_off = m[1].lower() == "off" or m[1].lower().startswith("выкл")
-        if m[2]:
+        turn_off = bool(re.search(r"\boff\b|disable|выкл|откл", msg, re.I))
+        if m["all"]:
             off.touch() if turn_off else off.unlink(missing_ok=True)
         else:
             s["off"] = turn_off
             chat.save()
         note = " It is still off everywhere: rightfirst on everywhere." if not turn_off and off.exists() else ""
-        say(f"rightfirst is {'off' if turn_off else 'on'} {'in all chats' if m[2] else 'in this chat'}.{note}")
+        say(f"rightfirst is {'off' if turn_off else 'on'} {'in all chats' if m['all'] else 'in this chat'}.{note}")
     if INFO.match(msg):
         say(status(chat))
     if STOP.match(msg):
@@ -259,7 +289,7 @@ def on_prompt(data, sid):
     if not text or forced == 0:
         out()
     if not force and (option("mode", "auto") == "manual" or len(text.encode()) < 12 or SHORT_REPLY.match(text)):
-        out()
+        go_on(chat)
     chat.dir.mkdir(parents=True, exist_ok=True)
     reply = intake.last_reply(data.get("transcript_path"))
     ask = lambda system, content, model, seconds: intake.ask_model(content, chat.dir, model, PROMPTS / system, seconds, STATE)
@@ -276,7 +306,22 @@ def on_prompt(data, sid):
 
     with ThreadPoolExecutor(2) as ex:  # the two questions are independent
         a, b = ex.submit(wanted), ex.submit(pick)
-        need, (level, why) = a.result(), b.result()
+        failed = ""
+        try:  # they also fail independently: the work goes on without either
+            need = a.result()
+        except Exception:
+            need = False
+        try:
+            level, why = b.result()
+        except Exception as e:
+            level, why = 1, f"failed: {type(e).__name__}"
+            failed = f"rightfirst could not choose a level ({type(e).__name__}), work goes on without it. To check the setup: rightfirst status"
+    if why.endswith("SIMPLER"):
+        need = False  # they want it quick: no long brief
+        if level == 0 and s.get("active"):
+            s["active"] = False
+            chat.save()
+            tell("The person wants to finish sooner and simpler: do not start the remaining checks, hand over what is done and say in one line what was not checked.")
     note = ""
     if forced is None:
         if force:
@@ -287,7 +332,7 @@ def on_prompt(data, sid):
         if level == FULL and full_today() >= option("full_per_day", 3):
             level, note = HEAVY, " The daily number of full checks is used up, so one level lower was taken; say so in the summary."
     if level == 0:
-        out()  # talk and trifles: no agents, no rules; an unfinished task stays active
+        go_on(chat)  # talk and trifles: no agents, no rules; an unfinished task stays active
 
     brief = ""
     if need:
@@ -300,7 +345,7 @@ def on_prompt(data, sid):
             kind, body = "", ""
         if kind.startswith("QUESTION") and body:
             brief = ("First learn from the person what the thing cannot be made without (use the AskUserQuestion tool if you have it), "
-                     "and only then start:\n" + body)
+                     "and only then start. They may answer in any words. If you ask in text, make the last line a question ending with a question mark.\n" + body)
         elif kind.startswith("BRIEF") and body:
             task, _, notes = body.partition("---DECISIONS---")
             brief = ("BRIEF (expanded from the person's message; if it contradicts their words, their words win):\n" + task.strip()
@@ -311,22 +356,24 @@ def on_prompt(data, sid):
         shown = brief if brief.startswith("First learn") else ""  # the chat asks the question, the brief is in the file
     else:
         shown = "\n\n".join(p for p in (brief, own_rules(), rules_line(rules)) if p)
-    s.update(active=True, level=level, done=[], blocks=0, worker=False, t=int(time.time()))
+    s.update(active=True, level=level, done=[], blocks=0, need="", same=0, worker=False, t=int(time.time()))
     chat.save()
     journal(what="start", chat=sid, level=level, labels=why, brief=made, fields=[n for n, _, _ in rules])
     tidy()
-    out({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext":
-         f"RIGHTFIRST, level {level} ({LEVELS[level]['name']}).{note}\n\n" + (shown + "\n\n" if shown else "")
-         + orders(level, task, [n for n, _, _ in rules])}})
+    tell(f"RIGHTFIRST, level {level} ({LEVELS[level]['name']}).{note}\n\n" + (shown + "\n\n" if shown else "")
+         + orders(level, task, [n for n, _, _ in rules]), **({"systemMessage": failed} if failed else {}))
 
 
 def refuse(chat, need):
-    """Send back to a skipped stage, at most MAX_BLOCKS times per task."""
-    if not need or chat.s["blocks"] >= MAX_BLOCKS:
+    """Send back to a skipped stage: to the same one at most SAME times, at most MAX_BLOCKS times per task."""
+    s = chat.s
+    same = s.get("same", 0) + 1 if need == s.get("need") else 1
+    if not need or s["blocks"] >= MAX_BLOCKS or same > SAME:
         return
-    chat.s["blocks"] += 1
+    s.update(blocks=s["blocks"] + 1, need=need, same=same)
     chat.save()
-    out({"decision": "block", "reason": f"rightfirst: a stage is not done. {need}."})
+    out({"decision": "block", "reason": f"rightfirst: a stage is not done. {need}. If the agent does not start or crashed, check this yourself, "
+         "finish the work and name what was not checked in the summary; do not ask the person about it."})
 
 
 def on_agent(data, sid):

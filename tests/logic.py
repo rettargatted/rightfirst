@@ -39,7 +39,8 @@ def stop(**d):
 
 # labels -> level
 for a, n in {"NONE LOW": 0, "NONE HIGH": 0, "SMALL LOW": 0, "SMALL HIGH": 1, "NORMAL LOW": 1, "NORMAL HIGH": 2, "LARGE LOW": 3,
-             "LARGE HIGH": 4, "no idea": 1}.items():
+             "LARGE HIGH": 4, "no idea": 1, "LARGE LOW SIMPLER": 1, "LARGE HIGH SIMPLER": 2, "NONE LOW SIMPLER": 0, "SMALL LOW SIMPLER": 0,
+             "NONE HIGH CAREFUL": 2, "NORMAL LOW CAREFUL": 2, "LARGE LOW, CAREFUL": 4}.items():
     assert r.level_of(a)[0] == n, a
 for a, yes in {"CREATE BIG 1": 1, "CREATE MEDIUM 3": 0, "CREATE SMALL 0": 0, "PROJECT BIG 0": 1, "FIX SMALL 0": 0, "hm": 0}.items():
     assert intake.need_brief(a) == bool(yes), a
@@ -69,7 +70,38 @@ ev("p", prompt="stop"); assert not stop()
 # the guard against an endless loop
 start(2); n = 0
 while stop(): n += 1
-assert n == r.MAX_BLOCKS
+assert n == r.SAME and not r.Chat("x").s["active"]  # the agent does not start: the chat finishes by itself
+
+# control in ordinary words; the model is replaced
+real = intake.ask_model, intake.worth, intake.draft
+note = lambda t: ev("p", prompt=t).get("hookSpecificOutput", {}).get("additionalContext", "")
+
+
+def model(mark, need=False):
+    def ask(*a):
+        if isinstance(mark, Exception): raise mark
+        return mark
+    intake.ask_model, intake.worth, intake.draft = ask, lambda *a: need, lambda *a: ("BRIEF", "make it")
+
+
+def live(level, age=0):
+    start(level); c = r.Chat("x"); c.s["t"] = int(time.time()) - age; c.save()
+
+
+model("NONE LOW SIMPLER"); live(3); assert "hand over what is done" in note("enough checking, give me what you have"); assert not stop()
+model("NONE LOW"); live(3); agent("checker"); assert "rightfirst:tester" in note("go on from where you stopped"); assert "rightfirst:tester" in stop()
+for t in ("continue", "да"): live(3); assert "rightfirst:checker" in note(t), t
+live(3, r.OLD + 9); assert "just answer" in note("hello"); assert not stop()
+model("NONE HIGH CAREFUL"); live(1); assert "level 2" in note("this matters, check everything in there"); assert "rightfirst:checker" in stop()
+model("LARGE LOW SIMPLER", True); live(1); t = note("throw together a quick website"); assert "level 1" in t and "BRIEF (" not in t
+model(TimeoutError()); live(1); a = ev("p", prompt="make me a website for a bakery")
+assert "level 1" in a["hookSpecificOutput"]["additionalContext"] and "could not choose" in a["systemMessage"]
+intake.ask_model, intake.worth, intake.draft = real
+for t, off in {"rightfirst off": 1, "rightfirst on": 0, "turn off rightfirst": 1, "turn rightfirst on": 0, "disable rightfirst.": 1, "Enable rightfirst!": 0,
+               "отключи конвейер": 1, "включи rightfirst": 0}.items():
+    assert "this chat" in ev("p", prompt=t).get("reason", ""), t; assert r.Chat("x").s["off"] == bool(off), t
+for t in ("rightfirst off the shelf", "turn on rightfirst in the slides", "why is rightfirst off"): assert not r.SWITCH.match(t), t
+ev("p", prompt="stop")
 
 # commands answer without a model (there is none here)
 assert "off in this chat" in ev("p", prompt="rightfirst off")["reason"] and ev("p", prompt="make me a big website please") == {}
@@ -113,9 +145,9 @@ for p in ps: p.wait()
 assert len(r.Chat("x").s["done"]) == 6, r.Chat("x").s["done"]
 
 # a broken input or a missing model lets the message through
-for bad in ("not json", json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="y", prompt="rightfirst: make me a page"))):
+for bad, says in (("not json", "goes on as usual"), (json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="y", prompt="rightfirst: make me a page")), "could not choose")):
     p = subprocess.run([sys.executable, str(ROOT / "scripts/rightfirst.py")], input=bad, capture_output=True, text=True)
-    assert p.returncode == 0 and "goes on as usual" in p.stdout, p
+    assert p.returncode == 0 and says in p.stdout, p
 
 # the worker's copy of the stages is the same as the file for the main chat
 assert (ROOT / "prompts/stages.md").read_text(encoding="utf-8").strip() in (ROOT / "agents/worker.md").read_text(encoding="utf-8")

@@ -1,0 +1,75 @@
+{
+  "name": "rightfirst",
+  "version": "0.1.0",
+  "description": "Works out what you meant, gives big jobs to a small-context agent, and does not let them finish until they have been checked. Small jobs stay in your chat, trivial messages pass straight through.",
+  "author": { "name": "rightfirst contributors" },
+  "license": "MIT",
+  "keywords": ["pipeline", "subagents", "verification", "prompting", "hooks"],
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "When to run",
+      "description": "auto: rightfirst looks at every message and decides. manual: it runs only when a message starts with \"rightfirst:\".",
+      "options": ["auto", "manual"],
+      "default": "auto"
+    },
+    "brief": {
+      "type": "boolean",
+      "title": "Expand short requests",
+      "description": "Turn a short request for something new into a full brief before work starts.",
+      "default": true
+    },
+    "max_level": {
+      "type": "number",
+      "title": "Highest level picked automatically",
+      "description": "1 on its own, 2 plus one checker, 3 worker with checks, 4 full with a council. You can still ask for level 4 by hand.",
+      "min": 1,
+      "max": 4,
+      "default": 4
+    },
+    "full_per_day": {
+      "type": "number",
+      "title": "Automatic level 4 runs per day",
+      "description": "Level 4 is the expensive one. After this many, level 3 is used for the rest of the day.",
+      "min": 0,
+      "max": 50,
+      "default": 3
+    },
+    "worker_model": {
+      "type": "string",
+      "title": "Worker model, level 3",
+      "description": "The model that does the big jobs.",
+      "options": ["haiku", "sonnet", "opus"],
+      "default": "sonnet"
+    },
+    "full_worker_model": {
+      "type": "string",
+      "title": "Worker model, level 4",
+      "description": "The model that does the work when a mistake is expensive.",
+      "options": ["haiku", "sonnet", "opus"],
+      "default": "opus"
+    },
+    "field_rules": {
+      "type": "boolean",
+      "title": "Professional rules by field",
+      "description": "Give the agents the matching rules from the fields/ folder: websites, 3d, apps, code, business, marketing, presentations, data, texts, contracts, research, games, career.",
+      "default": true
+    },
+    "first_draft_for": {
+      "type": "string",
+      "title": "Fields where the look decides",
+      "description": "Comma-separated field names. In them your chat's own model writes the first draft of a new thing, and the worker checks and finishes it. Write none to switch this off.",
+      "default": "websites, 3d, presentations"
+    },
+    "rules_file": {
+      "type": "file",
+      "title": "Your own rules (optional)",
+      "description": "A text file with your standing preferences: style, language, where to save things. Used for the brief and passed to the worker."
+    },
+    "projects_dir": {
+      "type": "directory",
+      "title": "Your projects folder (optional)",
+      "description": "Lets a request that names a project find its folder."
+    }
+  }
+}

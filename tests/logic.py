@@ -1,0 +1,122 @@
+"""Checks the code without calling a model: levels, order of stages, limits, commands. Run: python3 tests/logic.py"""
+import io, json, os, subprocess, sys, tempfile, time
+from contextlib import redirect_stdout
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+os.environ.update(RIGHTFIRST_STATE=tempfile.mkdtemp(), RIGHTFIRST_TEST="1", RIGHTFIRST_CLAUDE="/nonexistent")
+for k in [k for k in os.environ if k.startswith("CLAUDE_PLUGIN_OPTION_")]:
+    del os.environ[k]
+sys.path.insert(0, str(ROOT / "scripts"))
+import intake, rightfirst as r
+
+BAD = "**VERDICT:** ERRORS"
+
+
+def ev(name, **d):
+    b = io.StringIO()
+    with redirect_stdout(b):
+        try:
+            {"a": r.on_agent, "s": r.on_stop, "p": r.on_prompt}[name](d, "x")
+        except SystemExit:
+            pass
+    return json.loads(b.getvalue() or "{}")
+
+
+def start(level):
+    c = r.Chat("x")
+    c.s = dict(active=True, level=level, done=[], blocks=0, worker=False, t=0)
+    c.save()
+
+
+def agent(who, text="VERDICT: CLEAN"):
+    return ev("a", agent_type="rightfirst:" + who, last_assistant_message=text)
+
+
+def stop(**d):
+    return ev("s", **d).get("reason", "")
+
+
+# labels -> level
+for a, n in {"NONE LOW": 0, "NONE HIGH": 0, "SMALL LOW": 0, "SMALL HIGH": 1, "NORMAL LOW": 1, "NORMAL HIGH": 2, "LARGE LOW": 3,
+             "LARGE HIGH": 4, "no idea": 1}.items():
+    assert r.level_of(a)[0] == n, a
+for a, yes in {"CREATE BIG 1": 1, "CREATE MEDIUM 3": 0, "CREATE SMALL 0": 0, "PROJECT BIG 0": 1, "FIX SMALL 0": 0, "hm": 0}.items():
+    assert intake.need_brief(a) == bool(yes), a
+
+# order of stages
+start(1); assert not stop() and not r.Chat("x").s["active"]
+start(2); assert "rightfirst:checker" in stop(); agent("checker", BAD); assert not stop()
+start(3); assert "rightfirst:checker" in stop(); agent("checker", BAD); assert "rightfirst:tester" in stop(); agent("tester", BAD)
+assert "retest" in stop(); agent("tester", BAD); assert not stop()
+# only minor points need no retest, one important point does
+start(3); agent("checker"); agent("tester", "1. [minor] a typo\n" + BAD); assert not stop()
+start(3); agent("checker"); agent("tester", "1. [minor] a typo\n2. [important] loses data\n" + BAD); assert "retest" in stop()
+start(4); agent("checker"); agent("tester"); assert "0 of 3" in stop()
+for _ in range(3): agent("council", "x")
+assert "VOTE" in stop()
+for _ in range(3): agent("council", "for: 1")
+assert "after the council" in stop(); agent("tester"); assert not stop()
+
+# the worker cannot finish before its stages; after it the main chat runs nothing more
+start(3); agent("checker"); assert "rightfirst:tester" in agent("worker", "done")["reason"]; agent("tester"); assert agent("worker", "done") == {}
+assert r.Chat("x").s["worker"] and not stop()
+# waiting is not finishing
+start(2); assert not stop(background_tasks=[{"id": "1"}]) and not stop(last_assistant_message="Two ways.\n**Which colour?**")
+assert r.Chat("x").s["active"]
+ev("a", agent_type="Explore", last_assistant_message=""); assert r.Chat("x").s["done"] == []
+ev("p", prompt="stop"); assert not stop()
+# the guard against an endless loop
+start(2); n = 0
+while stop(): n += 1
+assert n == r.MAX_BLOCKS
+
+# commands answer without a model (there is none here)
+assert "off in this chat" in ev("p", prompt="rightfirst off")["reason"] and ev("p", prompt="make me a big website please") == {}
+assert "on in this chat" in ev("p", prompt="конвейер вкл")["reason"]
+assert "off in all" in ev("p", prompt="rightfirst off everywhere")["reason"] and "still off" in ev("p", prompt="rightfirst on")["reason"]
+assert "on in all" in ev("p", prompt="rightfirst on everywhere")["reason"]
+assert "claude command: not found" in ev("p", prompt="rightfirst status")["reason"]
+for quiet in ("/help", "<task-notification>x", "yes", "ok", "rightfirst 0: rename the folder", "rightfirst:"):
+    assert ev("p", prompt=quiet) == {}, quiet
+
+# settings
+os.environ["CLAUDE_PLUGIN_OPTION_MODE"] = "manual"; assert ev("p", prompt="make me a big website please") == {}
+os.environ["CLAUDE_PLUGIN_OPTION_BRIEF"] = "false"
+told = lambda msg: ev("p", prompt=msg)["hookSpecificOutput"]["additionalContext"]
+task_file = lambda text: Path(text.split("TASK IN FILE (read it whole first): ")[1].split("\n")[0]).read_text(encoding="utf-8")
+light, second, heavy = (told(f"rightfirst {n}: make me a landing page") for n in (1, 2, 3))
+assert "do it yourself in this chat" in light and "rightfirst:worker" not in light and "websites.md" in light and "`rightfirst:checker`" not in light
+assert "`rightfirst:checker` once" in second and "{" not in light + second + heavy
+assert 'model "sonnet"' in heavy and "websites.md" not in heavy  # the worker gets the rules from the file, the chat does not pay for them
+task = task_file(heavy); assert "make me a landing page" in task and "websites.md" in task
+check = Path(task.split("FOR THE CHECKERS: ")[1].strip()); assert "| LCP, CLS |" in check.read_text(encoding="utf-8")
+assert "FIRST DRAFT READY" in heavy and "FIRST DRAFT READY" not in light + told("rightfirst 3: write a telegram bot")
+os.environ["CLAUDE_PLUGIN_OPTION_FIRST_DRAFT_FOR"] = "none"; assert "FIRST DRAFT READY" not in told("rightfirst 3: make me a landing page")
+del os.environ["CLAUDE_PLUGIN_OPTION_FIRST_DRAFT_FOR"]
+os.environ["CLAUDE_PLUGIN_OPTION_FIELD_RULES"] = "false"; assert "FIELD RULES" not in task_file(told("rightfirst 3: make me a landing page"))
+del os.environ["CLAUDE_PLUGIN_OPTION_FIELD_RULES"]
+os.environ["CLAUDE_PLUGIN_OPTION_WORKER_MODEL"] = "haiku"; assert 'model "haiku"' in r.orders(3) and 'model "opus"' in r.orders(4)
+rules = Path(os.environ["RIGHTFIRST_STATE"]) / "rules.md"; rules.write_text("Metric units. api_key = abcdef123456")
+os.environ["CLAUDE_PLUGIN_OPTION_RULES_FILE"] = str(rules); assert str(rules) in told("rightfirst 1: make me a page") and str(rules) in task_file(told("rightfirst 3: make me a page"))
+ctx = intake.known("x", str(ROOT), "", str(rules)); assert "Metric units" in ctx and "abcdef" not in ctx and "CURRENT PROJECT" in ctx
+
+# old chats are removed, fresh ones stay
+old = r.STATE / "chats/old"; old.mkdir(); os.utime(old, (time.time() - 40 * 86400,) * 2); r.tidy()
+assert not old.exists() and (r.STATE / "chats/x").exists()
+
+# six agents finishing at the same moment, as real processes: no mark is lost
+start(4)
+ps = [subprocess.Popen([sys.executable, str(ROOT / "scripts/rightfirst.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(6)]
+for p in ps: p.stdin.write(json.dumps(dict(hook_event_name="SubagentStop", session_id="x", agent_type="rightfirst:council", last_assistant_message="x"))); p.stdin.close()
+for p in ps: p.wait()
+assert len(r.Chat("x").s["done"]) == 6, r.Chat("x").s["done"]
+
+# a broken input or a missing model lets the message through
+for bad in ("not json", json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="y", prompt="rightfirst: make me a page"))):
+    p = subprocess.run([sys.executable, str(ROOT / "scripts/rightfirst.py")], input=bad, capture_output=True, text=True)
+    assert p.returncode == 0 and "goes on as usual" in p.stdout, p
+
+# the worker's copy of the stages is the same as the file for the main chat
+assert (ROOT / "prompts/stages.md").read_text(encoding="utf-8").strip() in (ROOT / "agents/worker.md").read_text(encoding="utf-8")
+print("logic: all correct")

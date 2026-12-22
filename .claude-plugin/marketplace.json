@@ -1,0 +1,12 @@
+{
+  "name": "rightfirst",
+  "description": "The rightfirst plugin for Claude Code",
+  "owner": { "name": "rightfirst contributors" },
+  "plugins": [
+    {
+      "name": "rightfirst",
+      "source": "./",
+      "description": "Brief, delegate, check: a cost-aware work pipeline for Claude Code"
+    }
+  ]
+}

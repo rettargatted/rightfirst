@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import home, intake
+import connect, home, intake
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
@@ -261,6 +261,7 @@ def status(chat):
               f"Data: {STATE}", "", home.report(), "",
               "No commands are needed: say \"quick draft\", \"check everything\" or \"continue\" in your own words. If you want them anyway:",
               "taskoutfit: <task>     run on this task      taskoutfit 3: <task>   choose the level, 0-4",
+              "taskoutfit off memory  switch off one part, by the name in brackets above; \"on\" brings it back",
               "taskoutfit off | on    this chat             add \"everywhere\"       all chats",
               "stop                   drop the checks of the current task",
               "remember: <rule>       keep a rule for all chats",
@@ -287,6 +288,19 @@ def go_on(chat):
     out()
 
 
+def part_switch(msg):
+    """"taskoutfit off memory", "turn off checks in taskoutfit", «выключи в taskoutfit память»: (part, on) or None."""
+    if len(msg) > 90 or not re.search(rf"\b{NAME}\b", msg, re.I):
+        return None
+    turn = re.search(r"\b(?:(?:turn|switch)\s+)?(on|off)\b|\b(enable|disable|вкл\w*|выкл\w*|откл\w*|верни)\b", msg, re.I)
+    if not turn:
+        return None
+    rest = re.sub(rf"\b{NAME}\b", " ", msg[:turn.start()] + " " + msg[turn.end():], flags=re.I)
+    rest = re.sub(r"\b(?:turn|switch|the|in|for|please|part|в|из|для|часть|пожалуйста)\b|[.,!:«»\"'`]", " ", rest, flags=re.I)
+    part = home.part_named(rest)
+    return part and (part, not re.match(r"off|disable|выкл|откл", (turn[1] or turn[2]).lower()))
+
+
 def on_session(data, sid):
     """A new, resumed or compacted chat: the person's rules. Their files are only read, nothing of theirs is edited."""
     if (STATE / "off").exists():
@@ -295,7 +309,7 @@ def on_session(data, sid):
     if rules:
         result["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": rules}
     if data.get("source") == "startup" and not home.answers().get("asked"):
-        result["systemMessage"] = "taskoutfit is installed and already works. With your first message it will ask up to three short questions to fit itself to you."
+        result["systemMessage"] = "taskoutfit is installed and already works. With your first message it will ask a few short questions to fit itself to you."
     try:
         home.start_upkeep()
     except OSError:
@@ -320,9 +334,20 @@ def on_prompt(data, sid):
             chat.save()
         note = " It is still off everywhere: taskoutfit on everywhere." if not turn_off and off.exists() else ""
         say(f"taskoutfit is {'off' if turn_off else 'on'} {'in all chats' if m['all'] else 'in this chat'}.{note}")
+    m = part_switch(msg)
+    if m:
+        part, on = m
+        if on and part in home.closed():
+            say(f"Your organization switched off `{part}`, it cannot be switched on here.")
+        home.switch(part, on)
+        connect.refresh()
+        back = "" if on else f" Nothing is deleted: `taskoutfit on {home.NAMES[part][0]}` brings it back."
+        say(f"{home.NAMES[part][0].capitalize()}: {'on' if on else 'off'} ({home.PARTS[part]}).{back} New chats start this way.")
     m = KEEP.match(msg)
     if m:
         path = home.remember(m[1])
+        if path:
+            connect.refresh()
         say(f"Saved for all new chats: {path}" if path else "This is already saved.")
     if SETUP.match(msg):
         home.save({**home.answers(), "asked": int(time.time())})

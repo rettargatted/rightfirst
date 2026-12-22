@@ -11,10 +11,11 @@ jobs:
         python: ["3.9", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: python3 tests/logic.py
       - run: python3 tests/setup.py
+      - run: python3 tests/connect.py
       - run: python3 tests/fields.py

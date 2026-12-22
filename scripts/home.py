@@ -5,7 +5,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser()
+ALONE = Path.home() / ".taskoutfit/data"  # for people without Claude Code
 HOME = CONFIG / "taskoutfit"
+if not os.environ.get("CLAUDE_CONFIG_DIR") and not (HOME / "setup.json").exists() and ((ALONE / "setup.json").exists() or not CONFIG.is_dir()):
+    HOME = ALONE
 SETUP, PROFILE, CORRECTIONS, TOPICS = HOME / "setup.json", HOME / "profile.md", HOME / "corrections.md", HOME / "corrections"
 CATALOG, BACKUPS = HOME / "skills.json", HOME / "backups"
 KEEP, WEEK, BIG = 8, 7 * 86400, 1_000_000
@@ -21,6 +24,19 @@ PARTS = {
     "prompt": "the prompt skill, writes prompts for other AI tools",
     "full_check": "the full-check skill, for health, money, law and deletion",
     "backup": "a weekly copy of your Claude settings on this computer",
+}
+NAMES = {  # what a person may call a part: "taskoutfit off checks", «выключи в taskoutfit память»
+    "pipeline": ("checks", "levels", "проверки", "проверку", "уровни", "проверка"),
+    "brief": ("briefs", "описание", "описания", "описание задачи", "брифы", "бриф"),
+    "fields": ("professional rules", "field rules", "правила профессий", "профессиональные правила"),
+    "rules": ("working rules", "правила работы", "правила", "общие правила"),
+    "memory": ("corrections", "память", "исправления", "memory"),
+    "skills": ("my skills", "мои навыки"),
+    "tools": ("tool offers", "offers", "советы", "советы инструментов", "предложения", "подбор инструментов"),
+    "plan": ("planner", "plans", "план", "планы", "планировщик"),
+    "prompt": ("prompt writer", "prompts", "промпт", "промпты", "написание промптов"),
+    "full_check": ("strict check", "full check", "строгая проверка", "строгую проверку", "полную проверку"),
+    "backup": ("backups", "copies", "копии", "копию"),
 }
 PACES = {  # what the answer about cost changes in the plugin's options
     "economical": {"max_level": 2, "full_per_day": 0},
@@ -60,7 +76,25 @@ def save(d):
     write(SETUP, json.dumps(d, ensure_ascii=False, indent=1) + "\n")
 
 
+def closed():
+    """Parts an organization switched off for everyone, from the plugin's option parts_off."""
+    return {part_named(x) for x in (os.environ.get("CLAUDE_PLUGIN_OPTION_PARTS_OFF") or "").split(",")} - {None}
+
+
+def part_named(words):
+    words = re.sub(r"\s+", " ", words).strip().lower()
+    return next((p for p, names in NAMES.items() if words in (p, p.replace("_", " "), *names)), None)
+
+
+def switch(part, on):
+    a = answers()
+    a["parts"] = {**(a["parts"] if isinstance(a.get("parts"), dict) else {}), part: on}
+    save(a)
+
+
 def has(part, a=None):
+    if part in closed():
+        return False
     parts = (answers() if a is None else a).get("parts")
     return (parts if isinstance(parts, dict) else {}).get(part, True) is not False
 
@@ -79,7 +113,7 @@ def chosen(key):
 
 def notes(path, limit):
     """The person's own lines, without headings and hints."""
-    lines = [x for x in text(path).splitlines() if x.strip() and not x.startswith(("#", "<!--"))]
+    lines = [x for x in re.sub(r"<!--.*?-->", "", text(path), flags=re.S).splitlines() if x.strip() and not x.startswith("#")]
     return "\n".join(lines)[-limit:]
 
 
@@ -221,18 +255,22 @@ def backup():
 
 
 def upkeep():
-    """Once in a while, in the background: a fresh list of skills and a weekly copy."""
+    """Once in a while, in the background: a fresh list of skills, a weekly copy, the other programs after an update."""
+    import connect
+    if connect.stale():
+        connect.refresh()
     if has("skills"):
         list_skills()
     last = backups()
-    if has("backup") and (not last or time.time() - last[-1].stat().st_mtime > WEEK):
+    if has("backup") and CONFIG.is_dir() and (not last or time.time() - last[-1].stat().st_mtime > WEEK):
         backup()
 
 
 def start_upkeep():
     last = backups()
     fresh = lambda p, age: p.exists() and time.time() - p.stat().st_mtime < age
-    if (not has("skills") or fresh(CATALOG, 86400)) and (not has("backup") or last and fresh(last[-1], WEEK)):
+    import connect
+    if not connect.stale() and (not has("skills") or fresh(CATALOG, 86400)) and (not has("backup") or last and fresh(last[-1], WEEK)):
         return
     subprocess.Popen([sys.executable, str(ROOT / "scripts/setup.py"), "upkeep"], stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -246,5 +284,5 @@ def report():
              "memory": f"{len([x for x in text(CORRECTIONS).splitlines() if x.startswith('- ')])} general, topics: {', '.join(topics()) or 'none'}"}
     lines = [f"Setup: {'done' if a.get('done') else 'not done yet, working with defaults'}; language: {a.get('language') or 'as you write'}; "
              f"pace: {a.get('pace') or 'balanced'}"]
-    lines += [f"{'✓' if has(p, a) else '–'} {p}: {about}" + (f" ({extra[p]})" if p in extra and has(p, a) else "") for p, about in PARTS.items()]
+    lines += [f"{'✓' if has(p, a) else '–'} {NAMES[p][0]}: {about}" + (f" ({extra[p]})" if p in extra and has(p, a) else "") + (" [switched off by your organization]" if p in closed() else "") for p, about in PARTS.items()]
     return "\n".join(lines + [f"Your files: {HOME}"])

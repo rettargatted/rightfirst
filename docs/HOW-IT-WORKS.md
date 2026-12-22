@@ -81,6 +81,7 @@ Open `/plugin` → taskoutfit → configure, or pass one at install time, for ex
 | `first_draft_for` | `websites, 3d, presentations` | fields where your chat's own model writes the first draft; `none` switches this off |
 | `rules_file` | none | a text file with your own preferences |
 | `projects_dir` | none | your projects folder, so that a request can name a project |
+| `parts_off` | none | parts switched off for everyone, for a company's settings file |
 
 ## Commands
 
@@ -94,22 +95,30 @@ Ordinary messages that the plugin handles itself, without a model.
 | `taskoutfit off everywhere` / `on everywhere` | all chats |
 | `remember: <rule>` | save a rule for all later chats |
 | `stop` | drop the checks of the current task |
+| `taskoutfit off memory` / `on memory` | one part, by its plain name: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, backups |
 | `taskoutfit status` | check the setup, see how many tasks ran |
 
-In a terminal, from the plugin's folder: `python3 scripts/setup.py` shows its own commands, among them `export <folder>` (skills for other agents), `rules` (the working rules as text for another agent's rules file), `gemini <folder>` (the prompt skill as an archive for the Gemini app), `backup` and `remove`.
+In a terminal, from the plugin's folder: `python3 scripts/setup.py` shows its own commands, among them `export <folder>` (skills for other agents), `rules` (the working rules as text for another agent's rules file), `connect` and `disconnect` (other AI programs), `chat <folder>` (rules and skills for a chat on a website), `team <folder>`, `backup` and `remove`.
+
+## In other AI programs
+
+`scripts/connect.py` puts two things where the program looks for them: one marked block in its rules file, and five skills in `~/.agents/skills`.
+
+| Program | Rules go to | Seen in the program |
+|---|---|---|
+| GitHub Copilot CLI | `~/.copilot/copilot-instructions.md` | yes: it lists the rules and all five skills |
+| Codex | `~/.codex/AGENTS.md`, or `AGENTS.override.md` if you use it | no, by its documentation |
+| Gemini CLI | `~/.gemini/GEMINI.md` | no, by its documentation |
+| OpenCode | `~/.config/opencode/AGENTS.md` | no, by its documentation |
+| Cursor | you paste them once in Settings, Rules | no, by its documentation |
+
+The block holds the working rules, what to do with a short request, and your saved corrections. All files are checked before the first is changed, the original is copied, and a file you edited inside our block is not overwritten. There is no program that enforces the checks there, as there is in Claude Code: the AI follows them as rules.
+
+For a chat on a website, `setup.py chat <folder>` makes short rules to paste and skills to upload.
 
 ## For a team
 
-Add this to `.claude/settings.json` in your repository, and Claude Code will offer the plugin to everyone who opens it:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "taskoutfit": { "source": { "source": "github", "repo": "rettargatted/taskoutfit" } }
-  },
-  "enabledPlugins": { "taskoutfit@taskoutfit": true }
-}
-```
+See [For a team or a company](TEAMS.md).
 
 ## Files
 
@@ -118,6 +127,9 @@ Add this to `.claude/settings.json` in your repository, and Claude Code will off
 | `scripts/taskoutfit.py` | the hook: commands, levels, order of stages |
 | `scripts/intake.py` | model calls, brief, facts about the project |
 | `scripts/home.py`, `setup.py` | parts, answers, corrections, list of skills, copies; setup, export, removal |
+| `install.py` | setup in a terminal, for people without Claude Code or with several programs |
+| `scripts/connect.py` | other AI programs: rules files, common skills, taking them out |
+| `scripts/team.py` | settings files for a team |
 | `scripts/tools.py`, `tools/catalogue.json` | the checked list of skills and connectors |
 | `skills/` | setup, plan, prompt, full-check |
 | `prompts/rules.md` | the standing rules |
@@ -133,6 +145,7 @@ Add this to `.claude/settings.json` in your repository, and Claude Code will off
 | `fields/new-field.md`, `SOURCES.md` | how to add a field; where the rules come from |
 | `tests/logic.py` | free test of the code, no model calls |
 | `tests/setup.py` | free test of the setup, parts, copies, offers, export and removal |
+| `tests/connect.py` | free test of other programs, the installer and team files |
 | `tests/fields.py` | free test of the field choice on 144 messages, and of the rule files |
 | `assets/` | pictures for this page and their source |
 | `tests/levels.py` | paid test of the level and brief choice, about $0.10 |

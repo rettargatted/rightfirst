@@ -7,11 +7,15 @@ setup.py apply [options]           save the answers, switch the parts, check the
     --language "Spanish"  --pace economical|balanced|careful  --work "websites, letters"
     --projects <folder>   --on part,part   --off part,part
 setup.py check                     what is on
-setup.py remember "<rule>" [--topic design]   keep a correction
+setup.py connect <program,...>     add the rules and skills to copilot, codex, gemini, opencode, cursor
+    --project <folder>             or to a repository, for a whole team and without anything personal
+setup.py disconnect <program,...>  take them out again; "all" for every one
+setup.py remember "<rule>" [--topic design]   keep a correction, for all connected programs
 setup.py backup                    copy the Claude settings now
 setup.py export <folder>           copy the skills for other agents, usually to ~/.agents/skills
 setup.py rules                     print the working rules, to paste into the rules file of another agent
-setup.py gemini <folder>           pack the prompt skill for upload to the Gemini app
+setup.py chat <folder>             for chats on websites: short rules to paste and skills to upload
+setup.py team <folder>             ready settings files for a company, with the version pinned
 setup.py reset                     forget the answers, back to defaults
 setup.py remove [--yes]            show, and with --yes delete, everything taskoutfit keeps about you"""
 import argparse, locale, os, re, shutil, subprocess, sys, time, zipfile
@@ -19,7 +23,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import home, intake
+import connect, home, intake
 
 TWINS = {  # skills that do the same: the person's own one stays, ours is switched off
     "plan": r"^(superpowers:)?(brainstorming|writing-plans)$|^speckit",
@@ -64,6 +68,7 @@ def look():
         print(f"Does the same as our part `{part}`: {', '.join(names)}. It stays, ours will be switched off unless the person wants it.")
     if isinstance(hooks, dict) and "UserPromptSubmit" in hooks:
         print("Another program also reads every message. If it rewrites requests too, suggest --off brief.")
+    print("\nOTHER AI PROGRAMS\n" + connect.report())
     if home.answers().get("done"):
         print("\nSETUP WAS DONE BEFORE\n" + home.report())
     print("\nNothing of the above will be changed. taskoutfit keeps its own files in " + str(home.HOME))
@@ -73,8 +78,8 @@ def split(value):
     return [x.strip() for x in (value or "").split(",") if x.strip()]
 
 
-def apply(o):
-    on, off = split(o.on), split(o.off)
+def apply(o, quiet=False):
+    on, off = ([home.part_named(x) or x for x in split(v)] for v in (o.on, o.off))
     wrong = [p for p in on + off if p not in home.PARTS]
     if wrong:
         sys.exit(f"Unknown part: {', '.join(wrong)}. Parts: {', '.join(home.PARTS)}")
@@ -92,17 +97,27 @@ def apply(o):
         home.write(home.PROFILE, PROFILE)
     if home.has("skills"):
         home.list_skills()
-    if home.has("backup") and not home.backups():
+    if home.has("backup") and not home.backups() and home.CONFIG.is_dir():
         home.backup()
-    check()
+    show(connect.refresh())
+    if not quiet:
+        check()
+
+
+def show(notes):
+    for n in notes:
+        print("! " + n)
 
 
 def check():
     print(home.report())
+    print(connect.report())
     bad = [f for f in ("prompts/rules.md", "hooks/hooks.json", "skills/setup/SKILL.md", "fields/fields.json", "tools/catalogue.json") if not (home.ROOT / f).is_file()]
     if len(home.session_rules()) < 200 and home.has("rules"):
         bad.append("the rules for a new chat")
     print("✓ all files are in place" if not bad else "✗ missing: " + ", ".join(bad) + ". Reinstall the plugin.")
+    if (home.HOME == home.ALONE or not shutil.which("claude")) and connect.known()["programs"]:
+        return  # used without Claude Code
     if not intake.claude_version():
         print("✗ the claude command was not found: levels and briefs will not work. Set TASKOUTFIT_CLAUDE to its full path.")
     elif not intake.signed_in():
@@ -111,36 +126,9 @@ def check():
         print("✓ the claude command is found and signed in")
 
 
-def portable():
-    """The skills that work without Claude Code: {skill name: {file: text}}. The names say what each is for, because some tools show only names."""
-    out = {}
-    for name, new in (("prompt", "write-ai-prompt"), ("plan", "plan-big-job"), ("full-check", "full-check")):
-        src = home.ROOT / "skills" / name
-        out[new] = {f.relative_to(src).as_posix(): f.read_text(encoding="utf-8") for f in sorted(src.rglob("*.md"))}
-        out[new]["SKILL.md"] = out[new]["SKILL.md"].replace(f"name: {name}\n", f"name: {new}\n", 1)
-    import fields
-    rows = "\n".join(f"| {f['about']} | [{f['file']}](references/{f['file']}) |" for f in fields.FIELDS)
-    out["professional-rules"] = {"SKILL.md": f"""---
-name: professional-rules
-description: Professional requirements and checks with numbers for making a website, app, program, bot, document, presentation, table, research, data work or business text. Use before starting such work and again before handing it over.
----
-# Professional rules
-
-Open the one file that fits the task, two at most. Read its rules before you start, and go through its table of checks on the finished result. The person's own words win over these rules. Nothing fits: [new-field.md](references/new-field.md) says how to find the rules yourself.
-
-| Task | Rules |
-|---|---|
-{rows}
-""", "references/new-field.md": (fields.HERE / "new-field.md").read_text(encoding="utf-8").partition("## Keeping the set")[0]
-        .replace('`python3 scripts/fields.py "<request>"` returns nothing', "no row of the table fits"),
-        "references/measure.mjs": (fields.HERE / "measure.mjs").read_text(encoding="utf-8"),
-        **{f"references/{f['file']}": (fields.HERE / f["file"]).read_text(encoding="utf-8") for f in fields.FIELDS}}
-    return out
-
-
 def export(folder):
     """Copy the portable skills for another agent. A folder that is already there is never touched."""
-    root, skills = Path(folder).expanduser(), portable()
+    root, skills = Path(folder).expanduser(), connect.portable()
     taken = [n for n in skills if (root / n).exists()]
     if taken:
         sys.exit(f"Already in {root}: {', '.join(taken)}. Nothing was changed. Move them away first, or choose another folder.")
@@ -150,26 +138,36 @@ def export(folder):
     print(f"Copied to {root}: {', '.join(skills)}\nTo undo, delete these {len(skills)} folders. These are copies: export again after an update.")
 
 
-def gemini(folder):
-    path = Path(folder).expanduser() / "write-ai-prompt.zip"
-    if path.exists():
-        sys.exit(f"{path} already exists, nothing was changed")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        for name, body in portable()["write-ai-prompt"].items():
-            z.writestr("write-ai-prompt/" + name, body)
-    print(f"{path}\nIn Gemini: Customize → Skills → Create → Upload, choose this file.")
+def chat(folder):
+    """For ChatGPT, Gemini, Claude and others in a browser: nothing can be installed there, but text can be pasted and skills uploaded."""
+    root = Path(folder).expanduser() / "taskoutfit-for-chats"
+    if root.exists():
+        sys.exit(f"{root} already exists, nothing was changed")
+    home.write(root / "rules-to-paste.txt", home.rule("Short") + "\n")
+    for name, files in connect.portable().items():
+        with zipfile.ZipFile(root / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for path, body in files.items():
+                z.writestr(f"{name}/{path}", body)
+    print(f"{root}\nrules-to-paste.txt: paste into the custom instructions of the chat.\n"
+          "*.zip: skills, upload them where the service lets you add your own (claude.ai: Settings → Capabilities → Skills; Gemini: Customize → Skills).")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=["start", "look", "apply", "check", "remember", "backup", "export", "rules", "gemini", "reset", "remove", "upkeep"])
+    p.add_argument("what", choices=["start", "look", "apply", "check", "remember", "backup", "connect", "disconnect", "programs", "export", "rules", "chat", "team", "reset", "remove", "upkeep"])
     p.add_argument("value", nargs="?", default="")
     p.add_argument("--pace", choices=list(home.PACES))
     p.add_argument("--yes", action="store_true")
-    for name in ("language", "work", "projects", "on", "off", "topic"):
+    for name in ("language", "work", "projects", "on", "off", "topic", "project", "pin"):
         p.add_argument("--" + name, default="")
     o = p.parse_args()
+    try:
+        run(o)
+    except connect.Stop as e:
+        sys.exit(f"{e}. Nothing of yours was changed.")
+
+
+def run(o):
     if o.what == "start":
         body = home.text(home.ROOT / "skills/setup/SKILL.md").split("---\n", 2)[2]
         print(body.replace("${CLAUDE_PLUGIN_ROOT}", str(home.ROOT)).strip() + "\n")
@@ -182,24 +180,40 @@ def main():
     elif o.what == "remember":
         path = home.remember(o.value, o.topic)
         print(f"Saved: {path}" if path else "Nothing new to save")
+        show(connect.refresh() if path else [])
+    elif o.what == "connect":
+        show(connect.project(o.project) if o.project else connect.connect(split(o.value)))
+        print(connect.report() + "\nStart a new chat there for the rules to be read.")
+    elif o.what == "disconnect":
+        names = [f"project:{Path(o.project).expanduser().resolve()}"] if o.project else list(connect.known()["programs"]) if o.value == "all" else split(o.value)
+        show(connect.disconnect(names))
+        print(connect.report())
+    elif o.what == "programs":
+        print(connect.report())
     elif o.what == "backup":
         print(f"Copied: {home.backup()}\nIt holds your settings, keys in them included: do not share it.")
     elif o.what == "export":
         export(o.value or "~/.agents/skills")
     elif o.what == "rules":
-        print("# How to work\n\n" + home.rule("Always").partition("\n")[2])
-    elif o.what == "gemini":
-        gemini(o.value or ".")
+        print(connect.rules_text())
+    elif o.what == "chat":
+        chat(o.value or ".")
+    elif o.what == "team":
+        import team
+        print(team.make(Path(o.value or "taskoutfit-team").expanduser(), o.pace, split(o.off), o.pin or "commit"))
     elif o.what == "upkeep":
         home.upkeep()
     elif o.what == "reset":
         now = int(time.time())
         home.save({"asked": now})
+        show(connect.refresh())
         print("The answers are forgotten, defaults are on. Your preferences, corrections and copies stay in " + str(home.HOME))
     elif o.what == "remove":
         files = [f for f in home.HOME.rglob("*") if f.is_file()] if home.HOME.is_dir() else []
-        print("\n".join(str(f) for f in files) or "Nothing is kept")
+        others = connect.known()["programs"]
+        print("\n".join([f"our block and skills in: {n}" for n in others] + [str(f) for f in files]) or "Nothing is kept")
         if files and o.yes:
+            show(connect.disconnect(list(others)))
             shutil.rmtree(home.HOME)
             print("Deleted for good. The plugin itself: claude plugin uninstall taskoutfit@taskoutfit")
         elif files:

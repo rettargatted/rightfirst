@@ -1,16 +1,29 @@
 {
   "name": "taskoutfit",
-  "version": "0.2.0",
-  "description": "Sets Claude Code up for you with a few questions, then picks the rules, skills, agents and checks each task needs. Small jobs stay in your chat, big ones are not finished until they have been checked.",
-  "author": { "name": "taskoutfit contributors" },
+  "version": "0.3.0",
+  "description": "Sets your AI up for you with a few questions, then picks the rules, skills, agents and checks each task needs. Small jobs stay in your chat, big ones are not finished until they have been checked.",
+  "author": {
+    "name": "taskoutfit contributors"
+  },
   "license": "MIT",
-  "keywords": ["setup", "skills", "connectors", "pipeline", "subagents", "verification", "prompting"],
+  "keywords": [
+    "setup",
+    "skills",
+    "connectors",
+    "pipeline",
+    "subagents",
+    "verification",
+    "prompting"
+  ],
   "userConfig": {
     "mode": {
       "type": "string",
       "title": "When to run",
       "description": "auto: taskoutfit looks at every message and decides. manual: it runs only when a message starts with \"taskoutfit:\".",
-      "options": ["auto", "manual"],
+      "options": [
+        "auto",
+        "manual"
+      ],
       "default": "auto"
     },
     "brief": {
@@ -39,14 +52,22 @@
       "type": "string",
       "title": "Worker model, level 3",
       "description": "The model that does the big jobs.",
-      "options": ["haiku", "sonnet", "opus"],
+      "options": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
       "default": "sonnet"
     },
     "full_worker_model": {
       "type": "string",
       "title": "Worker model, level 4",
       "description": "The model that does the work when a mistake is expensive.",
-      "options": ["haiku", "sonnet", "opus"],
+      "options": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
       "default": "opus"
     },
     "field_rules": {
@@ -70,6 +91,11 @@
       "type": "directory",
       "title": "Your projects folder (optional)",
       "description": "Lets a request that names a project find its folder."
+    },
+    "parts_off": {
+      "type": "string",
+      "title": "Parts switched off for everyone",
+      "description": "For organizations, in managed settings: comma-separated parts that stay off, for example tools, backup. For yourself just say \"taskoutfit off <part>\"."
     }
   }
 }

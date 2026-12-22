@@ -1,8 +1,10 @@
-# Measurements
+# Measurements, and what has not been tried
 
 Measured on 22 December 2026 with Claude Code 2.1.355 on macOS. Costs are API prices reported by Claude Code; on a subscription they are usage, not a charge.
 
 **Read this first.** All figures on this page were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has only been through free tests, not through live tasks. Every row is **one run**, and the spread between two runs of the same task was not measured.
+
+**About cost.** Standing rules and descriptions add roughly 1,500 tokens to each chat, choosing the level costs about half a cent per message, and checked jobs usually take longer. In the table three of nine tasks came out cheaper and six dearer.
 
 ## Whole tasks
 
@@ -36,12 +38,16 @@ Four errors were planted in a finished thing. In three runs the tester found 3, 
 
 The choice of field rules is free and is tested on 144 messages in `tests/fields.py`. The messages were also used while writing the patterns, so expect mistakes on others.
 
-## Not measured
+## Not measured and not tried
 
-- This English version on live tasks.
+- This English version on live tasks. Its free tests pass, and installing, setting up and removing it was done in clean profiles.
+- The first setup as a live conversation: its commands were tested, the talk was not. The installer in a terminal was gone through by a script that answered its questions.
+- Copilot CLI lists the rules and skills after connecting; no task was given to it. Codex, Gemini CLI, OpenCode and Cursor were not started at all.
+- The team files in a real company.
+- The skills and connectors from the checked list: pages, licences and access were read, the programs were not run.
 - Eleven of the thirteen field sets on real work; only websites and 3D were tried. 3D speed on a real phone.
 - A presentation at level 3, level 4 on anything else, several runs of one task, long real chats.
-- Real tasks on Linux and Windows.
+- Real tasks on Linux; anything on Windows, where it should work through WSL.
 - Whether people prefer the results: the judge was a model.
 
 ## Measure it yourself

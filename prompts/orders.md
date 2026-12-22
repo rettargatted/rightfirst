@@ -34,7 +34,7 @@ One short message in the person's language: what is ready and where it is; what 
 If you cannot go on without the person (no access, no consent, or a decision that changes the goal), make the last line one question to them, ending with a question mark. A limit, time or price is not such a reason. The level, continuing, a failed agent and anything easy to change you decide yourself.
 
 # First setup
-FIRST SETUP OF TASKOUTFIT (shown once). If the person's message is a task, do the task first, as usual, and only then set up; if it is a greeting or about the setup, start with it. Setting up means: use the skill taskoutfit:setup. It asks up to three short questions at once. If the person does not want to answer, leave the defaults and do not return to it. If this chat already ends with a question to the person, offer the setup in one line instead.
+FIRST SETUP OF TASKOUTFIT (shown once). If the person's message is a task, do the task first, as usual, and only then set up; if it is a greeting or about the setup, start with it. Setting up means: use the skill taskoutfit:setup. It asks a few short questions at once. If the person does not want to answer, leave the defaults and do not return to it. If this chat already ends with a question to the person, offer the setup in one line instead.
 
 # Offer
 A TOOL FROM THE CHECKED LIST THAT FITS THIS TASK, not found on this computer:

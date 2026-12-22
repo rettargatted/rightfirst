@@ -1,8 +1,43 @@
-# What was studied, and what was taken
+# What was studied, and what came of it
 
-On 22 December 2026 the code, structure and published measurements of the projects below were read, not run. Ideas are retold in our own words; no code was copied. Figures are the authors' own unless said otherwise.
+22 December 2026. The code, documentation and discussions of the projects people use most were read, not run. Stars are of that day. Ideas are retold in our own words; no code was copied.
 
-## Taken
+## Why people leave tools like this
+
+The most discussed complaints in the issue trackers of the leaders, and the answer to each one here.
+
+| Complaint | Where | What we did |
+|---|---|---|
+| It asks and asks, even when the task is clear | superpowers [#2530](https://github.com/obra/superpowers/issues/2530), Claude-Code-Game-Studios [#29](https://github.com/Donchitos/Claude-Code-Game-Studios/issues/29) | a clear request gets no questions; a vague one at most three, and only if the answer changes the result |
+| A small change takes hours of planning | superpowers [#743](https://github.com/obra/superpowers/issues/743), [#895](https://github.com/obra/superpowers/issues/895) | five levels of care: a question or a trifle gets nothing extra |
+| No middle between "quick" and "everything" | GSD [#317](https://github.com/gsd-build/get-shit-done/issues/317) | levels 1 and 2 are that middle |
+| No way to uninstall | gstack [#273](https://github.com/garrytan/gstack/issues/273), ui-ux-pro-max [#304](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/issues/304), SuperClaude [#485](https://github.com/SuperClaude-Org/SuperClaude_Framework/issues/485) | one command shows and removes everything; a test compares the person's files before and after |
+| It leaves files everywhere, and the "off" setting did nothing | claude-mem [#609](https://github.com/thedotmack/claude-mem/issues/609), [#641](https://github.com/thedotmack/claude-mem/issues/641) | one folder of its own; a test covers switching off |
+| An update wipes my changes | agent-os [#50](https://github.com/buildermethods/agent-os/issues/50) | your text stays outside our block, and a file you edited is not overwritten |
+| I want to switch a skill off without deleting it | vercel-labs/skills [#634](https://github.com/vercel-labs/skills/issues/634) | "taskoutfit off memory", and "on" to bring it back |
+| Pin versions, the same setup on every computer | vercel-labs/skills [#283](https://github.com/vercel-labs/skills/issues/283), [#549](https://github.com/vercel-labs/skills/issues/549) | settings files for a team with an exact commit |
+| Dozens of skills I do not need | ECC [#306](https://github.com/affaan-m/ECC/issues/306), wshobson/agents [#93](https://github.com/wshobson/agents/issues/93) | four skills; rules by field are opened only when the task is about that field |
+| Installation is broken or described in contradicting ways | SuperClaude [#270](https://github.com/SuperClaude-Org/SuperClaude_Framework/issues/270), ECC [#90](https://github.com/affaan-m/ECC/issues/90) | one line for Claude Code, one installer for the rest; the installer is covered by tests |
+| It does not support my tool | the most frequent request almost everywhere | six programs, each marked "checked" or "experimental" |
+
+What people thank for: a finished result, not a set of parts. The warmest messages in [career-ops](https://github.com/santifer/career-ops) are "I got hired".
+
+## The leaders by field
+
+| Field | Projects (thousands of stars) | Worth learning |
+|---|---|---|
+| Development | [mattpocock/skills](https://github.com/mattpocock/skills) (355), [superpowers](https://github.com/obra/superpowers) (342), [ECC](https://github.com/affaan-m/ECC) (327), [spec-kit](https://github.com/github/spec-kit) (157), [gstack](https://github.com/garrytan/gstack) (145) | questions in one round, each with a suggested answer; proof before "done" |
+| Websites and design | ui-ux-pro-max (167), taste-skill (132), hallmark (72), unslop (33), huashu-design (33) | a direction chosen for this brief, screenshots at phone and computer width before finishing |
+| Texts | humanizer (84) | a list of signs of machine writing |
+| Careers | career-ops (90), ai-job-search (77) | one clear outcome, shown first |
+| Marketing | marketingskills (68) | narrow skills by task |
+| Science and data | K-Dense scientific skills (61) | sources and methods named |
+| Games | Claude-Code-Game-Studios (44), awesome-gamedev (17), godogen (8) | run the game, do not only read the code |
+| Memory | claude-mem (124) | keep corrections; here without a background program |
+
+A project of one field goes deeper in that field than ours. taskoutfit is for people who do different things and do not want to assemble, compare and maintain a collection. If you need one field to the full, take its leader and switch off the matching part here.
+
+## Ideas taken
 
 | Idea | Seen in | Where it is here |
 |---|---|---|
@@ -41,6 +76,6 @@ If you want one of these whole, install the original: it is better than a retell
 - `python3 scripts/tools.py scan <folder>` looks for dangerous patterns in a downloaded skill. It finds the obvious ones and proves nothing.
 - Left out because their access was not checked: Cloudflare, Miro, Hugging Face, Asana, GitLab, Microsoft 365. Look for them in [Claude's directory](https://claude.ai/directory).
 
-## Other agents
+## Other AI programs
 
-Skills use the open [Agent Skills](https://agentskills.io/specification) format. On the same day the documentation of Codex, Cursor, Grok Build, Gemini CLI and GitHub Copilot named `~/.agents/skills` as a folder they read. The exported skills are checked against the format by a test. **They have not been tried inside those programs.**
+Where each one looks for rules and skills was taken from its official documentation the same day: see [In other AI programs](HOW-IT-WORKS.md#in-other-ai-programs). Copilot CLI was checked in the program itself; the others were not started.

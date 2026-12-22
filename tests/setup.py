@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 T = Path(tempfile.mkdtemp())
 CFG = T / "someone's config"  # a space and a quote in the path on purpose
-os.environ.update(TASKOUTFIT_STATE=str(T / "state"), CLAUDE_CONFIG_DIR=str(CFG), TASKOUTFIT_TEST="1", TASKOUTFIT_CLAUDE="/nonexistent")
+os.environ.update(HOME=str(T / "user"), TASKOUTFIT_STATE=str(T / "state"), CLAUDE_CONFIG_DIR=str(CFG), TASKOUTFIT_TEST="1", TASKOUTFIT_CLAUDE="/nonexistent")
 for k in [k for k in os.environ if k.startswith("CLAUDE_PLUGIN_OPTION_")]:
     del os.environ[k]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -36,7 +36,7 @@ def tree():
 
 # a clean computer
 s = hook("SessionStart", source="startup")
-assert "HOW TO WORK" in said(s) and "three short questions" in s["systemMessage"] and len(said(s)) < 9500 and "{" not in said(s)
+assert "HOW TO WORK" in said(s) and "a few short questions" in s["systemMessage"] and len(said(s)) < 9500 and "{" not in said(s)
 first = said(hook("UserPromptSubmit", prompt="ok thanks"))
 assert "taskoutfit:setup" in first and home.answers()["asked"]
 assert hook("UserPromptSubmit", prompt="ok thanks") == {}, "the setup is offered once"
@@ -59,7 +59,7 @@ assert not home.HOME.exists(), "looking changes nothing"
 done = run("apply", "--language", "Spanish", "--pace", "economical", "--work", "websites, letters", "--off", "backup")
 assert "– plan" in done and "– backup" in done and "✓ prompt" in done and not home.backups()
 rules = said(hook("SessionStart", source="startup"))
-assert "tools.py" in rules and "setup.py" in rules
+assert "tools.py" in rules and "setup.py" in rules and "Documents/claude" not in rules, "the example in the file is not a preference"
 assert "Spanish" in rules and "spend less" in rules and "websites, letters" in rules and "switched these skills off" in rules and "taskoutfit:plan." in rules
 assert r.option("max_level", 4) == 2 and r.option("full_per_day", 3) == 0
 os.environ["CLAUDE_PLUGIN_OPTION_MAX_LEVEL"] = "3"; assert r.option("max_level", 4) == 3; del os.environ["CLAUDE_PLUGIN_OPTION_MAX_LEVEL"]
@@ -121,7 +121,7 @@ for d in out.iterdir():
         for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", f.read_text(encoding="utf-8")): assert (f.parent / link).is_file(), (f, link)
 assert len(list((out / "professional-rules/references").glob("*.md"))) == 14
 assert "smallest complete change" in run("rules") and "TASKOUTFIT" not in run("rules")
-run("gemini", str(T)); assert "already exists" in run("gemini", str(T), code=1)
+run("chat", str(T)); assert "already exists" in run("chat", str(T), code=1) and len((T / "taskoutfit-for-chats/rules-to-paste.txt").read_text()) < 1500
 
 # the skills inside the plugin
 for f in (ROOT / "skills").glob("*/SKILL.md"):

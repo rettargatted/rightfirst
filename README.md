@@ -8,6 +8,21 @@
 <b>English</b> · <a href="docs/i18n/uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="docs/i18n/zh.md">简体中文</a> · <a href="docs/i18n/es.md">Español</a> · <a href="docs/i18n/pt.md">Português (Brasil)</a> · <a href="docs/i18n/fr.md">Français</a> · <a href="docs/i18n/de.md">Deutsch</a> · <a href="docs/i18n/ja.md">日本語</a> · <a href="docs/i18n/ko.md">한국어</a> · <a href="docs/i18n/hi.md">हिन्दी</a> · <a href="docs/i18n/it.md">Italiano</a>
 </p>
 
+## Installation
+
+**One message to your AI.** Copy this text and send it to the AI program you use. It identifies the program, installs the plugin and sets it up. The program may ask you to approve its commands.
+
+```text
+Install and set up taskoutfit for me: https://github.com/rettargatted/taskoutfit
+Read https://raw.githubusercontent.com/rettargatted/taskoutfit/main/INSTALL.md and follow the part for the program you run in.
+Do every step yourself, choose the recommended settings and check the result. Turn to me only for what you cannot do without me.
+Keep my settings, files and other plugins as they are.
+If you have no access to my computer, nothing can be installed. Say so in one sentence, name Claude Code, Codex and Gemini CLI as programs where this message installs everything, and from now on follow the rules from that page in this chat.
+If the page does not open either, follow these rules in this chat from now on: judge a request by its goal, check facts, compute figures, compare the result with the request and name what was not checked.
+```
+
+A chat on a website cannot install programs. There the same text applies the rules to the current chat.
+
 <p align="center">
 <a href="https://github.com/rettargatted/taskoutfit/releases"><img src="https://img.shields.io/github/v/release/rettargatted/taskoutfit?style=flat-square&label=release&color=0d2b45" alt="Latest release"></a>
 <a href="https://github.com/rettargatted/taskoutfit/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/rettargatted/taskoutfit/test.yml?branch=main&style=flat-square&label=tests" alt="Status of the automatic tests"></a>
@@ -19,59 +34,160 @@
 <a href="#installation">Installation</a> · <a href="#how-it-works">How it works</a> · <a href="#professions-and-tasks">Professions</a> · <a href="#existing-configuration">Existing configuration</a> · <a href="#compatibility">Compatibility</a> · <a href="#for-organisations">For organisations</a>
 </p>
 
-## Installation
+## Manual installation
 
-**Claude Code.** Run in a terminal, then open a new chat. A short setup starts with the first message.
+<a id="other-programs"></a>
+For installation by yourself, open the section that suits you. Afterwards open a new chat.
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+Run in a terminal, then open a new chat. A short setup starts with the first message.
 
 ```bash
 claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-<a id="other-programs"></a>
-**Other programs.** Each has a plugin of its own:
+</details>
 
-| Program | Installation |
-|---|---|
-| GitHub Copilot CLI | `copilot plugin marketplace add rettargatted/taskoutfit`<br>`copilot plugin install taskoutfit@taskoutfit` |
-| VS Code | Command Palette, **Chat: Install Plugin from Source**, `https://github.com/rettargatted/taskoutfit` |
-| Codex | `codex plugin marketplace add rettargatted/taskoutfit`<br>then `/plugins` to install and `/hooks` to approve |
-| Gemini CLI | `gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini` |
-| Factory Droid | `droid plugin marketplace add https://github.com/rettargatted/taskoutfit`<br>`droid plugin install taskoutfit@taskoutfit --scope user` |
-| OpenCode | `opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'` |
-| Cursor, Qwen Code, Google Antigravity | two or three commands, [listed here](docs/PLUGINS.md#installation) |
+<details>
+<summary><b>GitHub Copilot CLI</b></summary>
 
-Scope and status of each plugin: [Plugins for other programs](docs/PLUGINS.md).
+Run in a terminal:
 
-**Several programs at once, as text only.** Instead of the plugins, the installer adds the rules and skills to the programs it finds, without code that runs by itself. It presents every planned change and proceeds only after confirmation.
+```bash
+copilot plugin marketplace add rettargatted/taskoutfit
+copilot plugin install taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>VS Code</b></summary>
+
+Open the Command Palette, choose **Chat: Install Plugin from Source** and enter this address:
+
+```
+https://github.com/rettargatted/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+Run in a terminal, then enter `/hooks` in Codex and approve the hooks of taskoutfit:
+
+```bash
+codex plugin marketplace add rettargatted/taskoutfit
+codex plugin add taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+Run in a terminal and confirm the installation when the program asks:
+
+```bash
+gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini
+```
+
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+Run in a terminal, then restart Cursor:
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+mkdir -p ~/.cursor/plugins/local
+cp -R ~/taskoutfit/plugin ~/.cursor/plugins/local/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>OpenCode</b></summary>
+
+Run in a terminal:
+
+```bash
+opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'
+```
+
+</details>
+
+<details>
+<summary><b>Qwen Code</b></summary>
+
+Run in a terminal and confirm the installation when the program asks:
+
+```bash
+git clone -b qwen https://github.com/rettargatted/taskoutfit ~/taskoutfit-qwen
+qwen extensions install ~/taskoutfit-qwen
+```
+
+</details>
+
+<details>
+<summary><b>Factory Droid</b></summary>
+
+Run in a terminal:
+
+```bash
+droid plugin marketplace add https://github.com/rettargatted/taskoutfit
+droid plugin install taskoutfit@taskoutfit --scope user
+```
+
+</details>
+
+<details>
+<summary><b>Google Antigravity</b></summary>
+
+Run in a terminal and confirm the installation when the program asks:
+
+```bash
+git clone -b antigravity https://github.com/rettargatted/taskoutfit ~/taskoutfit-antigravity
+agy plugin install ~/taskoutfit-antigravity
+```
+
+</details>
+
+<details>
+<summary><b>Several programs at once, as text only</b></summary>
+
+The installer adds the rules and skills to the programs it finds, without code that runs by itself. It shows every planned change and proceeds only after your confirmation.
 
 ```bash
 git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
 python3 ~/taskoutfit/install.py
 ```
 
-Requirement: Python 3.9 or later. No other dependencies.
+</details>
 
 <details>
-<summary><b>Installation from a chat, and use with web chats</b></summary>
+<summary><b>Chats on websites: ChatGPT, Gemini, Claude</b></summary>
 
-To install from Claude Code without a terminal, send this message:
-
-```
-Install the taskoutfit plugin: run `claude plugin install taskoutfit --marketplace rettargatted/taskoutfit` in the shell and tell me when it is done.
-```
-
-For ChatGPT, Gemini or Claude in a browser, clone the repository as shown above and run the command below. It creates the folder `taskoutfit-for-chats` with concise instructions for the settings of the chat and skills to upload where the service supports them.
+The commands create the folder `taskoutfit-for-chats` with concise rules for the settings of the chat and skills to upload where the service supports them.
 
 ```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
 python3 ~/taskoutfit/scripts/setup.py chat ~
 ```
 
 </details>
 
+Scope and status of each plugin: [PLUGINS](docs/PLUGINS.md)
+
+Requirement: Python 3.9 or later. No other dependencies.
+
 <details>
 <summary><b>What the setup asks</b></summary>
 
-Three questions, each with a recommended answer:
+The message for an AI selects the recommended answers without questions. After a manual installation there are three, each with a recommended answer:
 
 1. The main areas of work.
 2. The recommended configuration, or a choice of individual components.

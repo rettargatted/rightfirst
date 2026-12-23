@@ -48,6 +48,8 @@ These functions were added in 0.10.0. The guard was tried in Copilot CLI itself,
 
 ## Installation
 
+The [message for an AI](../README.md#installation) carries out these steps by itself; its instructions are in [INSTALL.md](../INSTALL.md).
+
 Open a new chat after installing. A program may ask you to approve the plugin or its hooks; without that approval only the skills work.
 
 ### GitHub Copilot CLI
@@ -65,9 +67,10 @@ Open the Command Palette, choose **Chat: Install Plugin from Source** and enter 
 
 ```bash
 codex plugin marketplace add rettargatted/taskoutfit
+codex plugin add taskoutfit@taskoutfit
 ```
 
-Then start Codex, enter `/plugins` and install taskoutfit. Enter `/hooks` and approve its hooks, also after an update that changes them.
+Then start Codex and enter `/hooks` and approve its hooks, also after an update that changes them.
 
 ### Gemini CLI
 

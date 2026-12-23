@@ -13,23 +13,165 @@
 
 ## 安装
 
-**Claude Code.** 在终端中运行以下命令，然后打开新的聊天。发送第一条消息时会开始简短的设置。
+**向您的 AI 发送一条消息。** 复制以下文字，发送给您使用的 AI 程序。它会识别自身所在的程序，安装插件并完成设置。程序可能会请您批准其命令。
+
+```text
+请为我安装并设置 taskoutfit：https://github.com/rettargatted/taskoutfit
+请阅读 https://raw.githubusercontent.com/rettargatted/taskoutfit/main/INSTALL.md ，并按照你所在程序对应的部分操作。
+所有步骤请自行完成，选用推荐设置，并检查结果。只有在没有我就无法完成时才来找我。
+请保持我的设置、文件和其他插件不变。
+如果你无法访问我的电脑，就无法安装任何内容。请用一句话说明这一点，指出在 Claude Code、Codex 和 Gemini CLI 中发送这条消息即可完成全部安装，并从现在起在本次对话中遵守该页面上的规则。
+如果页面也无法打开，请从现在起在本次对话中遵守以下规则：按目的理解请求，核实事实，计算数字，将结果与请求逐项对照，并说明哪些内容未经检查。
+```
+
+网站上的聊天无法安装程序。在那里，同一段文字会将规则应用于当前对话。
+
+## 手动安装
+
+如需自行安装，请展开适合您的部分。安装后请打开新的对话。
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+在终端中运行以下命令，然后打开新的聊天。发送第一条消息时会开始简短的设置。
 
 ```bash
 claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-**其他程序。每个程序都有自己的插件：**
+</details>
 
-| 程序 | 安装 |
-|---|---|
-| GitHub Copilot CLI | `copilot plugin marketplace add rettargatted/taskoutfit`<br>`copilot plugin install taskoutfit@taskoutfit` |
-| VS Code | Command Palette, **Chat: Install Plugin from Source**, `https://github.com/rettargatted/taskoutfit` |
-| Codex | `codex plugin marketplace add rettargatted/taskoutfit`<br>`/plugins`, `/hooks` |
-| Gemini CLI | `gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini` |
-| Factory Droid | `droid plugin marketplace add https://github.com/rettargatted/taskoutfit`<br>`droid plugin install taskoutfit@taskoutfit --scope user` |
-| OpenCode | `opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'` |
-| Cursor, Qwen Code, Google Antigravity | [两到三条命令，见此处](../PLUGINS.md#installation) |
+<details>
+<summary><b>GitHub Copilot CLI</b></summary>
+
+在终端中运行：
+
+```bash
+copilot plugin marketplace add rettargatted/taskoutfit
+copilot plugin install taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>VS Code</b></summary>
+
+打开命令面板，选择 **Chat: Install Plugin from Source** ，然后输入此地址：
+
+```
+https://github.com/rettargatted/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+在终端中运行，然后在 Codex 中输入 `/hooks` 并批准 taskoutfit 的钩子：
+
+```bash
+codex plugin marketplace add rettargatted/taskoutfit
+codex plugin add taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+在终端中运行，并在程序询问时确认安装：
+
+```bash
+gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini
+```
+
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+在终端中运行，然后重新启动 Cursor：
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+mkdir -p ~/.cursor/plugins/local
+cp -R ~/taskoutfit/plugin ~/.cursor/plugins/local/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>OpenCode</b></summary>
+
+在终端中运行：
+
+```bash
+opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'
+```
+
+</details>
+
+<details>
+<summary><b>Qwen Code</b></summary>
+
+在终端中运行，并在程序询问时确认安装：
+
+```bash
+git clone -b qwen https://github.com/rettargatted/taskoutfit ~/taskoutfit-qwen
+qwen extensions install ~/taskoutfit-qwen
+```
+
+</details>
+
+<details>
+<summary><b>Factory Droid</b></summary>
+
+在终端中运行：
+
+```bash
+droid plugin marketplace add https://github.com/rettargatted/taskoutfit
+droid plugin install taskoutfit@taskoutfit --scope user
+```
+
+</details>
+
+<details>
+<summary><b>Google Antigravity</b></summary>
+
+在终端中运行，并在程序询问时确认安装：
+
+```bash
+git clone -b antigravity https://github.com/rettargatted/taskoutfit ~/taskoutfit-antigravity
+agy plugin install ~/taskoutfit-antigravity
+```
+
+</details>
+
+<details>
+<summary><b>同时用于多个程序，仅文本</b></summary>
+
+安装程序将规则和技能添加到找到的程序中，不包含自行运行的代码。它会显示所有计划的更改，仅在您确认后才执行。
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+python3 ~/taskoutfit/install.py
+```
+
+</details>
+
+<details>
+<summary><b>网站上的聊天：ChatGPT、Gemini、Claude</b></summary>
+
+这些命令会创建文件夹 `taskoutfit-for-chats` ，其中包含用于聊天设置的简明规则，以及可在支持的服务中上传的技能。
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+python3 ~/taskoutfit/scripts/setup.py chat ~
+```
+
+</details>
+
+各插件的功能范围和状态: [PLUGINS](../PLUGINS.md)
 
 需要 Python 3.9 或更高版本，无其他依赖。
 

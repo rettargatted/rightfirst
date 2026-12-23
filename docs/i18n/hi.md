@@ -13,23 +13,165 @@
 
 ## इंस्टॉलेशन
 
-**Claude Code.** टर्मिनल में यह कमांड चलाएँ, फिर नई चैट खोलें। पहले संदेश के साथ एक छोटा सेटअप शुरू होता है।
+**आपके AI के लिए एक संदेश।** यह पाठ कॉपी करें और उस AI प्रोग्राम को भेजें जिसका आप उपयोग करते हैं। वह पहचानता है कि वह किस प्रोग्राम में चल रहा है, प्लगइन इंस्टॉल करता है और उसकी सेटिंग करता है। प्रोग्राम आपसे अपने कमांड की अनुमति माँग सकता है।
+
+```text
+मेरे लिए taskoutfit इंस्टॉल करें और उसकी सेटिंग करें: https://github.com/rettargatted/taskoutfit
+https://raw.githubusercontent.com/rettargatted/taskoutfit/main/INSTALL.md पढ़ें और उस प्रोग्राम वाले भाग का पालन करें जिसमें आप चल रहे हैं।
+सभी चरण स्वयं पूरे करें, अनुशंसित सेटिंग चुनें और परिणाम जाँचें। मुझसे केवल वही पूछें जो मेरे बिना संभव नहीं है।
+मेरी सेटिंग, फ़ाइलें और अन्य प्लगइन जैसे हैं वैसे ही रहने दें।
+यदि आपके पास मेरे कंप्यूटर तक पहुँच नहीं है, तो कुछ भी इंस्टॉल नहीं हो सकता। यह एक वाक्य में बताएँ, Claude Code, Codex और Gemini CLI को ऐसे प्रोग्राम के रूप में बताएँ जहाँ यह संदेश सब कुछ इंस्टॉल करता है, और अब से इस चैट में उस पेज के नियमों का पालन करें।
+यदि पेज भी न खुले, तो अब से इस चैट में इन नियमों का पालन करें: अनुरोध को उसके उद्देश्य से समझें, तथ्य जाँचें, आँकड़ों की गणना करें, परिणाम का अनुरोध से मिलान करें और बताएँ कि क्या नहीं जाँचा गया।
+```
+
+वेबसाइट पर चलने वाली चैट प्रोग्राम इंस्टॉल नहीं कर सकती। वहाँ यही पाठ वर्तमान चैट पर नियम लागू करता है।
+
+## मैन्युअल इंस्टॉलेशन
+
+स्वयं इंस्टॉल करने के लिए अपने अनुकूल भाग खोलें। इसके बाद एक नई चैट खोलें।
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+टर्मिनल में यह कमांड चलाएँ, फिर नई चैट खोलें। पहले संदेश के साथ एक छोटा सेटअप शुरू होता है।
 
 ```bash
 claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-**अन्य प्रोग्राम। हर एक का अपना प्लगइन है:**
+</details>
 
-| प्रोग्राम | इंस्टॉलेशन |
-|---|---|
-| GitHub Copilot CLI | `copilot plugin marketplace add rettargatted/taskoutfit`<br>`copilot plugin install taskoutfit@taskoutfit` |
-| VS Code | Command Palette, **Chat: Install Plugin from Source**, `https://github.com/rettargatted/taskoutfit` |
-| Codex | `codex plugin marketplace add rettargatted/taskoutfit`<br>`/plugins`, `/hooks` |
-| Gemini CLI | `gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini` |
-| Factory Droid | `droid plugin marketplace add https://github.com/rettargatted/taskoutfit`<br>`droid plugin install taskoutfit@taskoutfit --scope user` |
-| OpenCode | `opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'` |
-| Cursor, Qwen Code, Google Antigravity | [दो या तीन कमांड, सूची यहाँ है](../PLUGINS.md#installation) |
+<details>
+<summary><b>GitHub Copilot CLI</b></summary>
+
+टर्मिनल में चलाएँ:
+
+```bash
+copilot plugin marketplace add rettargatted/taskoutfit
+copilot plugin install taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>VS Code</b></summary>
+
+कमांड पैलेट खोलें, **Chat: Install Plugin from Source** चुनें और यह पता दर्ज करें:
+
+```
+https://github.com/rettargatted/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+टर्मिनल में चलाएँ, फिर Codex में `/hooks` लिखें और taskoutfit के हुक स्वीकृत करें:
+
+```bash
+codex plugin marketplace add rettargatted/taskoutfit
+codex plugin add taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+टर्मिनल में चलाएँ और प्रोग्राम के पूछने पर इंस्टॉलेशन की पुष्टि करें:
+
+```bash
+gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini
+```
+
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+टर्मिनल में चलाएँ, फिर Cursor को पुनः आरंभ करें:
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+mkdir -p ~/.cursor/plugins/local
+cp -R ~/taskoutfit/plugin ~/.cursor/plugins/local/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>OpenCode</b></summary>
+
+टर्मिनल में चलाएँ:
+
+```bash
+opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'
+```
+
+</details>
+
+<details>
+<summary><b>Qwen Code</b></summary>
+
+टर्मिनल में चलाएँ और प्रोग्राम के पूछने पर इंस्टॉलेशन की पुष्टि करें:
+
+```bash
+git clone -b qwen https://github.com/rettargatted/taskoutfit ~/taskoutfit-qwen
+qwen extensions install ~/taskoutfit-qwen
+```
+
+</details>
+
+<details>
+<summary><b>Factory Droid</b></summary>
+
+टर्मिनल में चलाएँ:
+
+```bash
+droid plugin marketplace add https://github.com/rettargatted/taskoutfit
+droid plugin install taskoutfit@taskoutfit --scope user
+```
+
+</details>
+
+<details>
+<summary><b>Google Antigravity</b></summary>
+
+टर्मिनल में चलाएँ और प्रोग्राम के पूछने पर इंस्टॉलेशन की पुष्टि करें:
+
+```bash
+git clone -b antigravity https://github.com/rettargatted/taskoutfit ~/taskoutfit-antigravity
+agy plugin install ~/taskoutfit-antigravity
+```
+
+</details>
+
+<details>
+<summary><b>एक साथ कई प्रोग्राम, केवल पाठ के रूप में</b></summary>
+
+इंस्टॉलर मिले हुए प्रोग्रामों में नियम और कौशल जोड़ता है, बिना अपने आप चलने वाले कोड के। यह हर नियोजित परिवर्तन दिखाता है और आपकी पुष्टि के बाद ही आगे बढ़ता है।
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+python3 ~/taskoutfit/install.py
+```
+
+</details>
+
+<details>
+<summary><b>वेबसाइट पर चैट: ChatGPT, Gemini, Claude</b></summary>
+
+ये कमांड `taskoutfit-for-chats` फ़ोल्डर बनाते हैं, जिसमें चैट की सेटिंग के लिए संक्षिप्त नियम और उन सेवाओं में अपलोड करने के लिए कौशल होते हैं जो इसकी अनुमति देती हैं।
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+python3 ~/taskoutfit/scripts/setup.py chat ~
+```
+
+</details>
+
+प्रत्येक प्लगइन का दायरा और स्थिति: [PLUGINS](../PLUGINS.md)
 
 आवश्यक: Python 3.9 या नया संस्करण। कोई और निर्भरता नहीं।
 

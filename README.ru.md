@@ -8,6 +8,21 @@
 <a href="README.md">English</a> · <a href="docs/i18n/uk.md">Українська</a> · <b>Русский</b> · <a href="docs/i18n/zh.md">简体中文</a> · <a href="docs/i18n/es.md">Español</a> · <a href="docs/i18n/pt.md">Português (Brasil)</a> · <a href="docs/i18n/fr.md">Français</a> · <a href="docs/i18n/de.md">Deutsch</a> · <a href="docs/i18n/ja.md">日本語</a> · <a href="docs/i18n/ko.md">한국어</a> · <a href="docs/i18n/hi.md">हिन्दी</a> · <a href="docs/i18n/it.md">Italiano</a>
 </p>
 
+## Установка
+
+**Одно сообщение для Вашего ИИ.** Скопируйте этот текст и отправьте его ИИ-программе, которой Вы пользуетесь. Она определит, где работает, установит плагин и настроит его. Программа может запросить разрешение на выполнение команд.
+
+```text
+Установи и настрой для меня taskoutfit: https://github.com/rettargatted/taskoutfit
+Прочитай https://raw.githubusercontent.com/rettargatted/taskoutfit/main/INSTALL.md и выполни раздел для той программы, в которой ты работаешь.
+Сделай все шаги самостоятельно, выбери рекомендуемые настройки и проверь результат. Обращайся ко мне только за тем, что без меня сделать нельзя.
+Мои настройки, файлы и другие плагины оставь без изменений.
+Если у тебя нет доступа к моему компьютеру, установить ничего нельзя. Скажи об этом одним предложением, назови Claude Code, Codex и Gemini CLI как программы, где это сообщение установит всё, и далее соблюдай в этом чате правила с этой страницы.
+Если и страница не открывается, далее соблюдай в этом чате такие правила: оценивай запрос по цели, проверяй факты, вычисляй цифры, сверяй результат с запросом и называй то, что не проверено.
+```
+
+Чат на сайте не может устанавливать программы. В нём этот же текст применяет правила к текущему чату.
+
 <p align="center">
 <a href="https://github.com/rettargatted/taskoutfit/releases"><img src="https://img.shields.io/github/v/release/rettargatted/taskoutfit?style=flat-square&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=0d2b45" alt="Последняя версия"></a>
 <a href="https://github.com/rettargatted/taskoutfit/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/rettargatted/taskoutfit/test.yml?branch=main&style=flat-square&label=%D1%82%D0%B5%D1%81%D1%82%D1%8B" alt="Состояние автоматических тестов"></a>
@@ -19,59 +34,160 @@
 <a href="#установка">Установка</a> · <a href="#принцип-работы">Принцип работы</a> · <a href="#профессии-и-задачи">Профессии</a> · <a href="#существующие-настройки">Существующие настройки</a> · <a href="#совместимость">Совместимость</a> · <a href="#для-организаций">Для организаций</a>
 </p>
 
-## Установка
+## Установка вручную
 
-**Claude Code.** Выполните команду в терминале и откройте новый чат. Краткая настройка начнётся с первым сообщением.
+<a id="other-programs"></a>
+Для самостоятельной установки раскройте подходящий раздел. После установки откройте новый чат.
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+Выполните команду в терминале и откройте новый чат. Краткая настройка начнётся с первым сообщением.
 
 ```bash
 claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-<a id="other-programs"></a>
-**Другие программы.** Для каждой предусмотрен собственный плагин:
+</details>
 
-| Программа | Установка |
-|---|---|
-| GitHub Copilot CLI | `copilot plugin marketplace add rettargatted/taskoutfit`<br>`copilot plugin install taskoutfit@taskoutfit` |
-| VS Code | Палитра команд, **Chat: Install Plugin from Source**, `https://github.com/rettargatted/taskoutfit` |
-| Codex | `codex plugin marketplace add rettargatted/taskoutfit`<br>затем `/plugins` для установки и `/hooks` для подтверждения |
-| Gemini CLI | `gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini` |
-| Factory Droid | `droid plugin marketplace add https://github.com/rettargatted/taskoutfit`<br>`droid plugin install taskoutfit@taskoutfit --scope user` |
-| OpenCode | `opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'` |
-| Cursor, Qwen Code, Google Antigravity | две-три команды, [приведены здесь](docs/PLUGINS.md#installation) |
+<details>
+<summary><b>GitHub Copilot CLI</b></summary>
 
-Возможности и статус каждого плагина: [Плагины для других программ](docs/PLUGINS.md).
+Выполните в терминале:
 
-**Несколько программ одновременно, только текстом.** Вместо плагинов установщик добавляет правила и навыки в найденные программы, без самостоятельно работающего кода. Он показывает все планируемые изменения и приступает к работе только после подтверждения.
+```bash
+copilot plugin marketplace add rettargatted/taskoutfit
+copilot plugin install taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>VS Code</b></summary>
+
+Откройте палитру команд, выберите **Chat: Install Plugin from Source** и введите адрес:
+
+```
+https://github.com/rettargatted/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+Выполните в терминале, затем введите в Codex `/hooks` и подтвердите обработчики taskoutfit:
+
+```bash
+codex plugin marketplace add rettargatted/taskoutfit
+codex plugin add taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+Выполните в терминале и подтвердите установку, когда программа об этом спросит:
+
+```bash
+gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini
+```
+
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+Выполните в терминале и перезапустите Cursor:
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+mkdir -p ~/.cursor/plugins/local
+cp -R ~/taskoutfit/plugin ~/.cursor/plugins/local/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>OpenCode</b></summary>
+
+Выполните в терминале:
+
+```bash
+opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'
+```
+
+</details>
+
+<details>
+<summary><b>Qwen Code</b></summary>
+
+Выполните в терминале и подтвердите установку, когда программа об этом спросит:
+
+```bash
+git clone -b qwen https://github.com/rettargatted/taskoutfit ~/taskoutfit-qwen
+qwen extensions install ~/taskoutfit-qwen
+```
+
+</details>
+
+<details>
+<summary><b>Factory Droid</b></summary>
+
+Выполните в терминале:
+
+```bash
+droid plugin marketplace add https://github.com/rettargatted/taskoutfit
+droid plugin install taskoutfit@taskoutfit --scope user
+```
+
+</details>
+
+<details>
+<summary><b>Google Antigravity</b></summary>
+
+Выполните в терминале и подтвердите установку, когда программа об этом спросит:
+
+```bash
+git clone -b antigravity https://github.com/rettargatted/taskoutfit ~/taskoutfit-antigravity
+agy plugin install ~/taskoutfit-antigravity
+```
+
+</details>
+
+<details>
+<summary><b>Несколько программ одновременно, только текстом</b></summary>
+
+Установщик добавляет правила и навыки в найденные программы, без самостоятельно работающего кода. Он показывает все планируемые изменения и приступает к работе только после подтверждения.
 
 ```bash
 git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
 python3 ~/taskoutfit/install.py
 ```
 
-Требование: Python 3.9 или новее. Других зависимостей нет.
+</details>
 
 <details>
-<summary><b>Установка из чата и использование с чатами на сайтах</b></summary>
+<summary><b>Чаты на сайтах: ChatGPT, Gemini, Claude</b></summary>
 
-Для установки из Claude Code без терминала отправьте сообщение:
-
-```
-Установи плагин taskoutfit: выполни в терминале `claude plugin install taskoutfit --marketplace rettargatted/taskoutfit` и скажи, когда будет готово.
-```
-
-Для ChatGPT, Gemini или Claude в браузере скачайте репозиторий, как показано выше, и выполните команду ниже. Она создаёт папку `taskoutfit-for-chats` с краткими инструкциями для настроек чата и навыками для загрузки, если сервис их поддерживает.
+Команды создают папку `taskoutfit-for-chats` с краткими правилами для настроек чата и навыками для загрузки, если сервис их поддерживает.
 
 ```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
 python3 ~/taskoutfit/scripts/setup.py chat ~
 ```
 
 </details>
 
+Возможности и статус каждого плагина: [PLUGINS](docs/PLUGINS.md)
+
+Требование: Python 3.9 или новее. Других зависимостей нет.
+
 <details>
 <summary><b>Вопросы первоначальной настройки</b></summary>
 
-Три вопроса, для каждого предложен рекомендуемый ответ:
+При установке одним сообщением ИИ выбирает рекомендуемые ответы без вопросов. После установки вручную задаются три вопроса, для каждого предложен рекомендуемый ответ:
 
 1. Основные направления работы.
 2. Рекомендуемая конфигурация или выбор отдельных компонентов.

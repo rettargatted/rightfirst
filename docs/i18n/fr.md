@@ -13,23 +13,165 @@
 
 ## Installation
 
-**Claude Code.** Exécutez la commande dans un terminal, puis ouvrez une nouvelle conversation. Une courte configuration commence au premier message.
+**Un seul message à votre IA.** Copiez ce texte et envoyez-le au programme d’IA que vous utilisez. Celui-ci identifie le programme dans lequel il fonctionne, installe le plugin et le configure. Le programme peut vous demander d’approuver ses commandes.
+
+```text
+Installe et configure taskoutfit pour moi : https://github.com/rettargatted/taskoutfit
+Lis https://raw.githubusercontent.com/rettargatted/taskoutfit/main/INSTALL.md et suis la partie consacrée au programme dans lequel tu fonctionnes.
+Effectue toi-même toutes les étapes, choisis les réglages recommandés et vérifie le résultat. Ne t’adresse à moi que pour ce que tu ne peux pas faire sans moi.
+Laisse mes réglages, mes fichiers et les autres plugins tels quels.
+Si tu n’as pas accès à mon ordinateur, rien ne peut être installé. Dis-le en une phrase, cite Claude Code, Codex et Gemini CLI comme programmes où ce message installe tout et, à partir de maintenant, suis dans cette conversation les règles de cette page.
+Si la page ne s’ouvre pas non plus, suis à partir de maintenant dans cette conversation ces règles : évalue la demande selon son but, vérifie les faits, calcule les chiffres, compare le résultat à la demande et indique ce qui n’a pas été vérifié.
+```
+
+Une conversation sur un site web ne peut pas installer de programmes. Le même texte y applique les règles à la conversation en cours.
+
+## Installation manuelle
+
+Pour une installation par vos soins, ouvrez la section qui vous convient. Ouvrez ensuite une nouvelle conversation.
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+Exécutez la commande dans un terminal, puis ouvrez une nouvelle conversation. Une courte configuration commence au premier message.
 
 ```bash
 claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-**Autres programmes. Chacun a son propre plugin :**
+</details>
 
-| Programme | Installation |
-|---|---|
-| GitHub Copilot CLI | `copilot plugin marketplace add rettargatted/taskoutfit`<br>`copilot plugin install taskoutfit@taskoutfit` |
-| VS Code | Command Palette, **Chat: Install Plugin from Source**, `https://github.com/rettargatted/taskoutfit` |
-| Codex | `codex plugin marketplace add rettargatted/taskoutfit`<br>`/plugins`, `/hooks` |
-| Gemini CLI | `gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini` |
-| Factory Droid | `droid plugin marketplace add https://github.com/rettargatted/taskoutfit`<br>`droid plugin install taskoutfit@taskoutfit --scope user` |
-| OpenCode | `opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'` |
-| Cursor, Qwen Code, Google Antigravity | [deux ou trois commandes, indiquées ici](../PLUGINS.md#installation) |
+<details>
+<summary><b>GitHub Copilot CLI</b></summary>
+
+Exécutez dans un terminal :
+
+```bash
+copilot plugin marketplace add rettargatted/taskoutfit
+copilot plugin install taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>VS Code</b></summary>
+
+Ouvrez la palette de commandes, choisissez **Chat: Install Plugin from Source** et saisissez cette adresse :
+
+```
+https://github.com/rettargatted/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+Exécutez dans un terminal, puis saisissez `/hooks` dans Codex et approuvez les hooks de taskoutfit :
+
+```bash
+codex plugin marketplace add rettargatted/taskoutfit
+codex plugin add taskoutfit@taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+Exécutez dans un terminal et confirmez l’installation lorsque le programme le demande :
+
+```bash
+gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini
+```
+
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+Exécutez dans un terminal, puis redémarrez Cursor :
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+mkdir -p ~/.cursor/plugins/local
+cp -R ~/taskoutfit/plugin ~/.cursor/plugins/local/taskoutfit
+```
+
+</details>
+
+<details>
+<summary><b>OpenCode</b></summary>
+
+Exécutez dans un terminal :
+
+```bash
+opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'
+```
+
+</details>
+
+<details>
+<summary><b>Qwen Code</b></summary>
+
+Exécutez dans un terminal et confirmez l’installation lorsque le programme le demande :
+
+```bash
+git clone -b qwen https://github.com/rettargatted/taskoutfit ~/taskoutfit-qwen
+qwen extensions install ~/taskoutfit-qwen
+```
+
+</details>
+
+<details>
+<summary><b>Factory Droid</b></summary>
+
+Exécutez dans un terminal :
+
+```bash
+droid plugin marketplace add https://github.com/rettargatted/taskoutfit
+droid plugin install taskoutfit@taskoutfit --scope user
+```
+
+</details>
+
+<details>
+<summary><b>Google Antigravity</b></summary>
+
+Exécutez dans un terminal et confirmez l’installation lorsque le programme le demande :
+
+```bash
+git clone -b antigravity https://github.com/rettargatted/taskoutfit ~/taskoutfit-antigravity
+agy plugin install ~/taskoutfit-antigravity
+```
+
+</details>
+
+<details>
+<summary><b>Plusieurs programmes à la fois, en texte seul</b></summary>
+
+Le programme d’installation ajoute les règles et les compétences aux programmes qu’il trouve, sans code qui s’exécute de lui-même. Il affiche toutes les modifications prévues et ne continue qu’après votre confirmation.
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+python3 ~/taskoutfit/install.py
+```
+
+</details>
+
+<details>
+<summary><b>Conversations sur des sites web : ChatGPT, Gemini, Claude</b></summary>
+
+Les commandes créent le dossier `taskoutfit-for-chats` avec des règles concises pour les réglages de la conversation et des compétences à importer là où le service le permet.
+
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+python3 ~/taskoutfit/scripts/setup.py chat ~
+```
+
+</details>
+
+Portée et statut de chaque plugin: [PLUGINS](../PLUGINS.md)
 
 Prérequis : Python 3.9 ou version ultérieure. Aucune autre dépendance.
 

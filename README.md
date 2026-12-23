@@ -7,7 +7,7 @@ A quality layer for Claude Code. It defines the task, applies the rules of the r
 - Chooses for each message how much checking the work needs: none for a question, more for work whose mistakes are costly.
 - Adds the rules of the profession concerned. There are cards for 139 professions and tasks, each with three working methods.
 - Returns work once if the answer does not say what was checked. Agents check larger jobs: `checker` compares the result with the request, `tester` runs it, `council` proposes improvements.
-- In a chat on Opus, has Sonnet answer ordinary requests and Opus the important ones. `taskoutfit off model` switches this off.
+- Assigns each request to a suitable model, never above the one selected for the chat: Sonnet for ordinary requests in a chat on Opus or Fable, Haiku for simple questions in a chat on Sonnet. `taskoutfit off model` switches this off.
 - Provides skills for setup, planning, prompts and an independent full check.
 
 ## Requirements
@@ -33,7 +33,7 @@ Open a new chat. A short setup starts with the first message and can be skipped.
 ## What it runs, sends and stores
 
 - **Hooks.** Four Claude Code hooks run `scripts/taskoutfit.py`: at the start of a chat, on your message, when an agent finishes and when the chat finishes.
-- **Module.** `hooks/model.js` applies the choice of the model to the requests of a chat on Opus. It changes only the model, reads no messages and sends nothing.
+- **Module.** `hooks/model.js` applies the choice of the model to the requests of a chat. It changes only the model, reads no messages and sends nothing.
 - **Model calls.** The hook runs the `claude` command you are signed in with, for short calls that choose the amount of checking and write a brief: usually one or two per message, up to four with a brief. They receive your message, the end of the last reply and, for a brief, the file names in the current folder and the start of its `CLAUDE.md` and `README.md`. They have no tools. These calls and the checks count towards your usage: see the [measurements](https://github.com/rettargatted/taskoutfit/blob/main/docs/MEASUREMENTS.md).
 - **Network.** The plugin has no server, statistics or account and sends nothing to any other service.
 - **Files.** Your settings, corrections and copies of your Claude settings stay in `~/.claude/taskoutfit`. The copies may contain keys if you keep keys in your settings; `taskoutfit off backups` stops them.

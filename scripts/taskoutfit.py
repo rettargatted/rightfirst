@@ -176,13 +176,15 @@ def rules_part(rules, text):
     return "\n\n".join(parts)
 
 
-def orders(level, task="", names=()):
+def orders(level, task="", names=(), on=""):
     if level >= HEAVY:
         looks = {x.strip().lower() for x in option("first_draft_for", "websites, 3d, presentations").split(",")} & set(names)
         how = (section("First draft") + "\n\n" if looks else "") + section("Handover")
     else:
         how = section("Alone") + ("\n" + section("Second look") if level == 2 else "")
     model = option("full_worker_model", "opus") if level == FULL else option("worker_model", "sonnet")
+    if on == "fable" and level == FULL and model == "opus" and home.has("model"):
+        model = on  # the person's own choice for the hardest work
     return ((how + ("" if level < HEAVY else "\n\nSUMMARY\n" + section("Summary"))).replace("{level}", str(level)).replace("{task}", str(task))
             .replace("{model}", model).replace("{checker}", "sonnet" if home.answers().get("pace") == "careful" else "haiku").replace("{stages}", str(PROMPTS / "stages.md"))
             .replace("{screenshots}", str(ROOT / "scripts/screenshot.sh")))
@@ -300,25 +302,33 @@ def tell(text, **more):
     out({**more, "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}})
 
 
-def choose_model(chat, strong=None, fresh=False):
-    """Which model answers in a chat on Opus: hooks/model.js reads the decision from a file. strong: the request is important; None: a short remark.
-    Changing the model in the middle of a chat makes the new one read the whole chat again, so a chat goes up to Opus when
-    an important request comes and returns to Sonnet only after a pause, when it would be read again in any case."""
+NEEDS = ("simple", "ordinary", "important", "hardest")  # what a request needs; hooks/model.js has the model for each
+
+
+def choose_model(chat, need=None, fresh=False):
+    """How capable a model the request needs: hooks/model.js reads the decision from a file and picks the model, never one above the
+    person's own. need: a place in NEEDS; None: a short remark.
+    Changing the model in the middle of a chat makes the new one read the whole chat again, so a chat goes up when
+    a more important request comes and comes down only after a pause, when it would be read again in any case."""
     s, file = chat.s, home.CONFIG / "taskoutfit/model" / chat.dir.name
     if not (chooses() and home.has("model")):
         s.pop("model", None)
         file.unlink(missing_ok=True)
         return
     said = file.read_text(encoding="utf-8").strip() if file.exists() else ""
-    if said == "own":  # hooks/model.js: the person chose Opus during the chat, or Sonnet did not answer
+    if said == "own":  # hooks/model.js: the person chose a more capable model during the chat, or the other one did not answer
         s["model"] = said
         chat.save()
         return
-    now, was = time.time(), s.get("model") or ("" if fresh else "opus")  # a chat begun without this stays on the person's model
-    if strong is None:
-        new = was or "sonnet"
-    else:
-        new = "opus" if strong or was == "opus" and now - s.get("asked", now) < CACHED else "sonnet"
+    now, was = time.time(), {"sonnet": "ordinary", "opus": "hardest"}.get(s.get("model"), s.get("model"))  # as version 0.8.0 wrote it
+    was = NEEDS.index(was) if was in NEEDS else 0 if fresh else 3  # a chat begun without this stays on the person's model
+    if need is None:
+        need = max(was, 1)  # "yes, do it" can start real work
+    elif was:
+        need = max(need, 1)  # the least expensive model only until the first piece of work: later a question often is about the work
+    if now - s.get("asked", now) < CACHED:
+        need = max(need, was)
+    new = NEEDS[need]
     s.update(model=new, asked=int(now))
     chat.save()
     if said == new:
@@ -327,6 +337,12 @@ def choose_model(chat, strong=None, fresh=False):
     for old in file.parent.iterdir():
         if old.name != "named" and now - old.stat().st_mtime > KEEP_DAYS * 86400:
             old.unlink(missing_ok=True)
+
+
+def runs_on(chat):
+    """The model the person chose for the chat: written at the start of the session and, when it changes, by hooks/model.js."""
+    file = home.CONFIG / "taskoutfit/model" / f"{chat.dir.name}.on"
+    return file.read_text(encoding="utf-8").strip() if file.exists() else ""
 
 
 def go_on(chat):
@@ -349,7 +365,7 @@ def chooses():
 
 
 def on_session(data, sid):
-    """A new, resumed or compacted chat: the person's rules. Their files are only read here."""
+    """A new, resumed or compacted chat: the person's rules. Their files are only read here; which model the chat runs on is written down."""
     if (STATE / "off").exists():
         out()
     result, rules = {}, home.session_rules(later=chooses())
@@ -357,6 +373,9 @@ def on_session(data, sid):
         result["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": rules}
     if data.get("source") == "startup" and not home.answers().get("asked"):
         result["systemMessage"] = "taskoutfit is installed and active. A short setup of up to three questions follows your first message."
+    on = re.search("haiku|sonnet|opus|fable", str(data.get("model") or ""))
+    if on and chooses() and home.has("model"):
+        home.write(home.CONFIG / "taskoutfit/model" / f"{sid}.on", on[0])
     try:
         home.start_upkeep()
     except OSError:
@@ -466,7 +485,14 @@ def on_prompt(data, sid):
         level = min(level, max(1, option("max_level", FULL)))
         if level == FULL and full_today() >= option("full_per_day", 3):
             level, note = HEAVY, " The daily number of full checks is used up, so one level lower was taken; say so in the summary."
-    choose_model(chat, bool(failed) or level >= 2 and home.answers().get("pace") != "economical" or why == "no labels" or "HIGH" in why or "CAREFUL" in why, not reply)
+    pace = home.answers().get("pace")
+    if (level == FULL or "CAREFUL" in why) and pace != "economical":
+        needs = 3
+    elif failed or level == FULL or level >= 2 and pace != "economical" or why == "no labels" or "HIGH" in why or "CAREFUL" in why:
+        needs = 2
+    else:
+        needs = 0 if why.startswith("NONE") and not field_rules(text) else 1  # a question about medicine, law or code is not a simple one
+    choose_model(chat, needs, not reply)
     if level == 0:
         go_on(chat)  # talk and trifles: no agents, no rules; an unfinished task stays active
     if level == 1 and not force and not failed and why != "no labels" and chooses():
@@ -503,7 +529,7 @@ def on_prompt(data, sid):
     tidy()
     extra = offer(text)
     tell(f"TASKOUTFIT, level {level} ({LEVELS[level]['name']}).{note}\n\n" + (home.work_rules() + "\n\n" if chooses() and home.work_rules() else "") + (shown + "\n\n" if shown else "")
-         + orders(level, task, [n for n, _, _ in rules]) + ("\n\n" + extra if extra else ""), **({"systemMessage": failed} if failed else {}))
+         + orders(level, task, [n for n, _, _ in rules], runs_on(chat)) + ("\n\n" + extra if extra else ""), **({"systemMessage": failed} if failed else {}))
 
 
 def refuse(chat, need):
@@ -543,22 +569,24 @@ def on_agent(data, sid):
         journal(what=m[1], chat=sid, verdict=s["done"][-1][1])
 
 
-MODEL_TIP = ("taskoutfit: ordinary requests could be answered by Sonnet here, but this Claude Code does not run the part of the plugin that switches the model. "
-             "Update Claude Code, or enter /model sonnet yourself; /model opus returns Opus. This note appears once.")
+MODEL_TIP = ("taskoutfit: this request could be answered by {0} here, but this Claude Code does not run the part of the plugin that switches the model. "
+             "Update Claude Code, or enter /model {1} yourself; /model {2} returns your model. This note appears once.")
 
 
-def model_tip(path):
-    """Said once if Opus answered although Sonnet was chosen: modules of plugins are missing in this version or switched off."""
-    seen = STATE / "model-named"
-    if seen.exists() or not path or not home.answers().get("asked"):
+def model_tip(path, chat):
+    """Said once if the model of the chat answered although a less expensive one was chosen: modules of plugins are missing in this version or switched off."""
+    seen, need = STATE / "model-named", chat.s.get("model")
+    if seen.exists() or not path or need not in NEEDS[:2] or not home.answers().get("asked"):
         return {}
     try:
         with open(path, "rb") as f:
             f.seek(max(0, os.path.getsize(path) - 200_000))
-            used = re.findall(rb'"model"\s*:\s*"(claude-[a-z0-9.-]+)', f.read())
-        if used and b"opus" in used[-1]:
+            used = re.findall(rb'"model"\s*:\s*"claude-(fable|opus|sonnet)', f.read())
+        used = used[-1].decode() if used else ""
+        other = "sonnet" if used in ("opus", "fable") else "haiku" if used and need == "simple" and runs_on(chat) == "sonnet" else ""
+        if other and not (other == "sonnet" and runs_on(chat) == "sonnet"):
             seen.touch()
-            return {"systemMessage": MODEL_TIP}
+            return {"systemMessage": MODEL_TIP.format(other.capitalize(), other, used)}
     except OSError:
         pass
     return {}
@@ -569,7 +597,7 @@ def on_stop(data, sid):
         chat = Chat(sid)
         s = chat.s
         if not s.get("active") or data.get("background_tasks"):  # an agent is still working, Claude will go on by itself
-            out({} if data.get("background_tasks") else model_tip(data.get("transcript_path")) if s.get("model") == "sonnet" else {})
+            out({} if data.get("background_tasks") else model_tip(data.get("transcript_path"), chat))
         need = missing(s)
         if need and asks_person(data.get("last_assistant_message")):
             out()

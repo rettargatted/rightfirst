@@ -46,7 +46,7 @@ The code shows that a difference was displayed, not who approved it: the assista
 ## Runs
 
 - Four Claude Code hooks: at the start of a chat, on your message, when an agent finishes, when the chat finishes.
-- `hooks/model.js`, inside Claude Code, before each request to the model. In a chat on Opus it reads the decision of the script and has Sonnet answer an ordinary request. It changes nothing else in the request, reads no messages and sends nothing.
+- `hooks/model.js`, inside Claude Code, before each request to the model. It reads the decision of the script and may have a less expensive Claude model answer the request, never one above the model of the chat. It writes down which model the chat runs on. It changes nothing else in the request, reads no messages and sends nothing.
 - The `claude` command, for short model calls that choose the amount of checking and write the brief: usually one or two per message, up to four when a brief is written. They have no tools and no access to files.
 - Once in a while, at the start of a chat, a short job that makes the weekly copy of settings and removes old task files.
 - In a checked job, agents of Claude Code. The ones that check can read files, run commands and search the web; the worker can also edit files. **Claude Code's own permission prompts apply to all of them.** They are told not to send, publish, pay or delete for good. That is an instruction, not a lock: the lock is your permission settings.

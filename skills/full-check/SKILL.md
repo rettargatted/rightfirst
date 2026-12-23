@@ -1,6 +1,6 @@
 ---
 name: full-check
-description: Independent full check of an answer or action whose mistake cannot be taken back. Use for health questions, real money right now, deleting or overwriting data for good, legal consequences, or when the person says "full check", "полная проверка", "check it properly". Not for ordinary tasks, even important ones.
+description: 'Independent full check where a mistake cannot be taken back: health, real money right now, irreversible deletion, legal consequences, or the words "full check", "полная проверка". Not for ordinary tasks.'
 ---
 # Full check
 

@@ -14,6 +14,7 @@ CATALOG, BACKUPS = HOME / "skills.json", HOME / "backups"
 KEEP, WEEK, BIG = 8, 7 * 86400, 1_000_000
 PARTS = {
     "pipeline": "determines the depth of checking for each request and returns work whose checks are outstanding",
+    "model": "in a chat on Opus, has Sonnet answer ordinary requests and Opus the important ones",
     "brief": "develops a short request for something new into a full brief",
     "fields": "rules of the relevant profession: 13 detailed standards and 139 professions and tasks with working methods",
     "rules": "general working rules at the start of each chat",
@@ -27,6 +28,7 @@ PARTS = {
 }
 NAMES = {  # what a person may call a part: "taskoutfit off checks", «выключи в taskoutfit память»
     "pipeline": ("checks", "levels", "проверки", "проверку", "уровни", "проверка"),
+    "model": ("models", "model choice", "модель", "выбор модели", "модели"),
     "brief": ("briefs", "описание", "описания", "описание задачи", "брифы", "бриф"),
     "fields": ("professional rules", "field rules", "правила профессий", "профессиональные правила"),
     "rules": ("working rules", "правила работы", "правила", "общие правила"),

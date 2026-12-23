@@ -1,5 +1,6 @@
 {
-  "description": "taskoutfit: one script on four events",
+  "description": "taskoutfit: one script on four events, and a module that picks the model",
+  "modules": ["./model.js"],
   "hooks": {
     "SessionStart": [
       { "hooks": [{ "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/taskoutfit.py"], "timeout": 10 }] }

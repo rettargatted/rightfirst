@@ -17,6 +17,7 @@ MAX_BLOCKS = 8    # guard against an endless loop
 SAME = 2          # returns to one and the same stage; no progress means the agent is broken, the chat finishes by itself
 OLD = 12 * 3600   # an unfinished task older than this is not forced on
 KEEP_DAYS = 30    # how long state and briefs of old chats are kept
+CACHED = 3600     # how long Claude keeps a chat ready for the same model
 HEAVY, FULL = 3, 4  # from HEAVY on a separate worker does the job, below it the chat itself does
 LEVELS = {        # how many runs of each agent a level needs at most
     1: dict(name="the chat alone", checker=0, tester=0, council=0),
@@ -299,6 +300,35 @@ def tell(text, **more):
     out({**more, "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}})
 
 
+def choose_model(chat, strong=None, fresh=False):
+    """Which model answers in a chat on Opus: hooks/model.js reads the decision from a file. strong: the request is important; None: a short remark.
+    Changing the model in the middle of a chat makes the new one read the whole chat again, so a chat goes up to Opus when
+    an important request comes and returns to Sonnet only after a pause, when it would be read again in any case."""
+    s, file = chat.s, home.CONFIG / "taskoutfit/model" / chat.dir.name
+    if not (chooses() and home.has("model")):
+        s.pop("model", None)
+        file.unlink(missing_ok=True)
+        return
+    said = file.read_text(encoding="utf-8").strip() if file.exists() else ""
+    if said == "own":  # hooks/model.js: the person chose Opus during the chat, or Sonnet did not answer
+        s["model"] = said
+        chat.save()
+        return
+    now, was = time.time(), s.get("model") or ("" if fresh else "opus")  # a chat begun without this stays on the person's model
+    if strong is None:
+        new = was or "sonnet"
+    else:
+        new = "opus" if strong or was == "opus" and now - s.get("asked", now) < CACHED else "sonnet"
+    s.update(model=new, asked=int(now))
+    chat.save()
+    if said == new:
+        return
+    home.write(file, new)
+    for old in file.parent.iterdir():
+        if old.name != "named" and now - old.stat().st_mtime > KEEP_DAYS * 86400:
+            old.unlink(missing_ok=True)
+
+
 def go_on(chat):
     """A remark while a task is unfinished: remind the chat of the place, so that the person needs no commands."""
     s = chat.s
@@ -377,21 +407,25 @@ def on_prompt(data, sid):
             chat.save()
         out()
     if s.get("off") or off.exists():
+        (home.CONFIG / "taskoutfit/model" / sid).unlink(missing_ok=True)
         out()
     if not home.answers().get("asked"):
         NOTE = section("First setup")
     if not home.has("pipeline"):
+        choose_model(chat)
         out()
 
     force = FORCE.match(msg)
     text = FORCE.sub("", msg).strip()
     forced = int(force[1]) if force and force[1] else None
+    reply = intake.last_reply(data.get("transcript_path"))
     if not text or forced == 0:
+        choose_model(chat, fresh=not reply)
         out()
     if not force and (option("mode", "auto") == "manual" or len(text.encode()) < 12 or SHORT_REPLY.match(text)):
+        choose_model(chat, fresh=not reply)
         go_on(chat)
     chat.dir.mkdir(parents=True, exist_ok=True)
-    reply = intake.last_reply(data.get("transcript_path"))
     ask = lambda system, content, model, seconds: intake.ask_model(content, chat.dir, model, PROMPTS / system, seconds, STATE)
 
     said = []
@@ -432,6 +466,7 @@ def on_prompt(data, sid):
         level = min(level, max(1, option("max_level", FULL)))
         if level == FULL and full_today() >= option("full_per_day", 3):
             level, note = HEAVY, " The daily number of full checks is used up, so one level lower was taken; say so in the summary."
+    choose_model(chat, bool(failed) or level >= 2 and home.answers().get("pace") != "economical" or why == "no labels" or "HIGH" in why or "CAREFUL" in why, not reply)
     if level == 0:
         go_on(chat)  # talk and trifles: no agents, no rules; an unfinished task stays active
     if level == 1 and not force and not failed and why != "no labels" and chooses():
@@ -508,12 +543,12 @@ def on_agent(data, sid):
         journal(what=m[1], chat=sid, verdict=s["done"][-1][1])
 
 
-MODEL_TIP = ("taskoutfit: this chat runs on Opus. For ordinary work Sonnet with these checks used 36 to 61% less in our measurements, with slightly weaker texts. "
-             "To make it the default: /model sonnet. To return: /model opus. This note appears once.")
+MODEL_TIP = ("taskoutfit: ordinary requests could be answered by Sonnet here, but this Claude Code does not run the part of the plugin that switches the model. "
+             "Update Claude Code, or enter /model sonnet yourself; /model opus returns Opus. This note appears once.")
 
 
 def model_tip(path):
-    """Said once, after an answer, to a person whose chat runs on the dearest model. The choice stays with the person."""
+    """Said once if Opus answered although Sonnet was chosen: modules of plugins are missing in this version or switched off."""
     seen = STATE / "model-named"
     if seen.exists() or not path or not home.answers().get("asked"):
         return {}
@@ -534,7 +569,7 @@ def on_stop(data, sid):
         chat = Chat(sid)
         s = chat.s
         if not s.get("active") or data.get("background_tasks"):  # an agent is still working, Claude will go on by itself
-            out({} if data.get("background_tasks") else model_tip(data.get("transcript_path")))
+            out({} if data.get("background_tasks") else model_tip(data.get("transcript_path")) if s.get("model") == "sonnet" else {})
         need = missing(s)
         if need and asks_person(data.get("last_assistant_message")):
             out()

@@ -4,7 +4,7 @@ Measured on 22 December 2026 with Claude Code 2.1.355 on macOS. Costs are API pr
 
 **Scope.** Unless stated otherwise, the figures were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has been through two live tasks, described below. Every row is **one run**, and the spread between two runs of the same task was not measured.
 
-**About cost.** This paragraph and the tables below describe versions up to 0.6.1; for the present version see [Cost since 0.7.0](#cost-since-070). Standing rules and descriptions add roughly 1,500 tokens to each chat, choosing the level costs about half a cent per message, and checked jobs usually take longer. In the table three of nine tasks came out cheaper and six dearer.
+**About cost.** This paragraph and the tables below describe versions up to 0.6.1; for the present version see [Cost since 0.8.0](#cost-since-080). Standing rules and descriptions add roughly 1,500 tokens to each chat, choosing the level costs about half a cent per message, and checked jobs usually take longer. In the table three of nine tasks came out cheaper and six dearer.
 
 ## Whole tasks
 
@@ -47,9 +47,28 @@ Four errors were planted in a finished thing. In three runs the tester found 3, 
 
 On 23 December 2026 six wrong figures were planted in a finished report. The checker found all six in both runs on each of three models: Haiku at about $0.014 a check, Sonnet at $0.10 and Opus at $0.35. The checker therefore runs on Haiku.
 
-## Cost since 0.7.0
+## Cost since 0.8.0
 
-Since version 0.7.0 an ordinary task receives one short instruction to work in few steps, and an important task receives rules and one independent check. Measured on 23 December 2026 in Claude Code with the English version. The figures are API prices for one new chat with one request.
+Since version 0.8.0 taskoutfit chooses the model in a Claude Code chat on Opus: Sonnet for ordinary requests, Opus for important ones. Measured on 23 December 2026 in Claude Code, one new chat with one request; ordinary requests once, important ones twice. The figures for plain Opus are those of the next section.
+
+| Task | Level | Answered by | Opus, plain | With taskoutfit 0.8.0 |
+|---|---|---|---|---|
+| A question about networks | 0 | Sonnet | $0.120 | $0.066, 45% less |
+| A file-sorting script | 1 | Sonnet | $0.171 | $0.081, 53% less |
+| A lesson plan | 1 | Sonnet | $0.232 | $0.090, 61% less |
+| A report for investors from a table with errors | 2 | Opus | $0.270 | $0.309, 14% more |
+| A contract review | 2 | Opus | $0.376 | $0.415, 10% more |
+
+- The saving comes from the less expensive model. Its texts can be weaker: see the lesson plan under Quality below.
+- An important request costs more than plain Opus, because a check follows the work.
+- Changing the model inside a chat was tried in three chats of three messages, two continued in one process and one resumed. In two of them the model changed, and Sonnet and Opus continued each other's work without errors. In the third the first message, a small function with the words "think it through", was rated important and went to Opus.
+- Not measured: the total for a long chat. When a chat goes up to Opus, Opus reads it from the start, so in a long chat with a late important request the saving is smaller or absent.
+
+<a id="cost-since-070"></a>
+
+## Cost in 0.7.0
+
+In version 0.7.0 the model was not changed. Since that version an ordinary task receives one short instruction to work in few steps, and an important task receives rules and one independent check. Measured on 23 December 2026 in Claude Code with the English version. The figures are API prices for one new chat with one request.
 
 | Task | Level | Opus, plain | Opus with taskoutfit | Sonnet with taskoutfit, against plain Opus |
 |---|---|---|---|---|
@@ -63,7 +82,7 @@ Ordinary tasks were run twice in each variant (the question once with Sonnet), t
 
 - **On the same model taskoutfit does not reduce usage.** About one cent of the difference is added once per chat, not per message.
 - The saving in the last column comes from the less expensive model, not from the checks. Sonnet without taskoutfit is less expensive still: about $0.14 for the report and $0.17 for the contract in two runs of each.
-- For this reason taskoutfit names the choice once to a person whose chat runs on Opus. It never changes the model.
+- For this reason taskoutfit chooses the model itself since 0.8.0.
 
 **Quality.** The contract contained 26 planted problems and the report required 12 points, such as repeated rows, test orders and a total ten times too high.
 
@@ -114,6 +133,7 @@ A card with one method adds 1,223 characters to a request on average and 1,430 a
 - This English version on more than eight kinds of live tasks.
 - The first setup as a live conversation: its commands were tested, the talk was not. The installer in a terminal was gone through by a script that answered its questions.
 - The plugins for other programs with a real model. Copilot CLI, Codex 0.179.0, Gemini CLI 0.74.1 and OpenCode 1.19.6 were started with the plugin installed and a local stand-in in place of the model. In each the rules and the card arrived; in Copilot, Codex and Gemini CLI the unchecked answer was returned once. In Codex the approval of hooks was bypassed for the test. This found an error in the Gemini CLI plugin (no card and no return for the first message), corrected in 0.6.1. Cursor, Qwen Code, Factory Droid, Antigravity and VS Code were not started; their documented events are simulated in `tests/plugins.py`.
+- The choice of the model in the windows of Claude Code: only `claude -p` was tried, which draws no status line and no note.
 - The team files in a real company.
 - The skills and connectors from the checked list: pages, licences and access were read, the programs were not run.
 - The effect of the 139 profession cards and 417 methods on the quality of real work. Their structure and selection were tested, and the sources of the cards; neither was reviewed by practitioners of each profession.

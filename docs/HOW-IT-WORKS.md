@@ -30,7 +30,8 @@ flowchart TD
 
 1. **`UserPromptSubmit`** runs before Claude sees your message. Commands (`/…`), very short replies ("ok", "continue") and Claude Code's own notifications are let through at once, with no model call. For the rest, everything below is decided without your part; there is no mode to switch:
    - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. If you said how to run the work (quicker, or more carefully), it adds a third, which lowers or raises the level. The code, not the model, turns the labels into a level. If you say that a result just handed over is wrong, this counts as a costly mistake, so the correction gets rules and a check even when the first attempt was an ordinary task.
-   - *Anything at all?* Questions and ordinary tasks (levels 0 and 1) go to your chat without additions; the start of the chat brings one short instruction to work in few steps. To a chat on Opus the less expensive model is named once, after an answer; the model is never changed for you. The general rules of work arrive together with the first task of level 2 or higher, not at the start of the chat.
+   - *Anything at all?* Questions and ordinary tasks (levels 0 and 1) go to your chat without additions; the start of the chat brings one short instruction to work in few steps.  The general rules of work arrive together with the first task of level 2 or higher, not at the start of the chat.
+   - *Which model answers?* Only in a chat on Opus: Sonnet for levels 0 and 1, Opus from level 2, for a costly mistake, for a request to be more careful and if the choice of level failed. If you asked to spend less, only a costly mistake calls for Opus. The script writes the decision to a file and `hooks/model.js` applies it to each request of the chat. Agents keep their own models, and a chat on another model is never changed. Another model has to read the whole chat again, so after an important request the chat stays on Opus and returns to Sonnet only after a pause of an hour, when the chat would be read again in any case. `/model` still shows Opus; the status line names Sonnet while it answers. If you change to Opus with `/model` during a chat, that chat stays on Opus. Off with `taskoutfit off model`, and with the wish for more checking. It needs Claude Code 2.1.309 or later with modules of plugins allowed; otherwise your model answers as before.
    - *Is a brief worth it?* A quick filter drops the obvious cases, a precise one labels the kind of request, its size and how much you have already described. A brief is written only for something new, of at least medium size, that you left mostly open. If the thing cannot be made without facts only you know, you get up to three questions instead.
    - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 139 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents check the result against the "Checks" table of each set.
    - *How does the profession work?* Each profession has three working methods in `fields/methods/`: the order of steps for its typical tasks, what to ask first, and what a finished result contains. The card and the one method that fits the request are inserted as text, without the list of sources: about 1,200 characters, 1,430 at most. No file has to be opened for them. The other two methods are only named, with the path. Outside a request that needs them, cards and methods take no space in the chat.
@@ -101,7 +102,7 @@ Ordinary messages that the plugin handles itself, without a model.
 | `taskoutfit off everywhere` / `on everywhere` | all chats |
 | `remember: <rule>` | save a rule for all later chats |
 | `stop` | drop the checks of the current task |
-| `taskoutfit off memory` / `on memory` | one part, by its plain name: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, backups |
+| `taskoutfit off memory` / `on memory` | one part, by its plain name: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, model choice, backups |
 | `taskoutfit status` | check the setup, see how many tasks ran |
 
 In a terminal, from the plugin's folder: `python3 scripts/setup.py` shows its own commands, among them `export <folder>` (skills for other agents), `rules` (the working rules as text for another agent's rules file), `connect` and `disconnect` (other AI programs), `chat <folder>` (rules and skills for a chat on a website), `team <folder>`, `backup` and `remove`.
@@ -131,6 +132,7 @@ See [For a team or a company](TEAMS.md).
 | Path | What it is |
 |---|---|
 | `scripts/taskoutfit.py` | the hook: commands, levels, order of stages |
+| `hooks/model.js` | applies the choice of the model to a chat on Opus |
 | `scripts/intake.py` | model calls, brief, facts about the project |
 | `scripts/home.py`, `setup.py` | parts, answers, corrections, list of skills, copies; setup, export, removal |
 | `install.py` | setup in a terminal, for people without Claude Code or with several programs |

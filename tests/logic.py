@@ -74,14 +74,28 @@ start(2); n = 0
 while stop(): n += 1
 assert n == r.SAME and not r.Chat("x").s["active"]  # the agent does not start: the chat finishes by itself
 
-# the less expensive model is named once, only to those who are on the dearer one
-import tempfile
-def tip(model):
+# the model of the chat: ordinary requests go to Sonnet, important ones to Opus
+FILE = home.CONFIG / "taskoutfit/model/x"
+def model(strong, fresh=False, **was):
+    c = r.Chat("x"); c.s = dict(was); r.choose_model(c, strong, fresh)
+    return FILE.read_text() if FILE.exists() else ""
+now = int(time.time())
+assert model(False, True) == "sonnet" and model(True, True) == "opus" and model(None, True) == "sonnet"
+assert model(None) == "opus" and model(False) == "opus"  # a chat begun without this part stays as it was
+assert model(True, model="sonnet", asked=now) == "opus" and model(None, model="sonnet", asked=now) == "sonnet"
+assert model(False, model="opus", asked=now) == "opus" and model(False, model="opus", asked=now - 4000) == "sonnet"  # down only after a pause
+FILE.write_text("own"); assert model(False, True) == "own" and r.Chat("x").s["model"] == "own"; FILE.unlink()  # Opus chosen by the person stays
+home.save({"asked": 1, "pace": "careful"}); assert model(False, True) == ""
+home.save({"asked": 1, "parts": {"model": False}}); assert model(False, True) == ""
+home.save({"asked": 1})
+
+# the note about the switch that does not work appears once, and only if Opus answered although Sonnet was chosen
+def tip(used, chosen="sonnet"):
     with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
-        f.write('{"message": {"model": "claude-%s"}}\n' % model)
+        f.write('{"message": {"model": "claude-%s"}}\n' % used)
+    c = r.Chat("x"); c.s = dict(model=chosen); c.save()
     return ev("s", transcript_path=f.name).get("systemMessage", "")
-home.save({**home.answers(), "asked": 1})
-assert not tip("sonnet-x") and "/model sonnet" in tip("opus-x") and not tip("opus-x")
+assert not tip("sonnet-x") and not tip("opus-x", "opus") and "/model sonnet" in tip("opus-x") and not tip("opus-x")
 assert "Work lean" in ev("b", source="startup")["hookSpecificOutput"]["additionalContext"]
 
 # control in ordinary words; the model is replaced

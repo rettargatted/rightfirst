@@ -1,6 +1,6 @@
 # Security: what taskoutfit reads, writes, runs and sends
 
-For the person who approves its installation. Every statement below can be verified in [scripts/](scripts) and [hooks/](hooks): plain Python, no dependencies, nothing compiled.
+For the person who approves its installation. Every statement below can be verified in [scripts/](scripts) and [hooks/](hooks): plain Python and one short JavaScript module, no dependencies, nothing compiled.
 
 ## In short
 
@@ -24,7 +24,7 @@ For the person who approves its installation. Every statement below can be verif
 
 | Where | What |
 |---|---|
-| `~/.claude/taskoutfit` (without Claude Code: `~/.taskoutfit/data`) | your answers, corrections, state of tasks, copies of settings. Folders with copies can be opened only by your user |
+| `~/.claude/taskoutfit` (without Claude Code: `~/.taskoutfit/data`) | your answers, corrections, state of tasks, the model chosen for each chat, copies of settings. Folders with copies can be opened only by your user |
 | `~/.agents/skills` | five skills, only if you connect another program. An existing skill with the same name is preserved |
 | the rules file of a connected program, for example `~/.codex/AGENTS.md` | one block between `taskoutfit:start` and `taskoutfit:end` |
 | `CLAUDE.md`, and instruction files, rules, skills, agents, commands, output styles and `settings.json` in the Claude settings folder | only changes shown and approved, see below |
@@ -46,6 +46,7 @@ The code shows that a difference was displayed, not who approved it: the assista
 ## Runs
 
 - Four Claude Code hooks: at the start of a chat, on your message, when an agent finishes, when the chat finishes.
+- `hooks/model.js`, inside Claude Code, before each request to the model. In a chat on Opus it reads the decision of the script and has Sonnet answer an ordinary request. It changes nothing else in the request, reads no messages and sends nothing.
 - The `claude` command, for short model calls that choose the amount of checking and write the brief: usually one or two per message, up to four when a brief is written. They have no tools and no access to files.
 - Once in a while, at the start of a chat, a short job that makes the weekly copy of settings and removes old task files.
 - In a checked job, agents of Claude Code. The ones that check can read files, run commands and search the web; the worker can also edit files. **Claude Code's own permission prompts apply to all of them.** They are told not to send, publish, pay or delete for good. That is an instruction, not a lock: the lock is your permission settings.

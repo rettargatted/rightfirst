@@ -294,7 +294,7 @@ def start_upkeep():
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
-def report():
+def report(without=()):
     """What is on, for `taskoutfit status` and the end of the setup."""
     a = answers()
     last = backups()
@@ -302,5 +302,5 @@ def report():
              "memory": f"{len([x for x in text(CORRECTIONS).splitlines() if x.startswith('- ')])} general, topics: {', '.join(topics()) or 'none'}"}
     lines = [f"Setup: {'done' if a.get('done') else 'not done yet, working with defaults'}; language: {a.get('language') or 'as you write'}; "
              f"pace: {a.get('pace') or 'balanced'}"]
-    lines += [f"{'✓' if has(p, a) else '–'} {NAMES[p][0]}: {about}" + (f" ({extra[p]})" if p in extra and has(p, a) else "") + (" [switched off by your organization]" if p in closed() else "") for p, about in PARTS.items()]
+    lines += [f"{'✓' if has(p, a) else '–'} {NAMES[p][0]}: {about}" + (f" ({extra[p]})" if p in extra and has(p, a) else "") + (" [switched off by your organization]" if p in closed() else "") for p, about in PARTS.items() if p not in without]
     return "\n".join(lines + [f"Your files: {HOME}"])

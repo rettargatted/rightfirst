@@ -126,18 +126,28 @@ def own_files():
     return ([PROFILE] if notes(PROFILE, 10) else []) + ([CORRECTIONS] if has("memory") and notes(CORRECTIONS, 10) else [])
 
 
-def session_rules():
-    """The text a chat gets at its start. The parts that are switched off are left out."""
+def work_rules():
+    """How to work: with an ordinary small job the chat does without them, a level that starts brings them."""
+    a = answers()
+    if not has("rules", a):
+        return ""
+    return "\n\n".join([rule("Always")] + ([rule("Pace " + a["pace"])] if a.get("pace") in PACES and a["pace"] != "balanced" else []) + [rule("Browser")])
+
+
+def session_rules(later=False):
+    """The text a chat gets at its start. The parts that are switched off are left out.
+    later: the rules of work come with the job that needs them, not at the start."""
     a, out = answers(), []
     if has("rules", a):
-        out.append(rule("Always"))
-        out.append(rule("Pace " + (a["pace"] if a.get("pace") in PACES else "balanced")))
-        out.append(rule("Browser"))
+        out.append(rule("Lean"))
+    if has("rules", a) and not later:
+        out.append(work_rules())
+    elif has("rules", a) and a.get("pace") == "economical":
+        out.append(rule("Pace economical"))
     if a.get("language"):
         out.append(f"Answer in this language: {a['language']}. A text for someone else is written in the language of its reader.")
     if a.get("work"):
         out.append("The person mostly does: " + ", ".join(a["work"]) + ".")
-    out += [rule(name) for part, name in (("full_check", "Full check"), ("plan", "Plan"), ("prompt", "Prompt")) if has(part, a)]
     skipped = [s for part, s in (("full_check", "full-check"), ("plan", "plan"), ("prompt", "prompt")) if not has(part, a)]
     if skipped:
         out.append("The person switched these skills off, do not use them unless asked by name: " + ", ".join("taskoutfit:" + s for s in skipped) + ".")

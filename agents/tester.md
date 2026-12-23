@@ -1,6 +1,6 @@
 ---
 name: tester
-description: The taskoutfit tester. Runs the result and uses it the way a person would. Start only at the TESTER stage of taskoutfit.
+description: Runs the result and uses it as a person would. Only when taskoutfit asks for it.
 model: haiku
 effort: low
 omitClaudeMd: true

@@ -9,7 +9,7 @@ A request phrased as a question ("can you make a bot?") is a request to do it. I
 
 # Label 2: COST (what happens if the agent gets it wrong)
 - LOW: a thing for themselves, the mistake shows at once or is easy to fix.
-- HIGH: a mistake is expensive or shows late. It goes to other people (a teacher, a client, the public), deadlines and applications, money and payments, passwords and other people's data, overwriting or deleting personal files, something that has already failed twice, a direct request for "perfect", "no mistakes", "very important".
+- HIGH: a mistake is expensive or shows late. It goes to other people (a teacher, a client, the public), deadlines and applications, money and payments (also papers that ask for or promise money, whoever they are for: an invoice, an estimate, a contract, a claim, a letter that demands something back), passwords and other people's data, overwriting or deleting personal files, something that has already failed twice, a result the agent handed over that turns out wrong, incomplete or not working (visible in the last reply of the agent; one time is enough), a direct request for "perfect", "no mistakes", "very important".
   A text where the person gave all the facts themselves (a letter, a greeting, a post, an offer to a client) is LOW even though it goes to others: they read it before sending. General rule: a mistake the person will see before showing it to others is LOW, whoever it is for and whatever is asked; paid client work and a request for "perfect" stay HIGH. HIGH if the text depends on an application deadline, the law, a contract, health or numbers that must be checked.
 
 # Label 3: PACE (only if the person said how to run this work; usually there is none)
@@ -28,6 +28,8 @@ Look at the meaning, not the words.
 "a script that sorts my downloads by type" → NORMAL LOW
 "the button runs off the edge on my phone, fix it" → NORMAL LOW
 "still broken, that's the second time" → NORMAL HIGH
+(the last reply says "The report is ready") "the total is wrong" → NORMAL HIGH
+(the last reply says "The page is ready") "make the heading blue" → SMALL LOW
 "write to my teacher that I'll hand it in late" → NORMAL LOW
 "a scholarship application, tomorrow is the last day" → NORMAL HIGH
 "make a snake game" → LARGE LOW

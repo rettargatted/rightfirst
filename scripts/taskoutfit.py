@@ -3,7 +3,6 @@
 SessionStart: give the chat the person's rules; UserPromptSubmit: pick a level, write the brief; SubagentStop: record a stage; Stop: do not let the work end early.
 If anything here fails, the message goes through unchanged."""
 import contextlib, datetime, json, os, re, shutil, sys, time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -20,7 +19,7 @@ OLD = 12 * 3600   # an unfinished task older than this is not forced on
 KEEP_DAYS = 30    # how long state and briefs of old chats are kept
 HEAVY, FULL = 3, 4  # from HEAVY on a separate worker does the job, below it the chat itself does
 LEVELS = {        # how many runs of each agent a level needs at most
-    1: dict(name="on its own", checker=0, tester=0, council=0),
+    1: dict(name="the chat alone", checker=0, tester=0, council=0),
     2: dict(name="own work and a second look", checker=1, tester=0, council=0),
     3: dict(name="pipeline", checker=1, tester=2, council=0),
     4: dict(name="full with council", checker=1, tester=3, council=3),
@@ -75,9 +74,19 @@ def level_of(answer):
     level = WORK[m[1]] + (high and m[1] != "NONE")
     if m[3] == "SIMPLER":
         level = min(level, 2 if high else 1)
-    if m[3] == "CAREFUL":
+    if m[3] == "CAREFUL" or (high and level == 1 and m[3] != "SIMPLER"):  # a costly mistake is never left without rules and a check, however small the job
         level = max(level, 2)
     return level, " ".join(x for x in m.groups() if x)
+
+
+def labels_for(text, reply, cards, ask):
+    """The least expensive model lets talk and trifles through, most messages are such; only the rest goes to the more exact one."""
+    asked = level_input(text, reply, cards)
+    first = ask("level.md", asked, "haiku", 20)
+    m = re.match(r"\W*(NONE|SMALL)\W+LOW\b(?!\W+(SIMPLER|CAREFUL))", first.upper())
+    if m and (m[1] == "NONE" or not field_rules(text)):  # a job with professional rules is rarely a trifle
+        return first
+    return ask("level.md", asked, "sonnet", 20)
 
 
 def level_input(text, reply="", cards=""):
@@ -173,8 +182,8 @@ def orders(level, task="", names=()):
     else:
         how = section("Alone") + ("\n" + section("Second look") if level == 2 else "")
     model = option("full_worker_model", "opus") if level == FULL else option("worker_model", "sonnet")
-    return ((how + "\n\nSUMMARY\n" + section("Summary")).replace("{level}", str(level)).replace("{task}", str(task))
-            .replace("{model}", model).replace("{stages}", str(PROMPTS / "stages.md"))
+    return ((how + ("" if level < HEAVY else "\n\nSUMMARY\n" + section("Summary"))).replace("{level}", str(level)).replace("{task}", str(task))
+            .replace("{model}", model).replace("{checker}", "sonnet" if home.answers().get("pace") == "careful" else "haiku").replace("{stages}", str(PROMPTS / "stages.md"))
             .replace("{screenshots}", str(ROOT / "scripts/screenshot.sh")))
 
 
@@ -304,15 +313,20 @@ def go_on(chat):
     out()
 
 
+def chooses():
+    """The level decides what a message gets, so an ordinary one gets nothing. Whoever asked for quality, or for choosing by hand, has the rules in every chat."""
+    return option("mode", "auto") != "manual" and home.answers().get("pace") != "careful" and home.has("pipeline")
+
+
 def on_session(data, sid):
     """A new, resumed or compacted chat: the person's rules. Their files are only read here."""
     if (STATE / "off").exists():
         out()
-    result, rules = {}, home.session_rules()
+    result, rules = {}, home.session_rules(later=chooses())
     if rules:
         result["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": rules}
     if data.get("source") == "startup" and not home.answers().get("asked"):
-        result["systemMessage"] = "taskoutfit is installed and active. A short setup of up to four questions follows your first message."
+        result["systemMessage"] = "taskoutfit is installed and active. A short setup of up to three questions follows your first message."
     try:
         home.start_upkeep()
     except OSError:
@@ -385,7 +399,7 @@ def on_prompt(data, sid):
     def pick():
         if forced is not None:
             return forced, "chosen by the person"
-        said.append(ask("level.md", level_input(text, reply, card_names(text)), "sonnet", 20))
+        said.append(labels_for(text, reply, card_names(text), ask))
         return level_of(said[0])
 
     def wanted():
@@ -393,18 +407,18 @@ def on_prompt(data, sid):
             return False
         return intake.worth(text, reply, ask)
 
-    with ThreadPoolExecutor(2) as ex:  # the two questions are independent
-        a, b = ex.submit(wanted), ex.submit(pick)
-        failed = ""
-        try:  # they also fail independently: the work goes on without either
-            need = a.result()
-        except Exception:
-            need = False
+    failed = ""
+    try:
+        level, why = pick()
+    except Exception as e:
+        level, why = 1, f"failed: {type(e).__name__}"
+        failed = f"taskoutfit could not determine the level ({type(e).__name__}); the request is processed at level 1. For a self-check send: taskoutfit status"
+    need = False
+    if force or level >= HEAVY:  # a brief costs more than it gives on a small job: there the chat thinks the request over itself
         try:
-            level, why = b.result()
-        except Exception as e:
-            level, why = 1, f"failed: {type(e).__name__}"
-            failed = f"taskoutfit could not determine the level ({type(e).__name__}); the request is processed at level 1. For a self-check send: taskoutfit status"
+            need = wanted()
+        except Exception:
+            pass
     if why.endswith("SIMPLER"):
         need = False  # they want it quick: no long brief
         if level == 0 and s.get("active"):
@@ -415,13 +429,14 @@ def on_prompt(data, sid):
     if forced is None:
         if force:
             level = max(level, HEAVY)
-        elif need:
-            level = max(level, 1)
         level = min(level, max(1, option("max_level", FULL)))
         if level == FULL and full_today() >= option("full_per_day", 3):
             level, note = HEAVY, " The daily number of full checks is used up, so one level lower was taken; say so in the summary."
     if level == 0:
         go_on(chat)  # talk and trifles: no agents, no rules; an unfinished task stays active
+    if level == 1 and not force and not failed and why != "no labels" and chooses():
+        journal(what="alone", chat=sid, level=level, labels=why)
+        go_on(chat)  # an ordinary job: the chat does it alone, rules and orders would only cost more
 
     brief = ""
     if need:
@@ -442,7 +457,7 @@ def on_prompt(data, sid):
                      + "\n\nDECIDED FOR THE PERSON (name the main ones in the summary):\n" + (notes.strip() or "nothing")
                      + (f"\n\nTHE PERSON'S SKILL FOR THIS (read it and work by it): {skill}" if skill else ""))
     made, task, rules = bool(brief), "", field_rules(text, said[0] if said else "")
-    if level >= HEAVY:
+    if level >= 2:  # whoever works or checks reads the request there: the chat does not spend its tokens on retelling it
         task = write_task(chat.dir, text, brief, rules)
         shown = brief if brief.startswith("First learn") else ""  # the chat asks the question, the brief is in the file
     else:
@@ -452,7 +467,7 @@ def on_prompt(data, sid):
     journal(what="start", chat=sid, level=level, labels=why, brief=made, fields=[n for n, _, _ in rules])
     tidy()
     extra = offer(text)
-    tell(f"TASKOUTFIT, level {level} ({LEVELS[level]['name']}).{note}\n\n" + (shown + "\n\n" if shown else "")
+    tell(f"TASKOUTFIT, level {level} ({LEVELS[level]['name']}).{note}\n\n" + (home.work_rules() + "\n\n" if chooses() and home.work_rules() else "") + (shown + "\n\n" if shown else "")
          + orders(level, task, [n for n, _, _ in rules]) + ("\n\n" + extra if extra else ""), **({"systemMessage": failed} if failed else {}))
 
 
@@ -493,12 +508,33 @@ def on_agent(data, sid):
         journal(what=m[1], chat=sid, verdict=s["done"][-1][1])
 
 
+MODEL_TIP = ("taskoutfit: this chat runs on Opus. For ordinary work Sonnet with these checks used 36 to 61% less in our measurements, with slightly weaker texts. "
+             "To make it the default: /model sonnet. To return: /model opus. This note appears once.")
+
+
+def model_tip(path):
+    """Said once, after an answer, to a person whose chat runs on the dearest model. The choice stays with the person."""
+    seen = STATE / "model-named"
+    if seen.exists() or not path or not home.answers().get("asked"):
+        return {}
+    try:
+        with open(path, "rb") as f:
+            f.seek(max(0, os.path.getsize(path) - 200_000))
+            used = re.findall(rb'"model"\s*:\s*"(claude-[a-z0-9.-]+)', f.read())
+        if used and b"opus" in used[-1]:
+            seen.touch()
+            return {"systemMessage": MODEL_TIP}
+    except OSError:
+        pass
+    return {}
+
+
 def on_stop(data, sid):
     with locked(sid):
         chat = Chat(sid)
         s = chat.s
         if not s.get("active") or data.get("background_tasks"):  # an agent is still working, Claude will go on by itself
-            out()
+            out({} if data.get("background_tasks") else model_tip(data.get("transcript_path")))
         need = missing(s)
         if need and asks_person(data.get("last_assistant_message")):
             out()

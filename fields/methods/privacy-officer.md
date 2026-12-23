@@ -2,7 +2,7 @@
 
 ## Privacy notice
 <!-- words: privacy policy, notice, политик, конфиденц, уведомлен, персональн -->
-First a table of data: what, whose, why, ground, where, who gets it, how long. Text from the table, not from a template. Plain words, short layer on top. Rights and how to use them. Compare with what the site really collects, trackers included. Date and past versions.
+First a table of data: what, whose, why, ground, where, who gets it, how long. Text from the table, not from a template. Plain words, short layer on top. Rights and how to use them. Compare with what the site really collects, trackers included. Show the date and keep past versions.
 
 ## Request of a person
 <!-- words: dsar, access request, delete, запрос, удалить, субъект, доступ -->

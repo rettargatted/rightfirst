@@ -2,7 +2,7 @@
 
 ## Press release
 <!-- words: press release, release, announce, пресс-релиз, релиз, анонс -->
-Would a stranger tell this to a friend? If not, it is not news. Headline with a fact, first paragraph answers who, what, where, when, why. A quote says what the facts do not. Figures with source. Contact who answers today. One page. Approval of all named.
+Would a stranger tell this to a friend? If not, it is not news. Headline with a fact, first paragraph answers who, what, where, when, why. A quote says what the facts do not. Figures with source. Contact who answers today. One page. Everyone quoted approves the text.
 
 ## Pitch to media
 <!-- words: pitch, journalist, media, питч, журналист, сми, редакц -->

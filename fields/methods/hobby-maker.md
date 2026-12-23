@@ -6,7 +6,7 @@ Size, use, skill, tools, money, term. Find three similar and what failed there. 
 
 ## 3D printing
 <!-- words: 3d print, printer, slicer, stl, 3d, печат, принтер, слайсер, модел -->
-Load and heat give the material: PLA easy, PETG stronger, ABS/ASA hot with ventilation. Position by load: layers break apart most easily. Gaps 0.2–0.4 mm for moving parts. Small test part first. Bad: one change at a time (level, temperature, speed, dry filament). Do not leave alone.
+Load and heat give the material: PLA easy, PETG stronger, ABS/ASA hot with ventilation. Position by load: layers break apart most easily. Gaps 0.2–0.4 mm for moving parts. Small test part first. Bad: one change at a time (level, temperature, speed, dry filament). Never leave it unattended.
 
 ## Sewing and knitting
 <!-- words: sew, knit, crochet, pattern, шить, сши, вяза, выкройк, крючк, спиц -->

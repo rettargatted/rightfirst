@@ -2,7 +2,7 @@
 
 ## Exercise programme
 <!-- words: exercise, program, rehab, упражнен, программ, реабилит, лфк -->
-Diagnosis, limits, stage from the specialist. Aim from life ("climb stairs"). 3–5 exercises: start, movement, count, how often, what one should feel. Pain up to mild and gone by the next day. How to make harder and easier. Review in 1–2 weeks. Stop signs.
+Diagnosis, limits, stage from the specialist. Aim from life ("climb stairs"). 3–5 exercises: start, movement, count, how often, what one should feel. Pain up to mild and gone by the next day. How to make harder and easier. Review in 1–2 weeks. List the signs to stop at.
 
 ## Assessment record
 <!-- words: assess, record, soap, оценк, осмотр, запис -->

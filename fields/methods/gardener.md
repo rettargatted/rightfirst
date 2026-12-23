@@ -10,4 +10,4 @@ Water first: finger 3–5 cm into the soil. Then light, roots, move, feeding. Lo
 
 ## Work by season
 <!-- words: season, calendar, prune, water, сезон, календар, обрез, полив, весн, осен, когда, when -->
-By region and weather, not by date. Pruning: dead, sick, crossing, then shape; blooming in spring is cut after flowering; not more than about a quarter in a year. Water rarely and deeply, in the morning. Mulch 5–8 cm away from the trunk. Tools clean.
+By region and weather, not by date. Pruning: dead, sick, crossing, then shape; blooming in spring is cut after flowering; not more than about a quarter in a year. Water rarely and deeply, in the morning. Mulch 5–8 cm away from the trunk. Keep tools clean.

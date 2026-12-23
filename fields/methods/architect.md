@@ -6,7 +6,7 @@ Site: sun, wind, slope, access, neighbours, rules of building. List of rooms wit
 
 ## Check of a plan
 <!-- words: plan, check, review, layout, планиров, чертеж, провер, план -->
-Areas add up, doors open, passages wide enough for a wheelchair where required, two ways out, daylight, wet rooms above one another, ducts, stairs with headroom. Local code by clause and year. Notes: place, clause, fix, seriousness. What could not be checked.
+Areas add up, doors open, passages wide enough for a wheelchair where required, two ways out, daylight, wet rooms above one another, ducts, stairs with headroom. Local code by clause and year. Notes: place, clause, fix, seriousness. List what could not be checked.
 
 ## Specification or brief
 <!-- words: specification, brief, material, finish, спецификац, задани, материал, ведомост, отделк -->

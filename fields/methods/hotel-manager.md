@@ -2,7 +2,7 @@
 
 ## Price and load
 <!-- words: price, occupancy, revenue, adr, цен, загрузк, доход, тариф -->
-Income per available room = load × average price. Calendar: events, season, day, speed of booking against last year. Raise when faster than usual. Net price after commission of the channel. Minimum stay on peaks. Same price in channels where the contract asks. Week by week.
+Income per available room = load × average price. Calendar: events, season, day, speed of booking against last year. Raise when faster than usual. Net price after commission of the channel. Minimum stay on peaks. Same price in channels where the contract asks. Plan week by week.
 
 ## Guest and reviews
 <!-- words: guest, review, complaint, гост, отзыв, жалоб -->

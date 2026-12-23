@@ -6,7 +6,7 @@ Who, dates, money, pace, what they dislike. No more than one main thing in half 
 
 ## Visa and documents
 <!-- words: visa, passport, document, entry, виз, паспорт, документ, въезд -->
-Citizenship, residence, purpose, transit. Only official sites, date of check. Validity of the passport (often 6 months), blank pages, children's consent, insurance, vaccinations. List with a term and price. Transit counts too. No promise that a visa will be given. Copies apart.
+Citizenship, residence, purpose, transit. Only official sites, date of check. Validity of the passport (often 6 months), blank pages, children's consent, insurance, vaccinations. List with a term and price. Transit counts too. No promise that a visa will be given. Keep copies of documents separately.
 
 ## Cancellation or problem
 <!-- words: cancel, refund, delay, lost, отмен, возврат, задерж, потеря, опозда -->

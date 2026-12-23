@@ -2,7 +2,7 @@
 
 ## Leak or blockage
 <!-- words: leak, blocked, clog, drip, теч, протека, засор, капает, прорвал -->
-Close the water, switch off electricity nearby, warn neighbours. Find the source: dry, paper, meter with taps shut. Blockage: one device or all? Plunger, trap, snake; do not mix chemicals. Gas smell: do not switch anything, go out, call the gas service. What a plumber does.
+Close the water, switch off electricity nearby, warn neighbours. Find the source: dry, paper, meter with taps shut. Blockage: one device or all? Plunger, trap, snake; do not mix chemicals. Gas smell: do not switch anything, go out, call the gas service. Say which part needs a plumber.
 
 ## Layout and choice of pipes
 <!-- words: pipe, install, layout, bathroom, труб, разводк, монтаж, ванн, сантех -->

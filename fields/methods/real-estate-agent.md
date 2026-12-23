@@ -10,4 +10,4 @@ Three to six sales of the last half a year nearby, alike. Correct for area, floo
 
 ## Deal
 <!-- words: deal, buy, offer, contract, сделк, покупк, документ, договор, задат -->
-Owner and right, debts, arrests, registered people, rebuilding, by official register on the day. Conditions of a deposit in writing. Inspection by a specialist. Calendar: loan, papers, payment by a protected way, handing over with meter readings. Bank details checked by phone. Lawyer reads.
+Owner and right, debts, arrests, registered people, rebuilding, by official register on the day. Conditions of a deposit in writing. Inspection by a specialist. Calendar: loan, papers, payment by a protected way, handing over with meter readings. Bank details checked by phone. A lawyer reads it before signing.

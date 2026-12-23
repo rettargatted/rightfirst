@@ -10,4 +10,4 @@ Help and stop danger, keep the place as it is, notify within the legal term. Pho
 
 ## Briefing
 <!-- words: briefing, training, toolbox, instruction, инструктаж, обучен, памятк, инструкц -->
-One topic, 5–10 minutes, at the place. A real case, three dangers of today, what we do, when to stop work. Show, ask to show. In the language of those present. Signature is not proof of understanding: watch in an hour. Date, topic, list.
+One topic, 5–10 minutes, at the place. A real case, three dangers of today, what we do, when to stop work. Show, ask to show. In the language of those present. Signature is not proof of understanding: watch in an hour. Record date, topic and who attended.

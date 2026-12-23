@@ -6,7 +6,7 @@ Safety first: violence, neglect, suicide, food, housing; danger goes to emergenc
 
 ## Plan of help
 <!-- words: plan, support, service, план, помощ, поддержк, услуг -->
-The person sets goals themselves, up to three. Step, who, by when, how we see it. First what gives quick relief. Services: conditions, papers, contact checked today. Spare plan for a crisis with phones. Review by date.
+The person sets goals themselves, up to three. Step, who, by when, how we see it. First what gives quick relief. Services: conditions, papers, contact checked today. Spare plan for a crisis with phones. Set a date of review.
 
 ## Record or report
 <!-- words: report, note, record, court, отчет, запис, заключен, суд, case note -->

@@ -10,4 +10,4 @@ Segment by action, not by the whole base. Subject says what is inside, with its 
 
 ## Letters go to spam
 <!-- words: spam, deliverability, bounce, спам, доставляем, отписк -->
-Check SPF, DKIM, DMARC, then complaints (keep under 0.1%, never 0.3%), then errors of addresses. Stop sending to those silent for half a year after one last letter. Raise volume step by step from the most active. Never buy a base.
+Check SPF, DKIM, DMARC, then complaints (keep under 0.1%, never 0.3%), then errors of addresses. Stop sending to those silent for half a year after one last letter. Raise volume step by step from the most active. Never buy a list of addresses.

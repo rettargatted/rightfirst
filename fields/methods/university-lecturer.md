@@ -6,7 +6,7 @@ Three to six results, then tasks that prove them, then topics. Volume counted in
 
 ## Lecture
 <!-- words: lecture, slides, seminar, лекци, слайд, семинар -->
-One question the lecture answers. Three or four parts, a task or question to all every 15 minutes or so. Example before the definition. Slide is not a text. End: answer to the question, one minute in writing "what is unclear". Start next time from it.
+One question the lecture answers. Three or four parts, a task or question to all every 15 minutes or so. Example before the definition. Slide is not a text. End: answer to the question, one minute in writing "what is unclear". Start the next lecture from it.
 
 ## Supervision or marking
 <!-- words: thesis, supervise, feedback, grade, диплом, курсов, научн, руковод, провер -->

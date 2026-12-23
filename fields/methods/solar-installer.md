@@ -2,7 +2,7 @@
 
 ## Calculation of a system
 <!-- words: size, system, calculat, kw, расчет, мощност, сколько, подобр, panel, панел, how many, рассчит, посчит -->
-Consumption by month from bills. Roof: area, direction, slope, shade by hours. Yield from a recognised map (PVGIS or similar) with losses about 14%. Strings: voltage in the coldest day below the limit of the inverter. Battery by evening use. Three cases of saving. Rules of the network.
+Consumption by month from bills. Roof: area, direction, slope, shade by hours. Yield from a recognised map (PVGIS or similar) with losses about 14%. Strings: voltage in the coldest day below the limit of the inverter. Battery by evening use. Three cases of saving. Check the rules of the grid operator.
 
 ## Payback
 <!-- words: payback, price, cost, worth, окупаем, цен, выгод, стоимост -->

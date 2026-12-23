@@ -10,4 +10,4 @@ Coverage checked before the visit. Code only for what is in the record, current 
 
 ## Letters and forms
 <!-- words: form, letter, consent, форм, письм, согласи, анкет, бланк -->
-Plain language, one page, large type. Only needed data, why and who sees it. What to bring, how to come, how much, phone. Consent text checked by doctor and lawyer. Test on a person from outside. Version and date.
+Plain language, one page, large type. Only needed data, why and who sees it. What to bring, how to come, how much, phone. Consent text checked by doctor and lawyer. Test on a person from outside. Mark version and date.

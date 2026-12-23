@@ -48,7 +48,7 @@ For version 0.5.0 two further sets of 50 new requests were run through the wordi
 
 ## Size of the professional rules
 
-A card with one method adds 1,222 characters to a request on average and 1,430 at most, measured over all 417 methods: about 300 tokens at four characters per token. In version 0.4.0 the card was a separate file that the agent had to open. The effect on the total use of a task was not measured.
+A card with one method adds 1,223 characters to a request on average and 1,430 at most, measured over all 417 methods: about 300 tokens at four characters per token. In version 0.4.0 the card was a separate file that the agent had to open. The effect on the total use of a task was not measured.
 
 ## Not measured and not tested
 

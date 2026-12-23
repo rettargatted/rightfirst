@@ -2,7 +2,7 @@
 
 ## Lease
 <!-- words: lease, rent, contract, аренд, договор, сдать, сда -->
-Law of the place: deposit, notice, rise of rent. Sides, address, term, sum, what is included, deposit and its return, repairs, animals, sublet, entry with notice, end. Act with photos and meters. Nothing contrary to the law, it does not work. Lawyer for unusual.
+Law of the place: deposit, notice, rise of rent. Sides, address, term, sum, what is included, deposit and its return, repairs, animals, sublet, entry with notice, end. Act with photos and meters. Nothing contrary to the law, it does not work. Unusual terms go to a lawyer.
 
 ## Choice of a tenant
 <!-- words: tenant, screen, applicant, арендатор, жильц, кандидат, провер -->

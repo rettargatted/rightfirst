@@ -32,6 +32,30 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_shell_command|write_file|edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${QODER_PLUGIN_ROOT}/scripts/elsewhere.py\" qwen before",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${QODER_PLUGIN_ROOT}/scripts/elsewhere.py\" qwen after",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

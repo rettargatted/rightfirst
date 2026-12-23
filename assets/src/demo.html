@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>taskoutfit recording</title>
+<!-- Frames of assets/demo-*.gif, made by demo.mjs. ?l=en or &l=ru, &s=frame. The words and figures come from one real run, see docs/MEASUREMENTS.md -->
+<style>
+@font-face{font-family:X;src:url(x.ttf);font-weight:1 1000}
+@font-face{font-family:C;src:url(c.ttf);font-weight:1 1000}
+:root{--navy:#0d2b45;--deep:#081f34;--line:#2f5575;--mute:#9dbbd3;--white:#f4f7f9;--on:#ffc21a;--ink:#0b2538;--paper:#fffdf6;--rule:#d9d5c4;--soft:#5a6875;--red:#b3261e}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;font-family:C;color:var(--white);background:var(--navy);font-weight:500}
+main{height:660px;padding:44px 52px;display:grid;grid-template-columns:430px 1fr;gap:48px}
+h2{font:800 46px/1 X;margin-bottom:22px}
+.say{background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:22px 24px;font-size:27px;line-height:1.32;min-height:248px}
+.say i{display:inline-block;width:3px;height:27px;background:var(--on);vertical-align:-5px;margin-left:3px}
+.steps{list-style:none;padding:0;margin-top:26px;font-size:26px;line-height:1}
+.steps li{display:flex;gap:14px;align-items:center;margin-top:18px;color:var(--mute)}
+.steps b{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);flex:none}
+.steps .now{color:var(--white)}.steps .now b{border-color:var(--on)}
+.steps .ok{color:var(--white)}.steps .ok b{background:var(--on);border-color:var(--on)}
+.paper{background:var(--paper);color:var(--ink);border-radius:14px;padding:30px 36px;height:572px;position:relative}
+.paper h3{font:800 44px/1 X;margin-bottom:20px}
+.row{display:grid;grid-template-columns:172px 1fr;padding:12px 0;border-top:2px solid var(--rule);font-size:26px;line-height:1.3}
+.row>:first-child{color:var(--soft)}
+.row s{color:var(--red);text-decoration-thickness:3px}
+.row strong{font-weight:800}
+.err{display:block;padding-left:26px;position:relative;margin-bottom:9px}
+.err:before{content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:3px;background:var(--red)}
+.fix .err:before{background:#1d7a46}
+.wait{color:var(--soft)}
+</style><main><div><h2 id="t"></h2><div class="say" id="say"></div><ul class="steps" id="st"></ul></div><div class="paper" id="p"></div></main>
+<script>
+const q = new URLSearchParams(location.search), l = q.get('l') || 'en', s = +(q.get('s') || 0);
+const T = {
+ en: {t: 'Request', p: 'Job ticket', say: 'Make an overdue receivables report as of 2026-12-15 for the owner: who owes how much, how late, and what to do first.',
+  st: ['Level and rules', 'Work', 'Separate check', 'Corrections'],
+  k: ['Level', 'Rules', 'Report', 'Check', 'Fixed', 'Answer'], level: '<strong>2</strong>, an error would be costly', rules: '<strong>Data</strong> and <strong>Accountant</strong>',
+  work: '<span class="wait">calculating 44 overdue invoices…</span>', report: '<strong>125,549.89</strong> overdue, 51,510.25 of it over 90 days',
+  look: '<span class="wait">a separate agent recalculates every figure…</span>',
+  errs: ['Share of the oldest debt: 57%, should be 56%', 'Two invoices, 4,547.83, missing from the call list', 'A merged customer name is not mentioned'],
+  fixed: ['The share is 56%', 'Both invoices added to the call list', 'The merged name is noted'],
+  ans: '<strong>Checked:</strong> totals, two ways.<br><strong>Not checked:</strong> recent payments, which the file does not date.'},
+ ru: {t: 'Запрос', p: 'Карточка задания', say: 'Составь отчёт о просроченной задолженности на 15.12.2026 для владельца: кто сколько должен, на сколько просрочено и что делать в первую очередь.',
+  st: ['Уровень и правила', 'Работа', 'Отдельная проверка', 'Исправления'],
+  k: ['Уровень', 'Правила', 'Отчёт', 'Проверка', 'Исправлено', 'Ответ'], level: '<strong>2</strong>, ошибка обойдётся дорого', rules: '<strong>Данные</strong> и <strong>Бухгалтер</strong>',
+  work: '<span class="wait">расчёт 44 просроченных счетов…</span>', report: 'Долг <strong>125 549,89</strong>, из них 51 510,25 старше 90 дней',
+  look: '<span class="wait">отдельный агент пересчитывает все цифры…</span>',
+  errs: ['Доля самого старого долга: 57%, верно 56%', 'Два счёта, 4 547,83, не внесены в звонки', 'Не указано объединение имён клиента'],
+  fixed: ['Доля: 56%', 'Оба счёта внесены в список звонков', 'Объединение имён указано'],
+  ans: '<strong>Проверено:</strong> итоги, двумя способами.<br><strong>Не проверено:</strong> недавние платежи.'}}[l];
+const typed = [.25, .6, 1][s] ?? 1, n = Math.round(T.say.length * typed), $ = id => document.getElementById(id);
+$('t').textContent = T.t; $('say').innerHTML = T.say.slice(0, n) + (s < 3 ? '<i></i>' : '');
+const phase = [-1, -1, -1, 0, 0, 1, 1, 2, 2, 3, 4][s];
+$('st').innerHTML = T.st.map((x, i) => `<li class="${i < phase || (i === phase && [4, 6, 8].includes(s)) ? 'ok' : i === phase ? 'now' : ''}"><b></b>${x}</li>`).join('');
+const list = (a, c = '') => `<span class="${c}">${a.map(x => `<span class="err">${x}</span>`).join('')}</span>`;
+const row = (i, x) => `<div class="row"><span>${T.k[i]}</span><span>${x}</span></div>`;
+let h = '';
+if (s >= 3) h += row(0, T.level);
+if (s >= 4) h += row(1, T.rules);
+if (s === 5) h += row(2, T.work);
+if (s >= 6) h += row(2, T.report);
+if (s === 7) h += row(3, T.look);
+if (s === 8) h += row(3, list(T.errs));
+if (s >= 9) h += row(4, list(T.fixed, 'fix'));
+if (s >= 10) h += row(5, T.ans);
+$('p').innerHTML = `<h3>${T.p}</h3>` + h;
+</script>

@@ -12,13 +12,13 @@ Requirement: Python 3.9 or later, available as `python3`. macOS and Linux; Windo
 |---|---|---|---|---|---|
 | GitHub Copilot CLI | yes | yes | yes | yes | started; a local stand-in took the place of the model |
 | VS Code (Copilot) | yes | yes | yes | yes | experimental |
-| Codex | yes | yes | yes | not supported in plugins | experimental |
-| Gemini CLI | yes | yes | yes | yes | experimental |
+| Codex | yes | yes | yes | not supported in plugins | started; a local stand-in took the place of the model |
+| Gemini CLI | yes | yes | yes | yes | started; a local stand-in took the place of the model |
 | Qwen Code | yes | yes | yes | yes | experimental |
 | Factory Droid | yes | yes | yes | yes | experimental |
 | Google Antigravity | yes | yes | yes | yes | experimental |
 | Cursor | yes | through a skill the model selects | yes | yes | experimental |
-| OpenCode | yes | yes | no | yes | experimental |
+| OpenCode | yes | yes | no | yes | started; a local stand-in took the place of the model |
 
 *Experimental*: written to the official documentation of the program; its documented events were simulated in the [tests](../tests/plugins.py), but the plugin has not been started in the program itself. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
 

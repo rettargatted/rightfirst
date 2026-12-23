@@ -2,7 +2,7 @@
 
 Measured on 22 December 2026 with Claude Code 2.1.355 on macOS. Costs are API prices reported by Claude Code; on a subscription they are usage, not a charge.
 
-**Scope.** Unless stated otherwise, the figures were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has only been through free tests, not through live tasks. Every row is **one run**, and the spread between two runs of the same task was not measured.
+**Scope.** Unless stated otherwise, the figures were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has been through two live tasks, described below. Every row is **one run**, and the spread between two runs of the same task was not measured.
 
 **About cost.** Standing rules and descriptions add roughly 1,500 tokens to each chat, choosing the level costs about half a cent per message, and checked jobs usually take longer. In the table three of nine tasks came out cheaper and six dearer.
 
@@ -28,6 +28,19 @@ Plain means Claude Code with the Opus model and no plugin. The judge was a separ
 - The letters were first run at level 2 and lost: the check made the text more cautious. After that such letters were moved to level 1 with a short rule for texts, and the table shows the runs after the change.
 - A habit tracker was measured on a slightly earlier version: $1.07 plain against $0.79, four votes of four. It was not repeated after the last changes, so it is not in the table.
 
+## Two tasks with the English version
+
+Measured on 22 December 2026 with version 0.6.0: Claude Code with the Opus model, one run of each variant, four blind votes by a separate Opus model with the order of the two results alternated.
+
+| Task | Level | Plain | With taskoutfit | Cost | Votes for taskoutfit | Score, taskoutfit : plain |
+|---|---|---|---|---|---|---|
+| Overdue receivables report from a table of invoices | 2 | $0.31, 44 s | $0.60, 101 s | +90% | 3 of 4 | 80.5 : 77.5 |
+| Lesson plan on fractions | 1 | $0.20, 39 s | $0.26, 47 s | +29% | 3 of 4 | 80.8 : 79.5 |
+
+- Two tasks do not establish an advantage: the differences in score are within the spread between votes.
+- In the report both variants had the right totals and handled the repeated invoice, the impossible date and the credit. The variant with taskoutfit contained a wrong percentage (57% for 56%), omitted two old invoices from the call list and did not mention a merged customer name; its own check found all three. The run had no permission to change the finished file, so the corrections went into a copy and the answer asked for permission to replace the file. The judge saw the version **before** the corrections. The recording on the main page shows this run.
+- The lesson plan received the card of a language teacher because the request mentioned pupils learning English. The wording was corrected in 0.6.1; the task was not repeated.
+
 ## Do the checks find errors?
 
 Four errors were planted in a finished thing. In three runs the tester found 3, 2 and 3 of them, the checker found all four. So one agent alone does not catch everything.
@@ -52,9 +65,9 @@ A card with one method adds 1,223 characters to a request on average and 1,430 a
 
 ## Not measured and not tested
 
-- This English version on live tasks. Its free tests pass, and installing, setting up and removing it was done in clean profiles.
+- This English version on more than two live tasks.
 - The first setup as a live conversation: its commands were tested, the talk was not. The installer in a terminal was gone through by a script that answered its questions.
-- The plugins for other programs. In Copilot CLI the plugin was installed and one request was sent with a local stand-in in place of the model: the rules and the card arrived, and the unchecked answer was returned once. No real model was used. Codex, Gemini CLI, Cursor, OpenCode, Qwen Code, Factory Droid, Antigravity and VS Code were not started; their documented events are simulated in `tests/plugins.py`.
+- The plugins for other programs with a real model. Copilot CLI, Codex 0.179.0, Gemini CLI 0.74.1 and OpenCode 1.19.6 were started with the plugin installed and a local stand-in in place of the model. In each the rules and the card arrived; in Copilot, Codex and Gemini CLI the unchecked answer was returned once. In Codex the approval of hooks was bypassed for the test. This found an error in the Gemini CLI plugin (no card and no return for the first message), corrected in 0.6.1. Cursor, Qwen Code, Factory Droid, Antigravity and VS Code were not started; their documented events are simulated in `tests/plugins.py`.
 - The team files in a real company.
 - The skills and connectors from the checked list: pages, licences and access were read, the programs were not run.
 - The effect of the 139 profession cards and 417 methods on the quality of real work. Their structure and selection were tested, and the sources of the cards; neither was reviewed by practitioners of each profession.

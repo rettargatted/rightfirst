@@ -3,7 +3,8 @@
 
 build.py                     renews plugin/ and the marketplace files (Codex, Copilot, VS Code, Cursor, OpenCode, Factory Droid)
 build.py --check             says whether they are up to date
-build.py --branch <name> <new folder>   the extension for gemini, qwen or antigravity: these programs read it from the root of a repository"""
+build.py --branch <name> <new folder>   the extension for gemini, qwen or antigravity: these programs read it from the root of a repository;
+                                        directory: the Claude Code plugin alone, for the plugin directory of Anthropic"""
 import json, re, shutil, sys
 from pathlib import Path
 
@@ -101,8 +102,25 @@ def markets():
     }
 
 
+def directory():
+    """The Claude Code plugin without the packages for other programs, tests and pictures."""
+    out = {}
+    for folder in ("agents", "fields", "hooks", "prompts", "scripts", "skills", "tools"):
+        for f in sorted((ROOT / folder).rglob("*")):
+            if f.is_file() and "__pycache__" not in f.parts and f.name not in (".DS_Store", "build.py", "elsewhere.py"):
+                out[f.relative_to(ROOT).as_posix()] = f.read_text(encoding="utf-8")
+    about = {**MAIN, "homepage": REPO, "repository": REPO, "documentationUrl": f"{REPO}#readme", "supportUrl": f"{REPO}/issues", "privacyPolicyUrl": f"{REPO}/blob/main/SECURITY.md"}
+    out[".claude-plugin/plugin.json"] = js(about)
+    for name in ("LICENSE", "SECURITY.md", "install.py"):
+        out[name] = (ROOT / name).read_text(encoding="utf-8").replace("](docs/", f"]({REPO}/blob/main/docs/")
+    out["README.md"] = (ROOT / "packaging/directory.md").read_text(encoding="utf-8")
+    return out
+
+
 def branch(name):
     """An extension whose files lie at the root."""
+    if name == "directory":
+        return directory()
     title, install = {"gemini": ("Gemini CLI", f"gemini extensions install {REPO} --ref gemini"),
                       "qwen": ("Qwen Code", f"git clone -b qwen {REPO} taskoutfit-qwen\nqwen extensions install ./taskoutfit-qwen"),
                       "antigravity": ("Google Antigravity", f"git clone -b antigravity {REPO} taskoutfit-antigravity\nagy plugin install ./taskoutfit-antigravity")}[name]
@@ -138,7 +156,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         old = stale()
         sys.exit("Out of date, run scripts/build.py: " + ", ".join(old[:8]) if old else 0)
-    if len(sys.argv) == 4 and sys.argv[1] == "--branch" and sys.argv[2] in ("gemini", "qwen", "antigravity"):
+    if len(sys.argv) == 4 and sys.argv[1] == "--branch" and sys.argv[2] in ("gemini", "qwen", "antigravity", "directory"):
         target = Path(sys.argv[3])
         if target.exists() and any(target.iterdir()):
             sys.exit(f"{target} is not empty")

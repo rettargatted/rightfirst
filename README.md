@@ -90,6 +90,10 @@ Where an existing tool already performs the function of a component, the existin
 
 ## How it works
 
+<p align="center"><img src="assets/demo-en.gif" alt="A recording of one task. The request is an overdue receivables report. Level 2 and the rules for data and accounting are selected. The report is made; a separate check finds three errors: a share of 57% that should be 56%, two invoices missing from the call list and an unmentioned merge of customer names. They are corrected, and the answer states what was checked and what was not." width="100%"></p>
+
+<p align="center"><sub>One real task, shortened. <a href="docs/MEASUREMENTS.md#two-tasks-with-the-english-version">Details of the run</a></sub></p>
+
 Each request receives one of five levels, according to the amount of work and the cost of an error. A simple question proceeds unchanged; a critical project receives a brief, separate agents for the work, its review and its testing, and a council of three.
 
 <p align="center"><img src="assets/levels-en.png" alt="Five levels. Level 0, a question: no additions. Level 1, a script: professional rules. Level 2, a refund claim: rules and a checker. Level 3, a habit tracker page: brief, rules, agent, checker and tester. Level 4, an online shop with card payments: all of these and a council." width="100%"></p>
@@ -154,12 +158,13 @@ Permissions, hooks, access settings and files of other plugins are excluded from
 |---|---|---|
 | Claude Code | **checked** | All components, with enforced verification |
 | GitHub Copilot CLI | **checked** | All components; verification returns the work once |
-| VS Code, Codex, Gemini CLI, Qwen Code, Factory Droid, Google Antigravity | experimental | The same scope as Copilot; Codex without agents |
+| Codex, Gemini CLI | **checked** | The same scope as Copilot; Codex without agents |
+| VS Code, Qwen Code, Factory Droid, Google Antigravity | experimental | The same scope as Copilot |
 | Cursor | experimental | The same scope; the profession card is selected by the model |
-| OpenCode | experimental | Rules, profession cards, skills and agents, without the return of unchecked work |
+| OpenCode | **checked** | Rules, profession cards, skills and agents, without the return of unchecked work |
 | Web chats | experimental | Concise instructions and skills to upload |
 
-*Checked*: installed and confirmed to be loaded by the program; in Copilot a local stand-in took the place of the model. *Experimental*: built to the official documentation of the program and not yet confirmed in it. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
+*Checked*: installed and confirmed to be loaded by the program; outside Claude Code a local stand-in took the place of the model. *Experimental*: built to the official documentation of the program and not yet confirmed in it. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
 
 ## Security and privacy
 

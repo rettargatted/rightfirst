@@ -68,7 +68,7 @@ privacy-officer | напиши политику конфиденциальнос
 public-servant | подготовь служебную записку для министерства | write a policy brief for the city council
 social-worker | составь план помощи семье для соцработника | write a social work case note
 urban-planner | предложи план благоустройства района | propose a traffic calming plan for our street
-teacher | составь план урока по дробям | make a lesson plan on fractions
+teacher | составь план урока по дробям | make a lesson plan on fractions | write a 45-minute lesson plan for grade 5 on adding fractions, 26 pupils, 4 of them still learning English | конспект урока по дробям для 5 класса, 4 из них ещё учат английский язык
 university-lecturer | сделай программу курса лекций по праву | write a syllabus for my university course
 tutor | подготовь ученика к егэ по математике | tutor my son in algebra
 student | составь план подготовки к экзамену | make a study plan for my finals

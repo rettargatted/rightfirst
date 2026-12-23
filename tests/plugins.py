@@ -41,6 +41,16 @@ for m in build.markets():
     d = json.loads((ROOT / m).read_text())["plugins"][0]["source"]
     check(f"{m}: source", (ROOT / (d if isinstance(d, str) else d["path"])).is_dir())
 
+# the Claude Code plugin alone starts without the rest of the repository and stays within the limits of the plugin directory
+alone = TMP / "directory"
+build.lay(alone, build.branch("directory"))
+files = [f for f in alone.rglob("*") if f.is_file()]
+check("directory: at most 512 files, each under 256 KiB", len(files) <= 512 and max(f.stat().st_size for f in files) < 256 * 1024, len(files))
+check("directory: no links to files that are not there", not re.search(r"\]\(docs/", (alone / "SECURITY.md").read_text(encoding="utf-8")))
+r = subprocess.run([sys.executable, str(alone / "scripts/taskoutfit.py")], input=json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": "d1", "prompt": "taskoutfit status"}), cwd=TMP,
+                   env={**os.environ, "CLAUDE_CONFIG_DIR": str(TMP / "config"), "TASKOUTFIT_STATE": str(TMP / "state"), "TASKOUTFIT_TEST": "1"}, capture_output=True, text=True, timeout=30)
+check("directory: the hook answers", r.returncode == 0 and "taskoutfit" in r.stdout and not r.stderr, r.stdout[:300] + r.stderr[-500:])
+
 
 def hook(program, event, sid="s1", extra=None, **d):
     """Runs the command from the hook file of the program, the way the program would."""
@@ -93,6 +103,10 @@ for p, start, prompt, stop, refuse in (("codex", "SessionStart", "UserPromptSubm
     out = hook(p, prompt, sid="s5", prompt="taskoutfit off")
     check(f"{p}: switched off without the model", out.get("decision") == refuse and "off" in out.get("reason", ""), out)
     check(f"{p}: off in this chat", not hook(p, prompt, sid="s5", prompt=JOB))
+
+# Gemini CLI puts the text of the start hook before the first message of a chat
+out = hook("gemini", "BeforeAgent", sid="first", prompt="<hook_context># How to work\n...</hook_context>\n\n" + JOB)
+check("gemini: card for the first message", "FIELD RULES" in out.get("hookSpecificOutput", {}).get("additionalContext", ""), out)
 
 # Copilot and VS Code
 check("copilot: rules", "How to work" in hook("copilot", "sessionStart")["additionalContext"])

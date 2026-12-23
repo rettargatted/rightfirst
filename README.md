@@ -4,6 +4,10 @@
 
 <p align="center"><b>A quality layer for AI assistants. It defines the task, applies the rules of the relevant profession and verifies the result before it is reported as complete.</b></p>
 
+<p align="center" id="languages">
+<b>English</b> · <a href="docs/i18n/uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="docs/i18n/zh.md">简体中文</a> · <a href="docs/i18n/es.md">Español</a> · <a href="docs/i18n/pt.md">Português (Brasil)</a> · <a href="docs/i18n/fr.md">Français</a> · <a href="docs/i18n/de.md">Deutsch</a> · <a href="docs/i18n/ja.md">日本語</a> · <a href="docs/i18n/ko.md">한국어</a> · <a href="docs/i18n/hi.md">हिन्दी</a> · <a href="docs/i18n/it.md">Italiano</a>
+</p>
+
 <p align="center">
 <a href="https://github.com/rettargatted/taskoutfit/releases"><img src="https://img.shields.io/github/v/release/rettargatted/taskoutfit?style=flat-square&label=release&color=0d2b45" alt="Latest release"></a>
 <a href="https://github.com/rettargatted/taskoutfit/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/rettargatted/taskoutfit/test.yml?branch=main&style=flat-square&label=tests" alt="Status of the automatic tests"></a>
@@ -12,7 +16,7 @@
 </p>
 
 <p align="center">
-<a href="#installation">Installation</a> · <a href="#how-it-works">How it works</a> · <a href="#professions-and-tasks">Professions</a> · <a href="#existing-configuration">Existing configuration</a> · <a href="#compatibility">Compatibility</a> · <a href="#for-organisations">For organisations</a> · <a href="README.ru.md">Русская версия</a>
+<a href="#installation">Installation</a> · <a href="#how-it-works">How it works</a> · <a href="#professions-and-tasks">Professions</a> · <a href="#existing-configuration">Existing configuration</a> · <a href="#compatibility">Compatibility</a> · <a href="#for-organisations">For organisations</a>
 </p>
 
 ## Installation
@@ -172,15 +176,15 @@ For twelve well-known projects, among them superpowers, gstack, oh-my-claudecode
 | Claude Code | **checked** | All components, with enforced verification | taskoutfit, for each request |
 | Gemini CLI | **checked** | Verification returns the work once | taskoutfit: simple questions go from Pro to Flash (experimental) |
 | OpenCode | **checked** | Without the return of unchecked work | taskoutfit: simple questions go to a less expensive model of the same provider (experimental) |
-| GitHub Copilot CLI | **checked** | Verification returns the work once | the program, with *Auto* in its list of models |
-| VS Code | experimental | The same as Copilot CLI | the program, with *Auto* in its list of models |
-| Cursor | experimental | The same; the card is selected by the model | the program, with *Auto* in its list of models |
-| Codex | **checked** | The same, without agents | you, with `/model` |
-| Qwen Code, Google Antigravity | experimental | The same as Copilot CLI | you; the checking agents use the fast model |
-| Factory Droid | experimental | The same as Copilot CLI | you; the program can select the model for agents |
-| Web chats | experimental | Concise instructions and skills to upload | you |
+| GitHub Copilot CLI | **checked** | Verification returns the work once | the model you chose |
+| VS Code | experimental | The same as Copilot CLI | the model you chose |
+| Cursor | experimental | The same; the card is selected by the model | the model you chose |
+| Codex | **checked** | The same, without agents | the model you chose |
+| Qwen Code, Google Antigravity | experimental | The same as Copilot CLI | the model you chose |
+| Factory Droid | experimental | The same as Copilot CLI | the model you chose |
+| Web chats | experimental | Concise instructions and skills to upload | the model you chose |
 
-Codex, Copilot, VS Code, Cursor, Qwen Code, Factory Droid and Antigravity do not let a plugin change the model of a request. The command guard, short output and continuation are described [for each program](docs/PLUGINS.md#what-works-where).
+Codex, Copilot, VS Code, Cursor, Qwen Code, Factory Droid and Antigravity do not let a plugin change the model of a request: there your own choice stays, only this function is absent, and everything else works. The command guard, short output and continuation are described [for each program](docs/PLUGINS.md#what-works-where).
 
 *Checked*: installed and confirmed to be loaded by the program; outside Claude Code a local stand-in took the place of the model. *Experimental*: built to the official documentation of the program and not yet confirmed in it. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
 

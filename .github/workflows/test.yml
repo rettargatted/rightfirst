@@ -27,3 +27,4 @@ jobs:
       - run: python3 tests/commands.py
       - run: python3 tests/moving.py
       - run: python3 tests/plugins.py
+      - run: python3 tests/languages.py

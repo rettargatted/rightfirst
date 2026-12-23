@@ -17,7 +17,7 @@ Talk in the person's language and in plain words. The commands are run with the 
 
 The person can also write these in the chat, without you: `taskoutfit status`, `taskoutfit only <folder>` (files are changed only there in this chat, where the program lets a plugin refuse a change), `taskoutfit usage`, `continue the last chat`. A command that destroys something is held until their yes. If one was held, name what it destroys and ask; never look for another way to the same result.
 
-Who chooses the model depends on the program; the last line of `taskoutfit status` in the chat says it for this one. Do not promise more than that line.
+In most programs a plugin cannot choose the model: the person's own choice simply stays, so do not bring it up or ask them to change it. Only where `taskoutfit status` in the chat ends with a line on the choice of the model does taskoutfit choose it.
 
 Moving from another plugin or extension: compare it with what `status` shows, say what taskoutfit does not have, and after a yes let the person switch it off with the command of this program. Do not delete it.
 

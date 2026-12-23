@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the plugins for other programs from the same rules, skills and cards that Claude Code gets.
 
-build.py                     renews plugin/ and the marketplace files (Codex, Copilot, VS Code, Cursor, OpenCode, Factory Droid)
+build.py                     renews plugin/, the marketplace files (Codex, Copilot, VS Code, Cursor, OpenCode, Factory Droid) and docs/i18n/
 build.py --check             says whether they are up to date
 build.py --branch <name> <new folder>   the extension for gemini, qwen or antigravity: these programs read it from the root of a repository;
                                         directory: the Claude Code plugin alone, for the plugin directory of Anthropic"""
@@ -108,6 +108,38 @@ def markets():
     }
 
 
+LANGUAGES = {"en": "English", "uk": "Українська", "ru": "Русский", "zh": "简体中文", "es": "Español", "pt": "Português (Brasil)", "fr": "Français",
+             "de": "Deutsch", "ja": "日本語", "ko": "한국어", "hi": "हिन्दी", "it": "Italiano"}
+ROW = re.compile(r'<p align="center" id="languages">.*?</p>', re.S)
+
+
+def switcher(here, up=""):
+    """The row of languages at the top of every page; here: the language of the page, up: the way to the root of the repository."""
+    page = lambda code: up + {"en": "README.md", "ru": "README.ru.md"}.get(code, f"docs/i18n/{code}.md")
+    return '<p align="center" id="languages">\n' + " · ".join(f"<b>{name}</b>" if code == here else f'<a href="{page(code)}">{name}</a>' for code, name in LANGUAGES.items()) + "\n</p>"
+
+
+def strings(code):
+    lines = (ROOT / f"packaging/i18n/{code}.txt").read_text(encoding="utf-8").splitlines()
+    return dict(line.split(" = ", 1) for line in lines if line.strip())
+
+
+def pages():
+    """The page of the project in other languages: one layout, so that commands and tables are the same everywhere. README.md and README.ru.md are written by hand and get only the row."""
+    layout = (ROOT / "packaging/i18n/page.md").read_text(encoding="utf-8")
+    out = {}
+    for code in LANGUAGES:
+        if code in ("en", "ru"):
+            name = "README.md" if code == "en" else "README.ru.md"
+            row = switcher(code)
+            out[name] = ROW.sub(lambda _: row, (ROOT / name).read_text(encoding="utf-8"), count=1)
+            continue
+        words = strings(code)
+        body = re.sub(r"\{(\w+)\}", lambda m: switcher(code, "../../") if m[1] == "languages" else words[m[1]], layout)
+        out[f"docs/i18n/{code}.md"] = f"<!-- Made by scripts/build.py from packaging/i18n/{code}.txt: edit that file -->\n" + body
+    return out
+
+
 def directory():
     """The Claude Code plugin without the packages for other programs, tests and pictures."""
     out = {}
@@ -158,7 +190,7 @@ def lay(root, files):
 
 
 def stale():
-    want = {**{f"plugin/{k}": v for k, v in plugin().items()}, **markets()}
+    want = {**{f"plugin/{k}": v for k, v in plugin().items()}, **markets(), **pages()}
     have = {f.relative_to(ROOT).as_posix() for f in (ROOT / "plugin").rglob("*") if f.is_file() and "__pycache__" not in f.parts and f.name != ".DS_Store"}
     return sorted([k for k, v in want.items() if not (ROOT / k).is_file() or (ROOT / k).read_text(encoding="utf-8") != v] + list(have - set(want)))
 
@@ -175,6 +207,6 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         shutil.rmtree(ROOT / "plugin", ignore_errors=True)
         lay(ROOT / "plugin", plugin())
-        lay(ROOT, markets())
+        lay(ROOT, {**markets(), **pages()})
     else:
         sys.exit(__doc__)

@@ -18,31 +18,24 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import connect, fields, guard, home, resume, usage
-from words import FORCE, INFO, KEEP, ONLY, RESUME, SETUP, SHORT_REPLY, STOP, SWITCH, USAGE, asks_person, part_switch
+from words import FORCE, INFO, KEEP, ONLY, RESUME, SETUP, SHORT_REPLY, STOP, SWITCH, USAGE, YES, asks_person, other_language, part_switch
 
 DATA = ("TASKOUTFIT_STATE", "PLUGIN_DATA", "COPILOT_PLUGIN_DATA", "DROID_PLUGIN_DATA", "CLAUDE_PLUGIN_DATA")
 CHATS = Path(next((os.environ[n] for n in DATA if os.environ.get(n)), Path.home() / ".taskoutfit/chats"))
 CLAUDE_STYLE = {"codex": {}, "qwen": {}, "droid": {}, "gemini": {"prompt": "BeforeAgent"}}  # the same answers as Claude Code, other event names
 OLD, KEEP_DAYS = 12 * 3600, 30
-SAID = re.compile(r"✓|\b(checked|verified|tested|not checked|провер\w+|не проверено)\b", re.I)
+SAID = re.compile(r"✓|\b(checked|verified|tested|not checked|провер\w+|не проверено|перевірен\w*|comprobad\w+|verificad\w+|vérifié\w*|geprüft|überprüft|verificat\w+)\b|已检查|已验证|确认过|確認済|確認しました|확인했|검증했|जाँच|जांच", re.I)
 RETURN = ("The work is not reported as complete yet: the answer does not say what was checked. Reread the request and compare the result with it point by point, "
           "open or run what the person will use, correct what is wrong. Then give the final answer with a last line that starts with ✓: what was checked and how, and what was not. "
           "If this cannot be checked here, say so in that line.")
 HOOK_TEXT = re.compile(r"\A(\s*<hook_context>.*?</hook_context>)+\s*", re.S)  # Gemini CLI puts the text of the start hook before the first message
 
 ASKS = ("copilot", "cursor", "antigravity", "qwen")  # here a plugin can have the program ask the person; elsewhere the command is refused and goes through after their yes
-YES = re.compile(r"^(?:yes|yep|sure|ok|okay|go ahead|do it|confirm\w*|agreed|да|ага|ок|давай|делай|удаляй|удали|подтверждаю|соглас\w+|разрешаю|можно)\b(?!.*\b(?:not|don'?t|no|не|нет|но|but)\b)", re.I | re.S)
 YES_HOURS = 1
 NAMES = {"copilot": "GitHub Copilot", "cursor": "Cursor", "opencode": "OpenCode", "antigravity": "Antigravity", "codex": "Codex", "qwen": "Qwen Code", "droid": "Factory Droid", "gemini": "Gemini CLI"}
-MODEL = {  # who chooses the model in each program
+MODEL = {  # the programs that let a plugin choose the model; in the others this part does nothing and is not mentioned
     "gemini": "simple questions go from a Pro model to Flash by themselves; everything else keeps your model.",
     "opencode": "simple questions go to a less expensive model of the same provider by themselves; everything else keeps your model.",
-    "copilot": "a plugin cannot choose it here. Nearest replacement: choose Auto in the list of models, Copilot then selects one for each request.",
-    "cursor": "a plugin cannot choose it here. Nearest replacement: choose Auto in the list of models.",
-    "codex": "a plugin cannot choose it here. Nearest replacement: /model for the chat, and default_subagent_model in the section [agents] of ~/.codex/config.toml for the work Codex gives to agents.",
-    "qwen": "a plugin cannot choose it for a message here. The agents that check run on your fast model: set it with /model --fast. For the chat use /model.",
-    "droid": "a plugin cannot choose it here. Nearest replacement: /settings, Subagents, where Droid selects the model by complexity; /model for the chat.",
-    "antigravity": "a plugin cannot choose it for a message here. The agents that check run on Flash; for the chat choose the model in its list.",
 }
 CAREFUL = re.compile(r"\b(?:carefully|thorough\w*|important|legal|lawsuit|contract|tax\w*|medic\w*|health|dos(?:e|age)|symptom\w*|invest\w*|loan|mortgage|security|production|внимательно|тщательно|важн\w+|полн\w+ проверк\w+"
                      r"|юридич\w+|договор\w*|суд\w*|налог\w*|лекарств\w*|здоровь\w*|симптом\w*|доз\w+|кредит\w*|инвест\w*|ипотек\w*|безопасност\w*)\b", re.I)
@@ -107,7 +100,9 @@ def command(program, sid, msg, chat, cwd):
     m = USAGE.match(msg)
     if m:
         return usage.report(m[1] or 7)
-    return f"{home.report()}\nChoice of the model in {NAMES[program]}: {MODEL[program]}" if INFO.match(msg) else None
+    if not INFO.match(msg):
+        return None
+    return f"{home.report()}\nChoice of the model in {NAMES[program]}: {MODEL[program]}" if program in MODEL else home.report(without=("model",))
 
 
 def need(text, forced):
@@ -115,7 +110,7 @@ def need(text, forced):
     if forced or CAREFUL.search(text):
         return "important"
     question = QUESTION.match(text) or text.rstrip().endswith("?")
-    return "simple" if question and len(text) < 400 and not WORK.search(text) and not fields.pick(text) and not fields.profession(text) else "ordinary"
+    return "simple" if question and not other_language(text) and len(text) < 400 and not WORK.search(text) and not fields.pick(text) and not fields.profession(text) else "ordinary"
 
 
 def raise_need(s, new):
@@ -154,6 +149,9 @@ def card(msg):
         return ""
     sets = [str(fields.HERE / f["file"]) for f in fields.pick(msg)]
     who = fields.profession(msg)
+    if not sets and not who and other_language(msg) and not asks_person(msg):
+        return (f"FIELD RULES: the list of professions and tasks is in {fields.HERE / 'professions.md'}. If this message asks to make, repair or decide something, "
+                "take the one row that fits and read that card before you start. If it is a question or small talk, or nothing fits, skip this.")
     return "\n\n".join((["FIELD RULES (read before you start): " + ", ".join(sets)] if sets else []) + ([fields.ready(who["name"], msg)] if who else []))
 
 
@@ -329,7 +327,7 @@ def answer_to(program, event, d):
         if not text:
             return None
         if program in CLAUDE_STYLE:
-            return {**first_note(program), "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
+            return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
         return {"copilot": {"additionalContext": text}, "cursor": {"additional_context": text}, "opencode": {"text": text}}.get(program) or inject(text)
 
     if event == "prompt":
@@ -385,15 +383,6 @@ def answer_to(program, event, d):
     return {"decision": {"gemini": "deny", "antigravity": "continue"}.get(program, "block"), "reason": reason}
 
 
-def first_note(program):
-    """Codex shows the person a line at the start of a chat: said once, who chooses the model."""
-    seen = CHATS / "model-note"
-    if program != "codex" or seen.exists():
-        return {}
-    home.write(seen, "")
-    return {"systemMessage": f"taskoutfit is active. Choice of the model: {MODEL[program]} The commands: taskoutfit help"}
-
-
 def inject(text):
     return {"injectSteps": [{"systemMessage": {"systemMessage": text}}]}
 
@@ -421,7 +410,7 @@ def by_hand(args):
             new = {"language": o.language, "pace": o.pace, "work": [w.strip() for w in (o.work or "").split(",") if w.strip()]}
             home.save({**home.answers(), **{k: v for k, v in new.items() if v}, "done": int(time.time()), "asked": int(time.time())})
             refresh()
-        print(home.report())
+        print(home.report(without=("model",)))
 
 
 PROGRAMS = (*CLAUDE_STYLE, "copilot", "cursor", "opencode", "antigravity")

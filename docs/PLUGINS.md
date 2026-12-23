@@ -25,18 +25,22 @@ Requirement: Python 3.9 or later, available as `python3`. macOS and Linux; Windo
 
 ## What works where
 
-| Program | Who selects the model | A command that would destroy work | Long output |
+| Program | Model | A command that would destroy work | Long output |
 |---|---|---|---|
-| GitHub Copilot CLI, VS Code | a plugin cannot. Choose **Auto** in the list of models | the program asks you | shortened; Copilot CLI also does this itself |
-| Codex | a plugin cannot. `/model` for the chat; `default_subagent_model` in the section `[agents]` of `~/.codex/config.toml` for agents | refused until you say yes | shortened |
+| GitHub Copilot CLI, VS Code | the model you chose; taskoutfit leaves it alone | the program asks you | shortened; Copilot CLI also does this itself |
+| Codex | the model you chose; taskoutfit leaves it alone | refused until you say yes | shortened |
 | Gemini CLI | taskoutfit: a simple question goes from a Pro model to Flash, everything else keeps your model | refused until you say yes | shortened |
 | OpenCode | taskoutfit: a simple question goes to a less expensive model of the same provider, everything else keeps your model | refused until you say yes | shortened |
-| Qwen Code | a plugin cannot for a message. The checking agents use the fast model, set with `/model --fast` | the program asks you | shortened |
-| Google Antigravity | a plugin cannot for a message. The checking agents use Flash | the program asks you | shortened |
-| Factory Droid | a plugin cannot. `/settings`, **Subagents**: Droid selects the model for agents by complexity | refused until you say yes | the program does not allow it |
-| Cursor | a plugin cannot. Choose **Auto** in the list of models | the program asks you | the program does not allow it |
+| Qwen Code | the model you chose; taskoutfit leaves it alone. The checking agents use its fast model if you have set one | the program asks you | shortened |
+| Google Antigravity | the model you chose; taskoutfit leaves it alone. The checking agents use Flash | the program asks you | shortened |
+| Factory Droid | the model you chose; taskoutfit leaves it alone | refused until you say yes | the program does not allow it |
+| Cursor | the model you chose; taskoutfit leaves it alone | the program asks you | the program does not allow it |
 
-One yes releases one command, within an hour. `taskoutfit off model`, `off guard`, `off output` and `off resume` switch the parts off; `taskoutfit status` shows the line for your program.
+Where a program does not let a plugin change the model, this one function is absent. Nothing is attempted, nothing has to be entered, and everything else works as described.
+
+**Languages.** The rules for a request are selected from its wording in English and Russian. For a request in another language the model receives the list of cards and selects one itself; its model is never changed. "Yes" to a held command, "stop", "continue the last chat" and "remember:" are understood in twelve languages: English, Ukrainian, Russian, Chinese, Spanish, Portuguese, French, German, Japanese, Korean, Hindi and Italian. In these programs the return of unchecked work is, as a rule, started by requests in English or Russian; in another language, write `taskoutfit 2:` before the request. In Claude Code this does not depend on the language.
+
+One yes releases one command, within an hour. `taskoutfit off model`, `off guard`, `off output` and `off resume` switch the parts off; `taskoutfit status` shows what is on.
 
 These functions were added in 0.10.0. The guard was tried in Copilot CLI itself, with a stand-in for the model; in the other programs they are **experimental**: their documented events are simulated in the tests.
 

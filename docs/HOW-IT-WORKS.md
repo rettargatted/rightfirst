@@ -203,6 +203,7 @@ See [For a team or a company](TEAMS.md).
 | `tests/professions.py` | free test of the 142 cards: structure, sources, and the choice of card and method on 427 messages |
 | `tests/commands.py`, `moving.py` | free test of the guard, shorter output, continuation, usage and moving |
 | `tests/plugins.py` | free test of the plugins for other programs with their documented events |
+| `tests/languages.py` | free test of the page in other languages: complete, up to date, same figures, working links |
 | `tests/improve.py` | free test of changes to existing files: approval, refusal, return |
 | `assets/` | pictures for this page and their source |
 | `tests/levels.py` | paid test of the level and brief choice, about $0.10 |

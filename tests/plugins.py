@@ -189,7 +189,36 @@ hook("gemini", "BeforeAgent", sid="m1", prompt=ASK)
 check("gemini: and the chat does not jump between models", model("m1", "gemini-pro") is None)
 for p, event in (("codex", "UserPromptSubmit"), ("copilot", "userPromptTransformed"), ("cursor", "beforeSubmitPrompt"), ("qwen", "UserPromptSubmit"), ("droid", "UserPromptSubmit"), ("gemini", "BeforeAgent")):
     out = json.dumps(hook(p, event, sid="m2", prompt="taskoutfit status", transformedPrompt="taskoutfit status"))
-    check(f"{p}: the status says who chooses the model", "Choice of the model" in out, out)
+    check(f"{p}: the status speaks of the model only where taskoutfit chooses it", "command guard" in out.lower() or "guard" in out, out)
+    check(f"{p}: no word on the model where a plugin cannot choose it", (p == "gemini") == ("Choice of the model" in out) and "/model" not in out and (p == "gemini" or "model choice" not in out and "less expensive" not in out), out)
+for p in ("codex", "qwen", "droid", "copilot", "cursor", "antigravity"):
+    first = {"copilot": "sessionStart", "cursor": "sessionStart"}.get(p, "SessionStart")
+    ask = {"copilot": "userPromptTransformed", "cursor": "beforeSubmitPrompt", "antigravity": "PreInvocation"}.get(p, "UserPromptSubmit")
+    out = json.dumps([hook(p, first, sid="m3", source="startup"), hook(p, ask, sid="m3", prompt=ASK, transformedPrompt=ASK, lastUserInput=ASK)])
+    check(f"{p}: the model is left alone", "/model" not in out and "Choice of the model" not in out and '"model"' not in out and "systemMessage\": \"taskoutfit" not in out, out)
+
+# other languages: the model chooses the card, a yes and a no are understood, nothing is moved to a smaller model
+OTHER = {"uk": ("Зроби сторінку для кав'ярні з меню", "так, видаляй", "ні, не треба", "Перевірено: сторінку відкрито."), "zh": ("帮我的咖啡店做一个带菜单的网页", "是的", "不要删除", "已检查：页面可以打开。"),
+         "es": ("Haz una página para mi cafetería con el menú", "sí, adelante", "sí, pero no lo borres", "Comprobado: la página se abre."), "pt": ("Faça uma página para a minha cafeteria", "sim", "não, deixa", "Verificado: a página abre."),
+         "fr": ("Fais une page pour mon café avec la carte", "oui, vas-y", "non, laisse", "Vérifié : la page s'ouvre."), "de": ("Erstelle eine Seite für mein Café mit Karte", "ja, mach das", "ja, aber nicht jetzt", "Geprüft: Die Seite öffnet sich."),
+         "ja": ("カフェのメニュー付きページを作ってください", "はい", "いいえ、やめて", "確認済み：ページが開きます。"), "ko": ("카페 메뉴가 있는 페이지를 만들어 주세요", "네, 진행해", "아니요", "확인했습니다: 페이지가 열립니다."),
+         "hi": ("मेरे कैफ़े के लिए मेनू वाला पेज बनाओ", "हाँ", "नहीं, मत करो", "जाँच की गई: पेज खुलता है।"), "it": ("Crea una pagina per il mio bar con il menù", "sì, procedi", "sì, ma non adesso", "Verificato: la pagina si apre.")}
+import elsewhere, words
+for lang, (job, yes, no, done) in OTHER.items():
+    out = json.dumps(hook("codex", "UserPromptSubmit", sid=f"o-{lang}", prompt=job), ensure_ascii=False)
+    check(f"{lang}: a card can be chosen", "FIELD RULES" in out, out)
+    listed = re.search(r"tasks is in (\S+professions\.md)", out)
+    check(f"{lang}: the list of cards exists", not listed or Path(listed[1]).is_file(), out)
+    check(f"{lang}: the model of the person stays", elsewhere.need(job + "?", False) != "simple")
+    check(f"{lang}: yes and no", words.YES.match(yes) and not words.YES.match(no), (yes, no))
+    check(f"{lang}: the line about the check is recognised", elsewhere.SAID.search(done), done)
+check("other languages: a question gets no list", not hook("codex", "UserPromptSubmit", sid="o1", prompt="¿Cuál es la capital de Francia?"))
+check("English and Russian are not taken for another language", not any(map(words.other_language, (JOB, ASK, "Сделай страницу для кофейни", "Write a letter to a café"))))
+hook("codex", "PreToolUse", sid="o2", cwd=str(TMP), tool_name="Bash", tool_input={"command": RISK})
+hook("codex", "UserPromptSubmit", sid="o2", prompt="sí, pero no lo borres")
+check("es: a yes with a but keeps the command held", said(hook("codex", "PreToolUse", sid="o2", cwd=str(TMP), tool_name="Bash", tool_input={"command": RISK})) == "deny")
+hook("codex", "UserPromptSubmit", sid="o2", prompt="sí, adelante")
+check("es: a yes frees it", not hook("codex", "PreToolUse", sid="o2", cwd=str(TMP), tool_name="Bash", tool_input={"command": RISK}))
 
 # a new chat is told about the last one, "continue" brings it
 hook("codex", "UserPromptSubmit", sid="r1", prompt=JOB, cwd=str(TMP / "shop"))

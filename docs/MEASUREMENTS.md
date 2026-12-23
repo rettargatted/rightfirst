@@ -49,7 +49,9 @@ On 23 December 2026 six wrong figures were planted in a finished report. The che
 
 ## Cost since 0.8.0
 
-Since version 0.8.0 taskoutfit chooses the model in a Claude Code chat on Opus: Sonnet for ordinary requests, Opus for important ones. Measured on 23 December 2026 in Claude Code, one new chat with one request; ordinary requests once, important ones twice. The figures for plain Opus are those of the next section.
+Since version 0.8.0 taskoutfit chooses the model in a Claude Code chat on Opus, since 0.9.0 also in a chat on Fable or Sonnet: [who answers what](HOW-IT-WORKS.md#which-model-answers).
+
+**Chat on Opus.** Measured on 23 December 2026 in Claude Code, one new chat with one request; ordinary requests once, important ones twice. The figures for plain Opus are those of the next section.
 
 | Task | Level | Answered by | Opus, plain | With taskoutfit 0.8.0 |
 |---|---|---|---|---|
@@ -63,6 +65,10 @@ Since version 0.8.0 taskoutfit chooses the model in a Claude Code chat on Opus: 
 - An important request costs more than plain Opus, because a check follows the work.
 - Changing the model inside a chat was tried in three chats of three messages, two continued in one process and one resumed. In two of them the model changed, and Sonnet and Opus continued each other's work without errors. In the third the first message, a small function with the words "think it through", was rated important and went to Opus.
 - Not measured: the total for a long chat. When a chat goes up to Opus, Opus reads it from the start, so in a long chat with a late important request the saving is smaller or absent.
+
+**Chat on Sonnet.** The same question about networks, two runs of each, version 0.9.0: plain Sonnet $0.060 and $0.059, with taskoutfit $0.011 and $0.007, 82 to 88% less, because Haiku answered. Three further simple questions with a known answer (a price before a discount, a day of the week, 9.11 against 9.9) were answered correctly by Haiku; this is not a measurement of quality. A question about medicines and one about eviction went to Sonnet. Other requests stay on Sonnet and are not less expensive than without taskoutfit.
+
+**Chat on Fable.** The question and the script were answered by Sonnet for $0.071 and $0.092; in one chat of three messages Sonnet answered the first and Opus the important second and the third. There is no comparison with plain Fable: on the account used for the test Fable requires usage credits, which were off. For the same reason no request that goes to Fable itself was run; only the automatic tests cover it.
 
 <a id="cost-since-070"></a>
 

@@ -95,7 +95,7 @@ Where an existing tool already performs the function of a component, the existin
 
 <p align="center"><sub>One real task, shortened. <a href="docs/MEASUREMENTS.md#two-tasks-with-the-english-version">Details of the run</a></sub></p>
 
-Each request receives one of five levels, according to the amount of work and the cost of an error. The selection is automatic and requires no commands. A question and an ordinary task receive only a short instruction to work without unnecessary steps; an important task receives professional rules and an independent check; in Claude Code a chat on Opus is answered by Sonnet for ordinary requests and by Opus for important ones; a critical project receives a brief, separate agents for the work, its review and its testing, and a council of three.
+Each request receives one of five levels, according to the amount of work and the cost of an error. The selection is automatic and requires no commands. A question and an ordinary task receive only a short instruction to work without unnecessary steps; an important task receives professional rules and an independent check; in Claude Code each request is also assigned to a suitable model, never above the one selected for the chat ([table](docs/HOW-IT-WORKS.md#which-model-answers)); a critical project receives a brief, separate agents for the work, its review and its testing, and a council of three.
 
 <p align="center"><img src="assets/levels-en.png" alt="Five levels. Level 0, a question: no additions. Level 1, a script: no additions. Level 2, a refund claim: rules and a checker. Level 3, a habit tracker page: brief, rules, agent, checker and tester. Level 4, an online shop with card payments: all of these and a council." width="100%"></p>
 
@@ -129,7 +129,7 @@ Cards for health, law, finance and construction contain general working rules. T
 | **strict check** | Provides an extended review for health, money, law and irreversible deletion |
 | **tool offers** | Recommends a tool from a reviewed list of 30 when a task requires one, and states the access it receives. Installation requires approval |
 | **my skills** | Takes the skills already installed into account and selects the suitable one |
-| **model choice** | In a Claude Code chat on Opus, assigns ordinary requests to Sonnet and important ones to Opus. A chat on another model is not changed |
+| **model choice** | In Claude Code, assigns each request to a suitable model. Chat on Fable: Sonnet for ordinary requests, Opus for important ones, Fable for the most demanding. Chat on Opus: Sonnet for ordinary requests, Opus for the rest. Chat on Sonnet: Haiku for simple questions, Sonnet for the rest |
 | **backups** | Creates a weekly local copy of the Claude settings |
 
 Every component can be switched off and on in the chat:
@@ -189,7 +189,7 @@ Permissions, hooks, access settings and files of other plugins are excluded from
 <details>
 <summary><b>What does it cost?</b></summary>
 
-taskoutfit is free. In a Claude Code chat on Opus an ordinary request used 45 to 61% less than without taskoutfit, because Sonnet answers it; an important one used 10 to 14% more, because Opus does the work and a check follows: [measurements](docs/MEASUREMENTS.md#cost-since-080). A request for lower usage, stated in the chat, limits them.
+taskoutfit is free. In a Claude Code chat on Opus an ordinary request used 45 to 61% less than without taskoutfit, because Sonnet answers it; an important one used 10 to 14% more, because Opus does the work and a check follows. In a chat on Sonnet a simple question used 82 to 88% less, because Haiku answers it; other requests are not less expensive there: [measurements](docs/MEASUREMENTS.md#cost-since-080). A request for lower usage, stated in the chat, limits them.
 
 </details>
 

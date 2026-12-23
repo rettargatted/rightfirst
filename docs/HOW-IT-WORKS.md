@@ -31,7 +31,7 @@ flowchart TD
 1. **`UserPromptSubmit`** runs before Claude sees your message. Commands (`/…`), very short replies ("ok", "continue") and Claude Code's own notifications are let through at once, with no model call. For the rest, everything below is decided without your part; there is no mode to switch:
    - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. If you said how to run the work (quicker, or more carefully), it adds a third, which lowers or raises the level. The code, not the model, turns the labels into a level. If you say that a result just handed over is wrong, this counts as a costly mistake, so the correction gets rules and a check even when the first attempt was an ordinary task.
    - *Anything at all?* Questions and ordinary tasks (levels 0 and 1) go to your chat without additions; the start of the chat brings one short instruction to work in few steps.  The general rules of work arrive together with the first task of level 2 or higher, not at the start of the chat.
-   - *Which model answers?* Only in a chat on Opus: Sonnet for levels 0 and 1, Opus from level 2, for a costly mistake, for a request to be more careful and if the choice of level failed. If you asked to spend less, only a costly mistake calls for Opus. The script writes the decision to a file and `hooks/model.js` applies it to each request of the chat. Agents keep their own models, and a chat on another model is never changed. Another model has to read the whole chat again, so after an important request the chat stays on Opus and returns to Sonnet only after a pause of an hour, when the chat would be read again in any case. `/model` still shows Opus; the status line names Sonnet while it answers. If you change to Opus with `/model` during a chat, that chat stays on Opus. Off with `taskoutfit off model`, and with the wish for more checking. It needs Claude Code 2.1.309 or later with modules of plugins allowed; otherwise your model answers as before.
+   - *Which model answers?* The script writes down what the request needs, and `hooks/model.js` picks the model: [table](#which-model-answers).
    - *Is a brief worth it?* A quick filter drops the obvious cases, a precise one labels the kind of request, its size and how much you have already described. A brief is written only for something new, of at least medium size, that you left mostly open. If the thing cannot be made without facts only you know, you get up to three questions instead.
    - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 139 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents check the result against the "Checks" table of each set.
    - *How does the profession work?* Each profession has three working methods in `fields/methods/`: the order of steps for its typical tasks, what to ask first, and what a finished result contains. The card and the one method that fits the request are inserted as text, without the list of sources: about 1,200 characters, 1,430 at most. No file has to be opened for them. The other two methods are only named, with the path. Outside a request that needs them, cards and methods take no space in the chat.
@@ -48,7 +48,27 @@ flowchart TD
 | 1 | ordinary work, a mistake is cheap | your chat, without additions | its own, no agents |
 | 2 | ordinary work with a costly mistake | your chat | one checker |
 | 3 | large work | worker (Sonnet) | checker, tester and, if there is something to look at or read, one professional from the council; a retest if errors were found |
-| 4 | large work with a costly mistake | worker (Opus) | checker and up to three tests, a council of three that proposes and votes, a last test |
+| 4 | large work with a costly mistake | worker (Opus; Fable in a chat on Fable) | checker and up to three tests, a council of three that proposes and votes, a last test |
+
+## Which model answers
+
+In Claude Code the model selected for the chat is the upper limit: a request can go to a less expensive model, never to a more capable one.
+
+| Request | Chat on Fable | Chat on Opus | Chat on Sonnet | Chat on Haiku |
+|---|---|---|---|---|
+| a simple question before the first piece of work | Sonnet | Sonnet | Haiku | Haiku |
+| an ordinary task (levels 0 and 1) | Sonnet | Sonnet | Sonnet | Haiku |
+| an important one: levels 2 and 3, a costly mistake, a failed choice of level | Opus | Opus | Sonnet | Haiku |
+| the most demanding: level 4 or a request to be more careful | Fable | Opus | Sonnet | Haiku |
+
+- **Simple question.** One that belongs to no professional field: a question about medicine, law, taxes or code goes to Sonnet.
+- **Up at once, down after a pause.** Another model has to read the whole chat again. After an important request the chat therefore stays on the more capable model and comes down only after a pause of an hour, when the chat would be read again in any case.
+- **Your choice.** If you change to a more capable model with `/model` during a chat, taskoutfit leaves that chat alone. `/model` shows the model you selected; the status line names the other one while it answers.
+- **No answer.** If the other model is not available to you or does not answer, the model of the chat does, and the chat is left alone from then on.
+- **Fable and usage credits.** On some plans Fable is paid for with usage credits. Requests that go to Sonnet or Opus do not call Fable.
+- **Agents** have models of their own: the settings `worker_model` and `full_worker_model`.
+- **Less or more.** If you asked to spend less, only a costly mistake counts as important, and the row for the most demanding requests is not used. With the wish for more checking the choice is off. `taskoutfit off model` switches it off as well.
+- **Requirement.** Claude Code 2.1.309 or later with modules of plugins allowed; otherwise your model answers as before.
 
 ## The agents
 
@@ -132,7 +152,7 @@ See [For a team or a company](TEAMS.md).
 | Path | What it is |
 |---|---|
 | `scripts/taskoutfit.py` | the hook: commands, levels, order of stages |
-| `hooks/model.js` | applies the choice of the model to a chat on Opus |
+| `hooks/model.js` | applies the choice of the model to each request of the chat |
 | `scripts/intake.py` | model calls, brief, facts about the project |
 | `scripts/home.py`, `setup.py` | parts, answers, corrections, list of skills, copies; setup, export, removal |
 | `install.py` | setup in a terminal, for people without Claude Code or with several programs |

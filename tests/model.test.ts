@@ -33,50 +33,58 @@ const ask = async ($: any, model: string, more = {}) => {
   return part.value
 }
 
-test('an ordinary request in a chat on Opus goes to Sonnet', async ($, on) => {
-  const asked = setup(on, { 'model/chat': 'sonnet' })
-  await ask($, 'claude-opus-x')
-  expect(asked).toEqual(['sonnet'])
-})
+const models = { fable: 'claude-fable-x', opus: 'claude-opus-x', sonnet: 'claude-sonnet-x', haiku: 'claude-haiku-x' }
 
-test('without a decision, or with an important request, the model stays', async ($, on) => {
+test('each kind of request goes to the right model, never above the one of the chat', async ($, on) => {
+  const { fable, opus, sonnet, haiku } = models
   const files: Record<string, string> = {}
   const asked = setup(on, files)
-  await ask($, 'claude-opus-x')
-  files['model/chat'] = 'opus'
-  await ask($, 'claude-opus-x')
-  expect(asked).toEqual(['claude-opus-x', 'claude-opus-x'])
+  for (const chat of [fable, opus, sonnet, haiku])  // downwards, so that none counts as chosen during the chat
+    for (const need of ['simple', 'ordinary', 'important', 'hardest', '']) {
+      files['model/chat'] = need
+      await ask($, chat)
+    }
+  expect(asked).toEqual([
+    'sonnet', 'sonnet', 'opus', fable, fable,
+    'sonnet', 'sonnet', opus, opus, opus,
+    'haiku', sonnet, sonnet, sonnet, sonnet,
+    haiku, haiku, haiku, haiku, haiku,
+  ])
+  expect(files['model/chat.on']).toBe('haiku')
 })
 
-test('other models and the agents are left alone', async ($, on) => {
-  const asked = setup(on, { 'model/chat': 'sonnet' })
-  await ask($, 'claude-opus-x', { agentId: 'a' })
-  await ask($, 'claude-haiku-x')
-  expect(asked).toEqual(['claude-opus-x', 'claude-haiku-x'])
-})
-
-test('Opus chosen by the person during the chat stays', async ($, on) => {
-  const files = { 'model/chat': 'sonnet' }
+test('without a decision, on an unknown model and for the agents nothing changes', async ($, on) => {
+  const files: Record<string, string> = {}
   const asked = setup(on, files)
-  await ask($, 'claude-sonnet-x')
-  await ask($, 'claude-opus-x')
-  expect(files['model/chat']).toBe('own')
-  expect(asked).toEqual(['claude-sonnet-x', 'claude-opus-x'])
+  await ask($, models.opus)
+  files['model/chat'] = 'simple'
+  await ask($, models.opus, { agentId: 'a' })
+  await ask($, 'another-model')
+  expect(asked).toEqual([models.opus, models.opus, 'another-model'])
 })
 
-test('if Sonnet gives no answer, Opus answers this and the next request', async ($, on) => {
-  const asked = setup(on, { 'model/chat': 'sonnet' }, ['sonnet'])
-  const result = await ask($, 'claude-opus-x')
-  await ask($, 'claude-opus-x')
+test('a more capable model chosen by the person during the chat stays', async ($, on) => {
+  const files = { 'model/chat': 'ordinary' }
+  const asked = setup(on, files)
+  await ask($, models.sonnet)
+  await ask($, models.fable)
+  expect(files['model/chat']).toBe('own')
+  expect(asked).toEqual([models.sonnet, models.fable])
+})
+
+test('if the other model gives no answer, the model of the chat answers this and the next request', async ($, on) => {
+  const asked = setup(on, { 'model/chat': 'important' }, ['opus'])
+  const result = await ask($, models.fable)
+  await ask($, models.fable)
   expect(result.answer).toBe('ok')
-  expect(asked).toEqual(['sonnet', 'claude-opus-x', 'claude-opus-x'])
+  expect(asked).toEqual(['opus', models.fable, models.fable])
 })
 
 test('the note about the change appears once', async ($, on) => {
-  setup(on, { 'model/chat': 'sonnet' })
+  setup(on, { 'model/chat': 'ordinary' })
   const end = () => $.turn.complete({ turnId: 't', reason: 'answer', answer: 'ok', durationMs: 0, isAborted: false })
-  await ask($, 'claude-opus-x')
+  await ask($, models.opus)
   expect((await end()).text).toContain('taskoutfit off model')
-  await ask($, 'claude-opus-x')
+  await ask($, models.opus)
   expect((await end()).text).toBe('')
 })

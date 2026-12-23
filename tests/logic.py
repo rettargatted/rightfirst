@@ -74,28 +74,38 @@ start(2); n = 0
 while stop(): n += 1
 assert n == r.SAME and not r.Chat("x").s["active"]  # the agent does not start: the chat finishes by itself
 
-# the model of the chat: ordinary requests go to Sonnet, important ones to Opus
+# what each request needs of the model; hooks/model.js picks the model
 FILE = home.CONFIG / "taskoutfit/model/x"
-def model(strong, fresh=False, **was):
-    c = r.Chat("x"); c.s = dict(was); r.choose_model(c, strong, fresh)
+def model(need, fresh=False, **was):
+    c = r.Chat("x"); c.s = dict(was); r.choose_model(c, need, fresh)
     return FILE.read_text() if FILE.exists() else ""
 now = int(time.time())
-assert model(False, True) == "sonnet" and model(True, True) == "opus" and model(None, True) == "sonnet"
-assert model(None) == "opus" and model(False) == "opus"  # a chat begun without this part stays as it was
-assert model(True, model="sonnet", asked=now) == "opus" and model(None, model="sonnet", asked=now) == "sonnet"
-assert model(False, model="opus", asked=now) == "opus" and model(False, model="opus", asked=now - 4000) == "sonnet"  # down only after a pause
-FILE.write_text("own"); assert model(False, True) == "own" and r.Chat("x").s["model"] == "own"; FILE.unlink()  # Opus chosen by the person stays
-home.save({"asked": 1, "pace": "careful"}); assert model(False, True) == ""
-home.save({"asked": 1, "parts": {"model": False}}); assert model(False, True) == ""
+assert [model(n, True) for n in (0, 1, 2, 3, None)] == ["simple", "ordinary", "important", "hardest", "ordinary"]
+assert model(None) == "hardest" and model(0) == "hardest"  # a chat begun without this part stays on the person's model
+assert model(2, model="simple", asked=now) == "important" and model(None, model="simple", asked=now) == "ordinary"
+assert model(1, model="important", asked=now) == "important" and model(1, model="important", asked=now - 4000) == "ordinary"  # down only after a pause
+assert model(None, model="important", asked=now - 4000) == "important" and model(0, model="ordinary", asked=now - 4000) == "ordinary"
+assert model(1, model="opus", asked=now) == "hardest" and model(1, model="sonnet", asked=now) == "ordinary"  # as version 0.8.0 wrote it
+FILE.write_text("own"); assert model(1, True) == "own" and r.Chat("x").s["model"] == "own"; FILE.unlink()  # chosen by the person: stays
+home.save({"asked": 1, "pace": "careful"}); assert model(1, True) == ""
+home.save({"asked": 1, "parts": {"model": False}}); assert model(1, True) == ""
 home.save({"asked": 1})
+ev("b", source="startup", model="claude-fable-x[1m]"); ON = FILE.with_name("x.on")
+assert r.runs_on(r.Chat("x")) == "fable" and r.runs_on(r.Chat("nobody")) == ""
+assert 'model "fable"' in r.orders(4, on="fable") and 'model "sonnet"' in r.orders(3, on="fable") and 'model "opus"' in r.orders(4, on="opus")
 
-# the note about the switch that does not work appears once, and only if Opus answered although Sonnet was chosen
-def tip(used, chosen="sonnet"):
+# the note about the switch that does not work appears once, and only if the model of the chat answered although another one was chosen
+def tip(used, need="ordinary", on=""):
     with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
         f.write('{"message": {"model": "claude-%s"}}\n' % used)
-    c = r.Chat("x"); c.s = dict(model=chosen); c.save()
+    ON.write_text(on or used.split("-")[0])
+    c = r.Chat("x"); c.s = dict(model=need); c.save()
     return ev("s", transcript_path=f.name).get("systemMessage", "")
-assert not tip("sonnet-x") and not tip("opus-x", "opus") and "/model sonnet" in tip("opus-x") and not tip("opus-x")
+again = lambda: (r.STATE / "model-named").unlink()
+assert not tip("sonnet-x") and not tip("sonnet-x", on="opus") and not tip("opus-x", "important") and not tip("haiku-x", "simple", "sonnet")
+assert "/model sonnet" in tip("opus-x") and not tip("opus-x"); again()
+assert "/model haiku" in tip("sonnet-x", "simple"); again()
+assert "/model fable returns" in tip("fable-x")
 assert "Work lean" in ev("b", source="startup")["hookSpecificOutput"]["additionalContext"]
 
 # control in ordinary words; the model is replaced

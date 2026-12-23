@@ -11,8 +11,15 @@ Talk in the person's language and in plain words. The commands are run with the 
 | to see what is on | `status` |
 | to switch a part off or on | `off <part>` or `on <part>`; the names are in `status` |
 | to set it up | ask, then `set --language "…" --pace economical|balanced|careful --work "…, …"`, any of the three |
+| to see what Claude Code used on this computer | `usage [days]` |
 | to keep a correction | `remember "<rule>"` |
 | to update or remove the plugin | the plugin command of the program you run in |
+
+The person can also write these in the chat, without you: `taskoutfit status`, `taskoutfit only <folder>` (files are changed only there in this chat, where the program lets a plugin refuse a change), `taskoutfit usage`, `continue the last chat`. A command that destroys something is held until their yes. If one was held, name what it destroys and ask; never look for another way to the same result.
+
+Who chooses the model depends on the program; the last line of `taskoutfit status` in the chat says it for this one. Do not promise more than that line.
+
+Moving from another plugin or extension: compare it with what `status` shows, say what taskoutfit does not have, and after a yes let the person switch it off with the command of this program. Do not delete it.
 
 For the setup ask at most three things in one message, each with your suggestion: the language of the answers, what matters more (spending less, a balance, quality), and what the person mostly does. No answer means a balance and the language of the messages.
 

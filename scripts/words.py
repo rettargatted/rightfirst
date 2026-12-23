@@ -14,6 +14,12 @@ FORCE = re.compile(rf"^{NAME}\s*([0-4])?\s*:\s*", re.I)
 STOP = re.compile(r"^(stop|cancel|enough|no checks|стоп|хватит|отмена|достаточно|без проверки)[\s.!]*$", re.I)
 SHORT_REPLY = re.compile(r"^(yes|no|ok|okay|go|go on|start|continue|thanks|thank you|да|нет|ок|окей|давай|делай|начинай|продолжай|спасибо)[\s!.+]*$", re.I)
 
+ONLY = re.compile(rf"^{NAME}\s+(?:only|только)\s+(?:in\s+|в\s+)?(\S.*)$", re.I)
+USAGE = re.compile(rf"^{NAME}\s+(?:usage|cost|расход\w*|стоимость)(?:\s+(\d+))?[\s.!?]*$", re.I)
+RESUME = re.compile(r"^(?:(?:please\s+)?(?:continue|resume|pick up)\s+(?:from\s+)?(?:the\s+|my\s+)?(?:last|previous)\s+(?:chat|session|work|task)"
+                    r"|(?:продолжи|продолжай|продолжим)\s+(?:с\s+)?(?:прошл|последн|предыдущ)\w+\s+(?:чат|сесси|разговор|работ|задач)\w*)\b", re.I)
+SWAP = re.compile(rf"^(?:{NAME}\s+(?:switch|replace|перенос|замени\w*)[\s.!]*$|(?:switch|move|migrate|перейти|перейди|переход)\s+(?:from|с|со)\s+\S.*\s+(?:to|на)\s+{NAME}\b)", re.I)
+
 
 def part_switch(msg):
     """"taskoutfit off memory", "turn off checks in taskoutfit", «выключи в taskoutfit память»: (part, on) or None."""

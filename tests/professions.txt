@@ -1,0 +1,139 @@
+frontend | сделай компонент на react с формой оплаты | build a React component for a pricing table
+backend | напиши бэкенд для приёма заказов | design a REST API for bookings
+mobile | хочу мобильное приложение для учёта воды | build an iOS app for tracking water
+devops | настрой ci/cd для моего репозитория | write a Dockerfile and a deploy pipeline
+security-engineer | проверь код на уязвимости | do a security review of this login flow
+qa-tester | составь тест-план для формы регистрации | write test cases for the checkout
+data-engineer | построй пайплайн данных из crm в хранилище | set up a data pipeline into our warehouse
+database-admin | медленный запрос в postgres, ускорь | this Postgres query is slow, optimize it
+data-scientist | сделай модель, которая предсказывает отток клиентов | analyze this A/B test
+ml-engineer | дообучи модель на наших данных | build a RAG chatbot over our documents
+it-support | не работает wifi на ноутбуке | my laptop can't connect to the wifi
+tech-writer | напиши документацию к программе | write a user guide for our app
+software-architect | выбери архитектуру системы для маркетплейса | write an architecture decision record
+embedded | прошивка для esp32 с датчиком влажности | Arduino code for a soil sensor
+automation | автоматизируй перенос заявок из формы в таблицу | automate invoices with Zapier
+game-developer | придумай механику и баланс для игры на unity | write a game design document for a puzzle game
+ux-designer | нарисуй путь пользователя и прототип экрана | plan a usability test for our onboarding
+graphic-designer | сделай фирменный стиль для кофейни | make brand guidelines for a bakery
+video-editor | как лучше смонтировать видео из отпуска | edit this video and add captions
+scriptwriter | напиши сценарий для видео на ютуб | write a YouTube script about coffee
+photographer | составь план фотосессии на свадьбу | make a shot list for a product photo shoot
+illustrator | сделай задание для иллюстратора детской книги | write a brief for book illustrations
+interior-designer | расставь мебель в комнате 12 метров | plan the furniture layout for my living room
+podcaster | придумай выпуск подкаста про бизнес | outline a podcast episode about sleep
+musician | подбери аккорды для грустной песни | write a chord progression for a sad song
+journalist | подготовь вопросы для интервью с мэром | write a news article about the new bridge
+editor | отредактируй этот текст и сократи | proofread this text
+translator | сделай перевод договора на английский | localize our app strings into German
+copywriter | напиши описание товара для рюкзака | write a product description for a backpack
+fiction-writer | напиши рассказ про маяк | write a short story about a lighthouse
+social-media | сделай контент-план для инстаграма | make a content calendar for our Instagram
+seo | сделай seo аудит сайта | find keywords for our blog
+paid-ads | настрой рекламу в google ads | plan a Facebook ads campaign
+email-marketer | напиши серию писем для рассылки | write a welcome email sequence for subscribers
+pr | напиши пресс-релиз об открытии | write a press release for our launch
+event-manager | организуй конференцию на 100 человек | plan a wedding for 80 guests
+sales | напиши скрипт холодного звонка | write a cold call script
+account-manager | как удержать клиента, который хочет уйти | prepare a quarterly business review for a client
+market-researcher | проанализируй конкурентов кофейни | estimate the market size for electric bikes
+online-seller | как продавать на wildberries | improve my Amazon listing
+founder | у меня идея стартапа, как проверить | how do I validate my startup idea
+product-manager | расставь приоритеты в бэклоге | write a PRD for the export feature
+project-manager | составь план проекта с рисками | make a project plan with a timeline
+business-analyst | опиши бизнес-процесс согласования счетов | map the business process for approvals
+operations-manager | напиши регламент для сотрудников склада | write an SOP for opening the shop
+executive-assistant | напиши протокол встречи | write meeting minutes from these notes
+consultant | подготовь отчёт консультанта с рекомендациями | prepare a consulting report with recommendations
+procurement | сравни предложения поставщиков | compare these supplier quotes
+logistics | посчитай доставку груза из китая | plan the shipping route for freight from China
+grant-writer | напиши заявку на грант | write a grant proposal for a youth centre
+customer-support | ответь на жалобу клиента | reply to an angry customer
+accountant | сделай сверку счетов за месяц | reconcile the bank statement for March
+financial-analyst | построй финансовую модель на 3 года | build a financial model for a cafe
+auditor | подготовь внутренний аудит закупок | write an internal audit finding
+tax-preparer | помоги с налоговой декларацией | help me with my tax return
+insurance | сравни страховые полисы на машину | compare health insurance plans
+loan-officer | сравни два кредита, что выгоднее | compare these two mortgage offers
+payroll | рассчитай зарплату сотрудника за месяц | calculate payroll for five employees
+hr | напиши план адаптации нового сотрудника | write an onboarding plan for a new employee
+recruiter | напиши вакансию для бариста | write a job description for a barista
+corporate-trainer | сделай программу тренинга для сотрудников | design a training workshop for staff
+career-coach | как попросить повышение зарплаты | help me negotiate a raise
+team-lead | подготовь встречу один на один с сотрудником | prepare a one-on-one with my team member
+lawyer | напиши досудебную претензию | draft a demand letter
+paralegal | составь хронологию дела по документам | build a case timeline from these documents
+compliance | подготовь политику комплаенс | make a compliance checklist for our company
+privacy-officer | напиши политику конфиденциальности для сайта | write a privacy policy for my app
+public-servant | подготовь служебную записку для министерства | write a policy brief for the city council
+social-worker | составь план помощи семье для соцработника | write a social work case note
+urban-planner | предложи план благоустройства района | propose a traffic calming plan for our street
+teacher | составь план урока по дробям | make a lesson plan on fractions
+university-lecturer | сделай программу курса лекций по праву | write a syllabus for my university course
+tutor | подготовь ученика к егэ по математике | tutor my son in algebra
+student | составь план подготовки к экзамену | make a study plan for my finals
+language-teacher | помоги выучить английский за полгода | help me learn Spanish
+special-educator | адаптируй задание для ребёнка с аутизмом | write IEP goals for a student with dyslexia
+instructional-designer | сделай онлайн-курс из 5 модулей | design an online course with quizzes
+researcher | сделай обзор литературы по сну | write a literature review on sleep
+statistician | какой статистический тест выбрать | what sample size do I need for this survey
+lab-scientist | напиши протокол эксперимента с дрожжами | write a lab protocol for a PCR
+librarian | составь список книг для подростков | make a reading list for teenagers
+historian | найди предков по архивам | help me research my family tree
+doctor | напиши памятку для пациента после операции | write a discharge summary for a patient
+nurse | составь план сестринского ухода | write a nursing care plan
+pharmacist | можно ли совмещать эти лекарства | check these drug interactions
+dentist | напиши памятку после удаления зуба | write aftercare instructions for a tooth extraction
+physiotherapist | упражнения после травмы колена | exercises for knee rehab
+psychologist | подготовь структуру сессии для психолога | write a CBT worksheet for anxiety
+dietitian | составь меню на неделю для похудения | make a meal plan for weight loss
+fitness-trainer | составь программу тренировок на массу | write a workout plan for beginners
+veterinarian | чем кормить щенка | how often should I feed my puppy
+caregiver | как организовать уход за пожилой мамой | make a daily care plan for my elderly mother
+medical-office | наладь запись пациентов в клинике | write a reminder for clinic appointments
+childcare | придумай занятия для детского сада | plan activities for toddlers
+architect | сделай план дома на 100 метров | draw a floor plan for a small house
+civil-engineer | рассчитай фундамент для гаража | calculate the beam load for this span
+construction-manager | составь график строительства дома | make a construction schedule
+estimator | составь смету на ремонт ванной | estimate the cost of a kitchen renovation
+electrician | какой кабель нужен для розеток на кухне | how to replace a light switch
+plumber | течёт кран на кухне | my kitchen faucet is leaking
+hvac | какой кондиционер нужен на 30 метров | what size air conditioner do I need
+carpenter | сделай чертёж деревянного стеллажа | make a cut list for a bookshelf
+mechanical-engineer | спроектируй кронштейн для 3д печати | design a bracket in CAD
+electronics-engineer | разведи печатную плату для усилителя | review my PCB schematic
+surveyor | определи границы участка по координатам | make a GIS map of these plots
+solar-installer | рассчитай солнечные панели для дома | how many solar panels do I need
+manufacturing-engineer | оптимизируй производственную линию | reduce cycle time on the assembly line
+quality-manager | найди корневую причину брака | write a root cause analysis of the defects
+maintenance-technician | составь график технического обслуживания станков | make a preventive maintenance schedule
+safety-officer | напиши инструктаж по технике безопасности | write a workplace risk assessment
+truck-driver | спланируй маршрут для фуры | plan a truck route with hours of service
+warehouse | как организовать хранение на складе | improve picking in our warehouse
+auto-mechanic | стучит двигатель в машине, что проверить | my car makes a noise when braking
+drone-pilot | можно ли летать на дроне в городе | plan a drone flight over a field
+farmer | какой удобрение внести под пшеницу | make a crop rotation plan
+gardener | когда сажать помидоры на даче | plan a vegetable garden
+environmental-specialist | посчитай углеродный след компании | calculate our carbon footprint
+restaurant-owner | как открыть кафе | price the menu for my restaurant
+cook | дай рецепт борща | recipe for chicken soup
+hotel-manager | ответь на отзыв гостя отеля | write a welcome letter for hotel guests
+travel-agent | составь маршрут по италии на 7 дней | plan a trip to Japan
+real-estate-agent | напиши объявление о продаже квартиры | write a listing for my house
+landlord | сдаю квартиру, как проверить жильца | screen a tenant for my rental
+retail-manager | сделай выкладку товара в магазине | plan the store layout and assortment
+beauty-specialist | составь прайс для салона красоты | set prices for my nail salon
+cleaner | как вывести пятно от вина | make a cleaning checklist for an apartment
+security-guard | напиши инструкцию для охранника на входе | write post orders for a security guard
+repairer | сколько брать за ремонт телефонов | price list for phone repair
+delivery-owner | как начать свою службу доставки | start a local delivery business
+personal-budget | составь личный бюджет, не хватает денег | make a monthly budget for my family
+complaint-letter | напиши жалобу, магазин не возвращает деньги | write a complaint letter to the airline
+moving | составь план переезда в другой город | make a moving checklist
+public-speaking | напиши тост на юбилей | write a best man speech
+emergency-planner | что собрать в тревожный чемоданчик | build an emergency kit for my family
+parent | ребёнок не хочет спать, что делать | my toddler has tantrums, what should I do
+buyer | какой ноутбук купить до 1000 долларов | which laptop should I buy
+hobby-maker | схема вязания шапки крючком | crochet pattern for a hat
+sports-coach | план тренировок для футбольной команды | plan a practice for my soccer team
+community-organizer | напиши правила для сообщества в дискорде | write rules for our Discord community

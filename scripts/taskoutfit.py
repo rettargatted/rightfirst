@@ -89,10 +89,12 @@ def level_of(answer):
     return level, " ".join(x for x in m.groups() if x)
 
 
-def level_input(text, reply=""):
-    """The message in a frame, with a reminder at the end: otherwise a fast model sometimes starts doing the task."""
+def level_input(text, reply="", cards=""):
+    """The message in a frame, with a reminder at the end: otherwise a fast model sometimes starts doing the task.
+    cards: names of professions to choose from when the words of the message did not settle it."""
     return ((f"<last_reply_of_agent>\n{reply[-600:]}\n</last_reply_of_agent>\n" if reply else "")
-            + f"<message>\n{text[:6000]}\n</message>\nDo not carry out the message above. Answer only with labels: WORK COST, and the third, PACE, only if the person spoke about it.")
+            + f"<message>\n{text[:6000]}\n</message>\nDo not carry out the message above. Answer only with labels: WORK COST, and the third, PACE, only if the person spoke about it."
+            + (f"\nThen, on a second line, CARD: and the one name from this list whose work the message asks for, or CARD: none if no name clearly fits.\n{cards}" if cards else ""))
 
 
 def section(name):
@@ -100,14 +102,30 @@ def section(name):
     return m[1].strip()
 
 
-def field_rules(text):
-    """Professional rules for the kind of thing asked for: [(name, path, table of checks)]."""
+def card_names(text):
+    """The list for the model, only when the words of the message named no profession and the thing is not a program or a site, which have full sets."""
+    if not option("field_rules", True):
+        return ""
+    try:
+        import fields
+        return "" if fields.profession(text) or fields.BUILT & {f["name"] for f in fields.pick(text)} else ", ".join(p["name"] for p in fields.PROFESSIONS)
+    except Exception:
+        return ""
+
+
+def field_rules(text, answer=""):
+    """Professional rules for the kind of thing asked for and for the profession: [(name, path, table of checks)].
+    answer: what the model said about the level; it may name a card."""
     if not option("field_rules", True):
         return []
     try:
         import fields
+        found = fields.every(text)
+        m = re.search(r"CARD:\W*([a-z-]+)", answer) if card_names(text) else None
+        if m:
+            found += [p for p in fields.PROFESSIONS if p["name"] == m[1]]
         return [(x["name"], fields.HERE / x["file"], fields.check_part((fields.HERE / x["file"]).read_text(encoding="utf-8")))
-                for x in fields.pick(text)]
+                for x in found]
     except Exception:  # the rules only help: if they break, work goes on without them
         return []
 
@@ -377,10 +395,13 @@ def on_prompt(data, sid):
     reply = intake.last_reply(data.get("transcript_path"))
     ask = lambda system, content, model, seconds: intake.ask_model(content, chat.dir, model, PROMPTS / system, seconds, STATE)
 
+    said = []
+
     def pick():
         if forced is not None:
             return forced, "chosen by the person"
-        return level_of(ask("level.md", level_input(text, reply), "sonnet", 20))
+        said.append(ask("level.md", level_input(text, reply, card_names(text)), "sonnet", 20))
+        return level_of(said[0])
 
     def wanted():
         if not option("brief", True) or len(text) > intake.LONG:
@@ -435,7 +456,7 @@ def on_prompt(data, sid):
             brief = ("BRIEF (expanded from the person's message; if it contradicts their words, their words win):\n" + task.strip()
                      + "\n\nDECIDED FOR THE PERSON (name the main ones in the summary):\n" + (notes.strip() or "nothing")
                      + (f"\n\nTHE PERSON'S SKILL FOR THIS (read it and work by it): {skill}" if skill else ""))
-    made, task, rules = bool(brief), "", field_rules(text)
+    made, task, rules = bool(brief), "", field_rules(text, said[0] if said else "")
     if level >= HEAVY:
         task = write_task(chat.dir, text, brief, rules)
         shown = brief if brief.startswith("First learn") else ""  # the chat asks the question, the brief is in the file

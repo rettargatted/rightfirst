@@ -75,6 +75,14 @@ while stop(): n += 1
 assert n == r.SAME and not r.Chat("x").s["active"]  # the agent does not start: the chat finishes by itself
 
 # control in ordinary words; the model is replaced
+# The profession named by the model counts only when the words found nothing.
+assert [n for n, _, _ in r.field_rules("прокачай мне хвост", "NORMAL LOW\nCARD: carpenter")] == ["carpenter"]
+assert r.field_rules("прокачай мне хвост", "NORMAL LOW\nCARD: none") == [] and r.field_rules("прокачай мне хвост", "NORMAL LOW") == []
+assert [n for n, _, _ in r.field_rules("write a press release", "NORMAL LOW\nCARD: carpenter")] == ["pr"]
+assert [n for n, _, _ in r.field_rules("собери таблицу в excel", "SMALL LOW\nCARD: accountant")] == ["data", "accountant"]
+assert not r.card_names("сделай сайт") and not r.card_names("write a press release") and "carpenter" in r.card_names("прокачай мне хвост")
+assert r.level_of("NORMAL HIGH\nCARD: carpenter")[0] == 2
+
 real = intake.ask_model, intake.worth, intake.draft
 note = lambda t: ev("p", prompt=t).get("hookSpecificOutput", {}).get("additionalContext", "")
 

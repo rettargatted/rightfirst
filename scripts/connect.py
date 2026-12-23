@@ -150,19 +150,20 @@ def portable():
     rows = "\n".join(f"| {f['about']} | [{f['file']}](references/{f['file']}) |" for f in field_rules.FIELDS)
     out["professional-rules"] = {"SKILL.md": f"""---
 name: professional-rules
-description: Professional requirements and checks with numbers for making a website, app, program, bot, document, presentation, table, research, data work or business text. Use before starting such work and again before handing it over.
+description: Professional requirements and checks with numbers for making a website, app, program, bot, document, presentation, table, research, data work or business text, and working rules for {len(field_rules.PROFESSIONS)} professions, from accountant to veterinarian. Use before starting such work and again before handing it over.
 ---
 # Professional rules
 
-Open the one file that fits the task, two at most. Read its rules before you start, and go through its table of checks on the finished result. The person's own words win over these rules. Nothing fits: [new-field.md](references/new-field.md) says how to find the rules yourself.
+Open the one file that fits the task, two at most, and the card of the profession whose work it is, if there is one: [professions.md](references/professions.md) lists them. Read its rules before you start, and go through its table of checks on the finished result. The person's own words win over these rules. Nothing fits: [new-field.md](references/new-field.md) says how to find the rules yourself.
 
 | Task | Rules |
 |---|---|
 {rows}
 """, "references/new-field.md": (field_rules.HERE / "new-field.md").read_text(encoding="utf-8").partition("## Keeping the set")[0]
         .replace('`python3 scripts/fields.py "<request>"` returns nothing', "no row of the table fits"),
+        "references/professions.md": "# Professions\n\n" + field_rules.by_group("- [{title}]({file}): {about}") + "\n",
         "references/measure.mjs": (field_rules.HERE / "measure.mjs").read_text(encoding="utf-8"),
-        **{f"references/{f['file']}": (field_rules.HERE / f["file"]).read_text(encoding="utf-8") for f in field_rules.FIELDS}}
+        **{f"references/{f['file']}": (field_rules.HERE / f["file"]).read_text(encoding="utf-8") for f in field_rules.FIELDS + field_rules.PROFESSIONS}}
     return out
 
 

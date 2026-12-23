@@ -19,7 +19,7 @@ def ev(name, **d):
     b = io.StringIO()
     with redirect_stdout(b):
         try:
-            {"a": r.on_agent, "s": r.on_stop, "p": r.on_prompt}[name](d, "x")
+            {"a": r.on_agent, "s": r.on_stop, "b": r.on_session, "p": r.on_prompt}[name](d, "x")
         except SystemExit:
             pass
     return json.loads(b.getvalue() or "{}")
@@ -40,7 +40,7 @@ def stop(**d):
 
 
 # labels -> level
-for a, n in {"NONE LOW": 0, "NONE HIGH": 0, "SMALL LOW": 0, "SMALL HIGH": 1, "NORMAL LOW": 1, "NORMAL HIGH": 2, "LARGE LOW": 3,
+for a, n in {"NONE LOW": 0, "NONE HIGH": 0, "SMALL LOW": 0, "SMALL HIGH": 2, "NORMAL LOW": 1, "NORMAL HIGH": 2, "LARGE LOW": 3,
              "LARGE HIGH": 4, "no idea": 1, "LARGE LOW SIMPLER": 1, "LARGE HIGH SIMPLER": 2, "NONE LOW SIMPLER": 0, "SMALL LOW SIMPLER": 0,
              "NONE HIGH CAREFUL": 2, "NORMAL LOW CAREFUL": 2, "LARGE LOW, CAREFUL": 4}.items():
     assert r.level_of(a)[0] == n, a
@@ -74,6 +74,16 @@ start(2); n = 0
 while stop(): n += 1
 assert n == r.SAME and not r.Chat("x").s["active"]  # the agent does not start: the chat finishes by itself
 
+# the less expensive model is named once, only to those who are on the dearer one
+import tempfile
+def tip(model):
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+        f.write('{"message": {"model": "claude-%s"}}\n' % model)
+    return ev("s", transcript_path=f.name).get("systemMessage", "")
+home.save({**home.answers(), "asked": 1})
+assert not tip("sonnet-x") and "/model sonnet" in tip("opus-x") and not tip("opus-x")
+assert "Work lean" in ev("b", source="startup")["hookSpecificOutput"]["additionalContext"]
+
 # control in ordinary words; the model is replaced
 # The profession named by the model counts only when the words found nothing.
 assert [n for n, _, _ in r.field_rules("прокачай мне хвост", "NORMAL LOW\nCARD: carpenter")] == ["carpenter"]
@@ -103,7 +113,8 @@ model("NONE LOW"); live(3); agent("checker"); assert "taskoutfit:tester" in note
 for t in ("continue", "да"): live(3); assert "taskoutfit:checker" in note(t), t
 live(3, r.OLD + 9); assert "just answer" in note("hello"); assert not stop()
 model("NONE HIGH CAREFUL"); live(1); assert "level 2" in note("this matters, check everything in there"); assert "taskoutfit:checker" in stop()
-model("LARGE LOW SIMPLER", True); live(1); t = note("throw together a quick website"); assert "level 1" in t and "BRIEF (" not in t
+model("LARGE LOW SIMPLER", True); live(1); assert not note("throw together a quick website")  # an ordinary small job is left to the chat
+chooses, r.chooses = r.chooses, lambda: False; live(1); t = note("throw together a quick website"); r.chooses = chooses; assert "level 1" in t and "BRIEF (" not in t  # whoever asked for quality gets the rules there too
 model(TimeoutError()); live(1); a = ev("p", prompt="make me a website for a bakery")
 assert "level 1" in a["hookSpecificOutput"]["additionalContext"] and "could not determine" in a["systemMessage"]
 intake.ask_model, intake.worth, intake.draft = real
@@ -129,6 +140,7 @@ told = lambda msg: ev("p", prompt=msg)["hookSpecificOutput"]["additionalContext"
 task_file = lambda text: Path(text.split("TASK IN FILE (read it whole first): ")[1].split("\n")[0]).read_text(encoding="utf-8")
 light, second, heavy = (told(f"taskoutfit {n}: make me a landing page") for n in (1, 2, 3))
 assert "do it yourself in this chat" in light and "taskoutfit:worker" not in light and "websites.md" in light and "`taskoutfit:checker`" not in light
+os.environ["CLAUDE_PLUGIN_OPTION_MODE"] = "auto"; assert all("HOW TO WORK" in told(f"taskoutfit {n}: make me a landing page") for n in (1, 3)); os.environ["CLAUDE_PLUGIN_OPTION_MODE"] = "manual"  # the rules of work come with the job
 assert "`taskoutfit:checker` once" in second and "{" not in light + second + heavy
 assert 'model "sonnet"' in heavy and "websites.md" not in heavy  # the worker gets the rules from the file, the chat does not pay for them
 task = task_file(heavy); assert "make me a landing page" in task and "websites.md" in task
@@ -146,7 +158,7 @@ assert tools.packs("School teacher")[0]["name"] == "teacher" and [k["name"] for 
 for card in (told("taskoutfit 1: the kitchen tap is leaking"), task_file(told("taskoutfit 3: the kitchen tap is leaking"))):
     assert "FIELD RULES, Plumber (" in card and card.count("METHOD, ") == 1 and "Checks:" in card and "## Sources" not in card and "Other methods, open only" in card
 assert "METHOD, " not in told("taskoutfit 3: the kitchen tap is leaking")  # the worker has it, the chat does not pay for it
-os.environ["CLAUDE_PLUGIN_OPTION_WORKER_MODEL"] = "haiku"; assert 'model "haiku"' in r.orders(3) and 'model "opus"' in r.orders(4)
+os.environ["CLAUDE_PLUGIN_OPTION_WORKER_MODEL"] = "haiku"; assert 'model "haiku"' in r.orders(3) and 'model "opus"' in r.orders(4); del os.environ["CLAUDE_PLUGIN_OPTION_WORKER_MODEL"]
 rules = Path(os.environ["TASKOUTFIT_STATE"]) / "rules.md"; rules.write_text("Metric units. api_key = abcdef123456")
 os.environ["CLAUDE_PLUGIN_OPTION_RULES_FILE"] = str(rules); assert str(rules) in told("taskoutfit 1: make me a page") and str(rules) in task_file(told("taskoutfit 3: make me a page"))
 ctx = intake.known("x", str(ROOT), "", str(rules)); assert "Metric units" in ctx and "abcdef" not in ctx and "CURRENT PROJECT" in ctx

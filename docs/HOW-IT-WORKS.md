@@ -12,7 +12,7 @@ The setup (`skills/setup`, `scripts/setup.py`) reads the language, your rules, h
 
 ```mermaid
 flowchart TD
-    M[Your message] --> Q{Two questions at once}
+    M[Your message] --> Q{What does it need?}
     Q -->|How much checking?| L[Level 0-4]
     Q -->|Is a brief worth it?| B[Brief, if the request is new and vague]
     L -->|0| N[Normal Claude Code, nothing added]
@@ -28,8 +28,9 @@ flowchart TD
     C --> S
 ```
 
-1. **`UserPromptSubmit`** runs before Claude sees your message. Commands (`/…`), very short replies ("ok", "continue") and Claude Code's own notifications are let through at once, with no model call. For the rest, two questions are asked at the same time:
-   - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. If you said how to run the work (quicker, or more carefully), it adds a third, which lowers or raises the level. The code, not the model, turns the labels into a level.
+1. **`UserPromptSubmit`** runs before Claude sees your message. Commands (`/…`), very short replies ("ok", "continue") and Claude Code's own notifications are let through at once, with no model call. For the rest, everything below is decided without your part; there is no mode to switch:
+   - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. If you said how to run the work (quicker, or more carefully), it adds a third, which lowers or raises the level. The code, not the model, turns the labels into a level. If you say that a result just handed over is wrong, this counts as a costly mistake, so the correction gets rules and a check even when the first attempt was an ordinary task.
+   - *Anything at all?* Questions and ordinary tasks (levels 0 and 1) go to your chat without additions; the start of the chat brings one short instruction to work in few steps. To a chat on Opus the less expensive model is named once, after an answer; the model is never changed for you. The general rules of work arrive together with the first task of level 2 or higher, not at the start of the chat.
    - *Is a brief worth it?* A quick filter drops the obvious cases, a precise one labels the kind of request, its size and how much you have already described. A brief is written only for something new, of at least medium size, that you left mostly open. If the thing cannot be made without facts only you know, you get up to three questions instead.
    - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 139 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents check the result against the "Checks" table of each set.
    - *How does the profession work?* Each profession has three working methods in `fields/methods/`: the order of steps for its typical tasks, what to ask first, and what a finished result contains. The card and the one method that fits the request are inserted as text, without the list of sources: about 1,200 characters, 1,430 at most. No file has to be opened for them. The other two methods are only named, with the path. Outside a request that needs them, cards and methods take no space in the chat.
@@ -43,7 +44,7 @@ flowchart TD
 | Level | Which messages | Who works | Checks |
 |---|---|---|---|
 | 0 | talk, questions, one-step actions | your normal chat | none |
-| 1 | ordinary work, a mistake is cheap | your chat | its own, no agents |
+| 1 | ordinary work, a mistake is cheap | your chat, without additions | its own, no agents |
 | 2 | ordinary work with a costly mistake | your chat | one checker |
 | 3 | large work | worker (Sonnet) | checker, tester and, if there is something to look at or read, one professional from the council; a retest if errors were found |
 | 4 | large work with a costly mistake | worker (Opus) | checker and up to three tests, a council of three that proposes and votes, a last test |
@@ -60,7 +61,7 @@ The checking agents do not see the worker's reasoning. They get your request, th
 ## Safety limits
 
 - A task is sent back to one and the same stage at most twice and at most 8 times in all, then the chat finishes by itself and names what was not checked.
-- If the choice of level fails, level 1 is used and you see a short notice. If the brief fails, the work goes on without it.
+- If the choice of level fails, the chat does the work with the professional rules and without agents, and you see a short notice. If the brief fails, the work goes on without it.
 - A message sent while a task is unfinished reminds the chat what is left. After 12 hours it only mentions the old task.
 - If anything in the script fails (no network, a changed format, a bug), your message goes through unchanged and you see one line saying so.
 - Level 4 is picked automatically at most 3 times a day by default; after that level 3 is used.

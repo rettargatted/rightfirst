@@ -67,12 +67,13 @@ python3 ~/taskoutfit/scripts/setup.py chat ~
 <details>
 <summary><b>What the setup asks</b></summary>
 
-Four questions, each with a recommended answer:
+Three questions, each with a recommended answer:
 
 1. The main areas of work.
-2. The priority: lower usage, balance or quality.
-3. The recommended configuration, or a choice of individual components.
-4. Whether to connect the other AI programs found on the computer.
+2. The recommended configuration, or a choice of individual components.
+3. Whether to connect the other AI programs found on the computer.
+
+The depth of verification is not among the questions: it is determined for each request. A general preference for lower usage or for more verification can be stated in the chat at any time.
 
 Where an existing tool already performs the function of a component, the existing tool is kept and the component is switched off.
 
@@ -94,9 +95,9 @@ Where an existing tool already performs the function of a component, the existin
 
 <p align="center"><sub>One real task, shortened. <a href="docs/MEASUREMENTS.md#two-tasks-with-the-english-version">Details of the run</a></sub></p>
 
-Each request receives one of five levels, according to the amount of work and the cost of an error. A simple question proceeds unchanged; a critical project receives a brief, separate agents for the work, its review and its testing, and a council of three.
+Each request receives one of five levels, according to the amount of work and the cost of an error. The selection is automatic and requires no commands. A question and an ordinary task receive only a short instruction to work without unnecessary steps; an important task receives professional rules and an independent check; a critical project receives a brief, separate agents for the work, its review and its testing, and a council of three.
 
-<p align="center"><img src="assets/levels-en.png" alt="Five levels. Level 0, a question: no additions. Level 1, a script: professional rules. Level 2, a refund claim: rules and a checker. Level 3, a habit tracker page: brief, rules, agent, checker and tester. Level 4, an online shop with card payments: all of these and a council." width="100%"></p>
+<p align="center"><img src="assets/levels-en.png" alt="Five levels. Level 0, a question: no additions. Level 1, a script: no additions. Level 2, a refund claim: rules and a checker. Level 3, a habit tracker page: brief, rules, agent, checker and tester. Level 4, an online shop with card payments: all of these and a council." width="100%"></p>
 
 In Claude Code the order of checks is enforced by the program: at levels 2 to 4 it returns the work while a required check is outstanding. The number of returns is limited, and any check that was not completed is named in the answer. [Technical description](docs/HOW-IT-WORKS.md)
 
@@ -187,7 +188,7 @@ Permissions, hooks, access settings and files of other plugins are excluded from
 <details>
 <summary><b>What does it cost?</b></summary>
 
-taskoutfit is free. Checks use the limit of the AI plan in use: [measurements](docs/MEASUREMENTS.md). The setup option "lower usage" limits them.
+taskoutfit is free. Checks use the limit of the AI plan in use: [measurements](docs/MEASUREMENTS.md#cost-since-070). A request for lower usage, stated in the chat, limits them.
 
 </details>
 
@@ -222,7 +223,7 @@ Installed skills remain available and are used where suitable. Two systems that 
 |---|---|
 | "Not logged in" | Run `claude auth login` in a terminal once. The command has its own sign-in, separate from the desktop application |
 | "claude command: not found" | Set the environment variable `TASKOUTFIT_CLAUDE` to the full path of the command |
-| Excessive checking of a minor task | Begin the message with `taskoutfit 1:`, or select "lower usage" in the setup |
+| Excessive checking of a minor task | Begin the message with `taskoutfit 1:`, or ask for lower usage in the chat |
 | Any other problem | Send `taskoutfit status`, then [open an issue](https://github.com/rettargatted/taskoutfit/issues) with its answer |
 
 </details>

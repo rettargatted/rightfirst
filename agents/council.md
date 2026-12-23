@@ -1,6 +1,6 @@
 ---
 name: council
-description: A member of the taskoutfit council. Looks at an already working result in a given role and proposes what to keep, improve, remove or add. Start only at the COUNCIL stage of taskoutfit.
+description: Looks at a working result in a given role and proposes changes. Only when taskoutfit asks for it.
 model: sonnet
 effort: medium
 omitClaudeMd: true

@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plans a big job and keeps its state in files so that it survives a new chat. Use for a new project or a large feature with unclear requirements, for work that will take several chats, or when the person says "make a plan", "составь план", "continue the project". Not for small edits, questions or a task that fits in one answer.
+description: Plans a big job and keeps its state in files between chats. Use for a new project with unclear requirements, work for several chats, "make a plan", "составь план", "continue the project". Not for a task that fits in one answer.
 ---
 # Plan
 

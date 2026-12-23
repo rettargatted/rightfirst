@@ -1,6 +1,6 @@
 ---
 name: worker
-description: The taskoutfit worker. Does the whole job, takes it through the checks and fixes what they find. Start only when taskoutfit asks for it.
+description: Does a big job whole, with its checks. Only when taskoutfit asks for it.
 model: sonnet
 effort: medium
 omitClaudeMd: true

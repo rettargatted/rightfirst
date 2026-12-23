@@ -1,7 +1,7 @@
 ---
 name: checker
-description: The taskoutfit checker. Compares a finished result with the request point by point and looks for errors by reading. Start only at the CHECKER stage of taskoutfit.
-model: sonnet
+description: Independent check of a finished result against the request, by reading. Only when taskoutfit asks for it.
+model: haiku
 effort: medium
 omitClaudeMd: true
 maxTurns: 20

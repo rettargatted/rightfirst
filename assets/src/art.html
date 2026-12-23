@@ -57,7 +57,7 @@ const W={en:{h:'Professional standards for every AI request',p:'taskoutfit choos
   rows:['Чем TCP отличается от UDP?','Написать скрипт, который разложит загрузки по типам','Составить претензию на возврат денег за курс','Сделать страницу для учёта привычек','Создать интернет&#8209;магазин с оплатой картой'],prof:'139 профессий и задач'}};
 const G={'Software and IT':'Программы и ИТ','Design and media':'Дизайн и медиа','Education and science':'Образование и наука','Health and care':'Здоровье и уход','Building and engineering':'Строительство и инженерия','Service and trade':'Услуги и торговля','Business and management':'Бизнес и управление','Production, transport and nature':'Производство, транспорт, природа','Everyday tasks':'Личные задачи','Marketing and sales':'Маркетинг и продажи','Finance':'Финансы','Law and public service':'Право и госслужба','People and work':'Персонал и карьера'};
 const q=new URLSearchParams(location.search),p=q.get('p')||'cover',l=q.get('l')||'en',w=W[l];document.documentElement.lang=l;
-const use=[[0,0,0,0,0,0],[0,1,0,0,0,0],[0,1,0,1,0,0],[1,1,1,1,1,0],[1,1,1,1,1,1]];
+const use=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,1,0,1,0,0],[1,1,1,1,1,0],[1,1,1,1,1,1]];
 const head=[w.c[0],w.c[1],w.c[2],w.c[3],w.work,...w.c.slice(4)];
 document.body.innerHTML={
 cover:()=>`<div id="cover"><div class="brand">${mark(58)}taskoutfit</div><h1>${w.h}</h1><p>${w.p}</p><div class="ticket"><div class="hole"></div><dl>${w.t.map((x,i)=>i%2?`<dd>${Array.isArray(x)?x.map(y=>`<div class="ok">${tick()}<span>${y}</span></div>`).join(''):x}${i===3?'<div class="bar"><i class="y"></i><i class="y"></i><i class="y"></i><i></i></div>':''}</dd>`:`<dt>${x}</dt>`).join('')}</dl></div></div>`,

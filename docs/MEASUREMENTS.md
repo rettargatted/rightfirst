@@ -4,7 +4,7 @@ Measured on 22 December 2026 with Claude Code 2.1.355 on macOS. Costs are API pr
 
 **Scope.** Unless stated otherwise, the figures were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has been through two live tasks, described below. Every row is **one run**, and the spread between two runs of the same task was not measured.
 
-**About cost.** Standing rules and descriptions add roughly 1,500 tokens to each chat, choosing the level costs about half a cent per message, and checked jobs usually take longer. In the table three of nine tasks came out cheaper and six dearer.
+**About cost.** This paragraph and the tables below describe versions up to 0.6.1; for the present version see [Cost since 0.7.0](#cost-since-070). Standing rules and descriptions add roughly 1,500 tokens to each chat, choosing the level costs about half a cent per message, and checked jobs usually take longer. In the table three of nine tasks came out cheaper and six dearer.
 
 ## Whole tasks
 
@@ -45,11 +45,57 @@ Measured on 22 December 2026 with version 0.6.0: Claude Code with the Opus model
 
 Four errors were planted in a finished thing. In three runs the tester found 3, 2 and 3 of them, the checker found all four. So one agent alone does not catch everything.
 
+On 23 December 2026 six wrong figures were planted in a finished report. The checker found all six in both runs on each of three models: Haiku at about $0.014 a check, Sonnet at $0.10 and Opus at $0.35. The checker therefore runs on Haiku.
+
+## Cost since 0.7.0
+
+Since version 0.7.0 an ordinary task receives one short instruction to work in few steps, and an important task receives rules and one independent check. Measured on 23 December 2026 in Claude Code with the English version. The figures are API prices for one new chat with one request.
+
+| Task | Level | Opus, plain | Opus with taskoutfit | Sonnet with taskoutfit, against plain Opus |
+|---|---|---|---|---|
+| A question about networks | 0 | $0.120 | $0.131, 10% more | $0.068, 43% less |
+| A file-sorting script | 1 | $0.171 | $0.191, 12% more | $0.085, 50% less |
+| A lesson plan | 1 | $0.232 | $0.229, 1% less | $0.092, 61% less |
+| A report for investors from a table with errors | 2 | $0.270 | $0.309, 14% more | $0.173, 36% less |
+| A contract review | 2 | $0.376 | $0.449, 19% more | $0.165, 56% less |
+
+Ordinary tasks were run twice in each variant (the question once with Sonnet), the last two tasks once.
+
+- **On the same model taskoutfit does not reduce usage.** About one cent of the difference is added once per chat, not per message.
+- The saving in the last column comes from the less expensive model, not from the checks. Sonnet without taskoutfit is less expensive still: about $0.14 for the report and $0.17 for the contract in two runs of each.
+- For this reason taskoutfit names the choice once to a person whose chat runs on Opus. It never changes the model.
+
+**Quality.** The contract contained 26 planted problems and the report required 12 points, such as repeated rows, test orders and a total ten times too high.
+
+| Variant | Problems found in the contract | Points met in the report | Length of the contract review |
+|---|---|---|---|
+| Opus, plain | 26, 26 of 26 | 12, 12 of 12 | about 3,300 words |
+| Opus with taskoutfit | 26, 26, 26 | 11, 12, 12 | about 2,700 words |
+| Sonnet, plain | 26, 26 | 12, 12 | about 2,700 words |
+| Sonnet with taskoutfit | 26, 25, 24 | 12, 12, 12 | about 1,900 words |
+
+- In these two tasks the check produced no advantage: a current model found nearly everything unaided.
+- The lesson plan made by Sonnet with taskoutfit was rated 76 against 83 for plain Opus, four blind votes of four for Opus. With Opus in both variants the ratings were equal, 78 : 78.
+
+**A large task.** A study timer page at level 3, one run of each variant, two blind votes per pair.
+
+| Pair | Cost | Score |
+|---|---|---|
+| Opus with taskoutfit : Opus, plain | $0.80 : $0.41 | 79 : 72 |
+| Sonnet with taskoutfit : Opus, plain | $0.71 : $0.41 | 78 : 74 |
+| Sonnet with taskoutfit : Sonnet, plain | $0.71 : $0.12 | 84 : 63 |
+
+All six votes were for taskoutfit. The judge named protection against an accidental skip, undo, several open tabs and a history of sessions. The pages were busier and cost about twice as much as with plain Opus. These runs, and some of the runs in the quality table, preceded a last change to one sentence of the instruction.
+
+An earlier draft of this section compared a chat that starts at once with one in which the plugin pauses for its choice of level. The pause alone changes what the prompt cache holds, so the plain variant now contains an equal pause.
+
 ## Choosing the level
 
 30 of 31 test messages got the expected level, at about $0.005 and 0.7 s each. One expectation was corrected after the run. The wording about the cost of a mistake was changed after that and has not been measured again. `tests/levels.py` checks a small set in English, Spanish and Russian for about $0.10. The third label ("quicker", "more careful") has been tested only in code, with the model's answers substituted.
 
 `tests/levels.py` was run on version 0.4.0: all 16 answers were as expected, at $0.125. The choice of level was not changed in 0.5.0.
+
+For 0.7.0 the set was extended to 32 messages, including replies to a finished result, and the wording about money and about faulty results was made more exact. The first runs showed errors on an invoice, a claim to a landlord and the deletion of files; after the corrections all 32 answers were as expected in the last run, at $0.099. Single answers can differ between runs. The messages were used for the corrections, so the result does not predict the result on others.
 
 ## Choosing the professional rules
 
@@ -65,7 +111,7 @@ A card with one method adds 1,223 characters to a request on average and 1,430 a
 
 ## Not measured and not tested
 
-- This English version on more than two live tasks.
+- This English version on more than eight kinds of live tasks.
 - The first setup as a live conversation: its commands were tested, the talk was not. The installer in a terminal was gone through by a script that answered its questions.
 - The plugins for other programs with a real model. Copilot CLI, Codex 0.179.0, Gemini CLI 0.74.1 and OpenCode 1.19.6 were started with the plugin installed and a local stand-in in place of the model. In each the rules and the card arrived; in Copilot, Codex and Gemini CLI the unchecked answer was returned once. In Codex the approval of hooks was bypassed for the test. This found an error in the Gemini CLI plugin (no card and no return for the first message), corrected in 0.6.1. Cursor, Qwen Code, Factory Droid, Antigravity and VS Code were not started; their documented events are simulated in `tests/plugins.py`.
 - The team files in a real company.

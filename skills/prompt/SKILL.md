@@ -1,6 +1,6 @@
 ---
 name: prompt
-description: Turns a rough idea into one detailed, ready-to-paste prompt for another AI tool, or repairs a prompt that gives poor results. Covers chat assistants, coding agents, website builders, image, video, voice and music generators, research and automation tools. Use when the person asks to write, improve, fix, shorten or adapt a prompt, says "сделай промпт", "улучши промпт", "the prompt does not work". Not when they want the thing itself.
+description: Writes or repairs a ready-to-paste prompt for another AI tool. Use for "write a prompt", "сделай промпт", "улучши промпт", "the prompt does not work". Not when they want the thing itself.
 ---
 # Prompt
 

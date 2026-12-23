@@ -14,7 +14,7 @@ CATALOG, BACKUPS = HOME / "skills.json", HOME / "backups"
 KEEP, WEEK, BIG = 8, 7 * 86400, 1_000_000
 PARTS = {
     "pipeline": "determines the depth of checking for each request and returns work whose checks are outstanding",
-    "model": "in a chat on Opus, has Sonnet answer ordinary requests and Opus the important ones",
+    "model": "has a less expensive model answer the requests that do not need the model of the chat",
     "brief": "develops a short request for something new into a full brief",
     "fields": "rules of the relevant profession: 13 detailed standards and 139 professions and tasks with working methods",
     "rules": "general working rules at the start of each chat",

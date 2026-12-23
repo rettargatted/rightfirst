@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import connect, home, intake
+import connect, home, improve, intake
 
 TWINS = {  # skills that do the same: the person's own one stays, ours is switched off
     "plan": r"^(superpowers:)?(brainstorming|writing-plans)$|^speckit",
@@ -211,10 +211,20 @@ def run(o):
     elif o.what == "remove":
         files = [f for f in home.HOME.rglob("*") if f.is_file()] if home.HOME.is_dir() else []
         others = connect.known()["programs"]
-        print("\n".join([f"our block and skills in: {n}" for n in others] + [str(f) for f in files]) or "Nothing is kept")
+        changed = sorted({c["path"] for c in improve.log()})
+        print("\n".join([f"our block and skills in: {n}" for n in others] + [f"goes back to the earlier version: {c}" for c in changed] + [str(f) for f in files]) or "Nothing is kept")
         if files and o.yes:
             show(connect.disconnect(list(others)))
-            shutil.rmtree(home.HOME)
+            left, notes = improve.undo(yes=True)
+            print("\n".join(notes))
+            for f in home.HOME.iterdir():
+                if left and f in (improve.DONE, improve.COPIES):
+                    continue  # the only earlier versions of files the person edited since
+                shutil.rmtree(f) if f.is_dir() and not f.is_symlink() else f.unlink()
+            if left:
+                print(f"Kept, because these files were edited after our change: {improve.COPIES}")
+            else:
+                home.HOME.rmdir()
             print("Deleted for good. The plugin itself: claude plugin uninstall taskoutfit@taskoutfit")
         elif files:
             print("Nothing was deleted yet. To delete these files for good add --yes")

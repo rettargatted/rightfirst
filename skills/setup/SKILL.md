@@ -1,7 +1,7 @@
 ---
 name: setup
 description: First setup of taskoutfit and changing it later. Finds out what the person already has, asks a few short questions, switches the parts on or off, connects other AI programs and checks that all of it works. Use when the person says "taskoutfit setup", "set up taskoutfit", "настрой taskoutfit", wants to switch one of its parts, to use it in Copilot, Codex, Gemini CLI, OpenCode or Cursor, to set it up for a team, to remove it, or when a note in the chat asks for the first setup.
-allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tools.py" *)
+allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tools.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/improve.py" look)
 ---
 # Setup
 
@@ -20,7 +20,8 @@ Talk in the person's language, in plain words, briefly. Call the parts by what t
 5. Save: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" apply --language "…" --pace … --work "…, …"`. If they named a folder with projects add `--projects`. Parts: `--on a,b`, `--off a,b`.
 6. Other programs, after a yes: `setup.py connect copilot,codex`. It adds one marked block after the person's own text and puts the skills into `~/.agents/skills`. Pass on every line that starts with `!`. In those programs the checks are rules the AI follows; only in Claude Code does a program watch over them.
 7. Tools for their work: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tools.py" find "<what they do>"`. Offer at most three that they lack and will really use, one line each: what it gives, who makes it, what access it gets. None is a good answer. Install only those they say yes to, with the command from the list. A connector takes a place in every chat, so do not offer one "just in case". The person signs in themselves, in the browser window of that service.
-8. The result, up to seven lines: what is on; what was left as it was; what to write first, as an example from their work; the one step left for them, if the check shows one (a sign-in); how to change it: "taskoutfit off memory", "taskoutfit on memory", "taskoutfit setup".
+8. If the person has a CLAUDE.md or skills of their own, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/improve.py" look`. If it shows something worth changing, offer it in one sentence and go on with the improve skill after a yes.
+9. The result, up to seven lines: what is on; what was left as it was; what to write first, as an example from their work; the one step left for them, if the check shows one (a sign-in); how to change it: "taskoutfit off memory", "taskoutfit on memory", "taskoutfit setup".
 
 Later
 - Switch a part: `apply --off memory` or `apply --on memory`. Plain names work: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, backups.
@@ -30,6 +31,6 @@ Later
 - Undo everything: `setup.py remove` shows it, `setup.py remove --yes` deletes it for good after the person's yes, then `claude plugin uninstall taskoutfit@taskoutfit`.
 
 Rules
-- Do not edit CLAUDE.md, settings.json or anything else of the person's by hand: taskoutfit works without it. If they ask you to, first make a copy (`setup.py backup`), show exactly what will change, and wait for a yes.
+- CLAUDE.md, settings.json, skills and other files of the person are changed only through the improve skill: the change is shown, approved, kept with a copy and can be returned. Never edit them by hand.
 - Do not ask for passwords, keys or private facts.
 - If `check` reports a problem, say it plainly and name the one action that fixes it.

@@ -1,7 +1,7 @@
 ---
 name: setup
-description: Sets up, changes or removes taskoutfit and connects other AI programs (Copilot, Codex, Gemini CLI, OpenCode, Cursor) or a team. Use for "set up taskoutfit", "настрой taskoutfit", or when a note asks for the first setup.
-allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tools.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/improve.py" look)
+description: Sets up, changes or removes taskoutfit and connects other AI programs (Copilot, Codex, Gemini CLI, OpenCode, Cursor) or a team, moves from another plugin (superpowers, gstack and others). Use for "set up taskoutfit", "настрой taskoutfit", or when a note asks for the first setup.
+allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tools.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/improve.py" look) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/switching.py" look)
 ---
 # Setup
 
@@ -22,14 +22,20 @@ Use the person's language and a courteous, businesslike tone: complete sentences
 7. Tools for their work: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tools.py" find "<what they do>"`. Offer at most three that they lack and will really use, one line each: what it gives, who makes it, what access it gets. None is a good answer. Install only those they say yes to, with the command from the list. A connector takes a place in every chat, so do not offer one "just in case". Their profession already has built-in methods that cost nothing until needed; only if they do the same kind of work almost every day, `tools.py packs "<profession>"` shows larger skill sets: offer at most one and say how many tokens it takes in every chat. The person signs in themselves, in the browser window of that service.
 8. If the person has a CLAUDE.md or skills of their own, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/improve.py" look`. If it shows something worth changing, offer it in one sentence and go on with the improve skill after a yes.
 9. If the part "model" is on and this chat runs on Fable, Opus or Sonnet, add one line: requests that do not need this model are answered by a less expensive one, by itself (on Fable: Sonnet, for important requests Opus; on Opus: Sonnet; on Sonnet: Haiku, for simple questions only); "taskoutfit off model" switches this off.
-10. The result, up to seven lines: what is on; what was left as it was; what to write first, as an example from their work; the one step left for them, if the check shows one (a sign-in); how to change it: "taskoutfit off memory", "taskoutfit on memory", "taskoutfit setup".
+10. The result, up to seven lines: what is on; what was left as it was; what to write first, as an example from their work; the one step left for them, if the check shows one (a sign-in); how to change it: "taskoutfit off memory", "taskoutfit on memory", "taskoutfit setup". If it fits their work, name one of: "continue the last chat", "taskoutfit usage", "taskoutfit only <folder>".
 
 Later
-- Switch a part: `apply --off memory` or `apply --on memory`. Plain names work: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, model choice, backups.
+- Switch a part: `apply --off memory` or `apply --on memory`. Plain names work: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, model choice, command guard, short output, continuation, backups.
 - Stop using it in one program: `setup.py disconnect codex`, everywhere: `setup.py disconnect all`. The person's text stays as it was.
 - A chat on a website (ChatGPT, Gemini, claude.ai): `setup.py chat <folder>` makes short rules to paste and skills to upload. Nothing runs there by itself.
 - A team: `setup.py connect --project <repository>` puts rules and skills without anything personal into the repository. `setup.py team <folder> --pace … --off …` makes settings files for a company with the version pinned; an administrator puts them in place.
 - Undo everything: `setup.py remove` shows it, `setup.py remove --yes` deletes it for good after the person's yes, then `claude plugin uninstall taskoutfit@taskoutfit`.
+
+Moving from another plugin (they named one, or step 1 found one with the same purpose)
+1. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/switching.py" look` shows which known plugins are installed, what replaces their functions and what taskoutfit lacks. Tell the person this in a few lines, above all what is missing and what they use often. If they need something that is missing, say that keeping the other plugin is reasonable.
+2. Ask whether to switch it off. Only after a yes: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/switching.py" off <plugin>`. It uses the command of Claude Code and deletes nothing.
+3. "Switch my old plugins back on": `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/switching.py" back`. Offer the same before taskoutfit is removed: afterwards the record of what was switched off is gone.
+A plugin the script does not know: compare it yourself by its skills and hooks, say what you are not sure of, and leave the switching to the person with `claude plugin disable <plugin>`.
 
 Rules
 - CLAUDE.md, settings.json, skills and other files of the person are changed only through the improve skill: the change is shown, approved, kept with a copy and can be returned. Never edit them by hand.

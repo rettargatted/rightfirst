@@ -105,7 +105,7 @@ live(3, r.OLD + 9); assert "just answer" in note("hello"); assert not stop()
 model("NONE HIGH CAREFUL"); live(1); assert "level 2" in note("this matters, check everything in there"); assert "taskoutfit:checker" in stop()
 model("LARGE LOW SIMPLER", True); live(1); t = note("throw together a quick website"); assert "level 1" in t and "BRIEF (" not in t
 model(TimeoutError()); live(1); a = ev("p", prompt="make me a website for a bakery")
-assert "level 1" in a["hookSpecificOutput"]["additionalContext"] and "could not choose" in a["systemMessage"]
+assert "level 1" in a["hookSpecificOutput"]["additionalContext"] and "could not determine" in a["systemMessage"]
 intake.ask_model, intake.worth, intake.draft = real
 for t, off in {"taskoutfit off": 1, "taskoutfit on": 0, "turn off taskoutfit": 1, "turn taskoutfit on": 0, "disable taskoutfit.": 1, "Enable taskoutfit!": 0,
                "отключи конвейер": 1, "включи taskoutfit": 0}.items():
@@ -155,7 +155,7 @@ for p in ps: p.wait()
 assert len(r.Chat("x").s["done"]) == 6, r.Chat("x").s["done"]
 
 # a broken input or a missing model lets the message through
-for bad, says in (("not json", "goes on as usual"), (json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="y", prompt="taskoutfit: make me a page")), "could not choose")):
+for bad, says in (("not json", "processed without it"), (json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="y", prompt="taskoutfit: make me a page")), "could not determine")):
     p = subprocess.run([sys.executable, str(ROOT / "scripts/taskoutfit.py")], input=bad, capture_output=True, text=True)
     assert p.returncode == 0 and says in p.stdout, p
 

@@ -36,7 +36,7 @@ def tree():
 
 # a clean computer
 s = hook("SessionStart", source="startup")
-assert "HOW TO WORK" in said(s) and "a few short questions" in s["systemMessage"] and len(said(s)) < 9500 and "{" not in said(s)
+assert "HOW TO WORK" in said(s) and "up to four questions" in s["systemMessage"] and len(said(s)) < 9500 and "{" not in said(s)
 first = said(hook("UserPromptSubmit", prompt="ok thanks"))
 assert "taskoutfit:setup" in first and home.answers()["asked"]
 assert hook("UserPromptSubmit", prompt="ok thanks") == {}, "the setup is offered once"

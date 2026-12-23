@@ -1,8 +1,8 @@
-# For a team or a company
+# Deployment guide for organisations
 
-The point: everyone's AI works by the same rules, in a version you have looked at, and nobody's personal settings are touched. Start with [what it reads, writes, runs and sends](../SECURITY.md).
+This guide describes how to provide every member of an organisation with the same rules in a reviewed version. Personal settings are not changed by the deployment. Begin with [what it reads, writes, runs and sends](../SECURITY.md).
 
-## One command prepares the files
+## Preparing the files
 
 ```bash
 git clone https://github.com/rettargatted/taskoutfit
@@ -12,16 +12,16 @@ git clone https://github.com/rettargatted/taskoutfit
 python3 taskoutfit/scripts/setup.py team taskoutfit-for-us --pace balanced --off backups
 ```
 
-It only writes a new folder, `taskoutfit-for-us`. Nothing is installed.
+The command creates the folder `taskoutfit-for-us` and installs nothing.
 
-| File | For what | Who puts it in place |
+| File | Scope | Deployed by |
 |---|---|---|
 | `repository/.claude/settings.json` | one repository | anyone who can commit to it |
 | `company/50-taskoutfit.json` | every computer of the company | the administrator of Claude Code |
-| `READ-ME-FIRST.md` | what to do with both, and the exact version | |
+| `READ-ME-FIRST.md` | instructions for both files, and the exact version | |
 
-- `--pace economical`, `balanced` or `careful`: how much checking, and so how much of the limit it uses.
-- `--off "backups, tool offers"`: parts nobody should have. A person cannot switch these back on.
+- `--pace economical`, `balanced` or `careful`: the depth of checking, which determines the use of the plan's limit.
+- `--off "backups, tool offers"`: components that are not permitted. Users cannot switch them on.
 - `--pin commit` (the default) fixes the exact commit; `--pin version` fixes the release tag. Automatic updates are off in both. A commit needs Claude Code 2.1.324 or newer on every computer.
 
 ## One repository
@@ -50,8 +50,8 @@ Fork the repository, add your standards as a set in `fields/` ([how](../fields/n
 
 ## Moving to a new version
 
-Read the changes, run the command above again from the new version into a new folder, try it with a few people, then replace the `ref`.
+Review the changes, run the command above from the new version into a new folder, evaluate it with a small group, then replace the `ref`.
 
-## What was checked
+## Verification status
 
-The files are made and their contents checked by an automatic test, against the official description of the settings. They have not been rolled out in a real company yet, so begin with a few computers.
+The files are made and their contents checked by an automatic test, against the official description of the settings. Deployment in an organisation has not been tested; a pilot on a small number of computers is recommended.

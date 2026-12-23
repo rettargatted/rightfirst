@@ -1,7 +1,7 @@
 {
   "name": "taskoutfit",
-  "version": "0.3.0",
-  "description": "Sets your AI up for you with a few questions, then picks the rules, skills, agents and checks each task needs. Small jobs stay in your chat, big ones are not finished until they have been checked.",
+  "version": "0.4.0",
+  "description": "A quality layer for AI assistants: defines the task, applies the rules of 139 professions and tasks, and verifies the result before it is reported as complete.",
   "author": {
     "name": "taskoutfit contributors"
   },
@@ -73,7 +73,7 @@
     "field_rules": {
       "type": "boolean",
       "title": "Professional rules by field",
-      "description": "Give the agents the matching rules from the fields/ folder: websites, 3d, apps, code, business, marketing, presentations, data, texts, contracts, research, games, career.",
+      "description": "Apply the matching rules from the fields/ folder: 13 detailed standards (websites, 3d, apps, code, business, marketing, presentations, data, texts, contracts, research, games, career) and 139 professions and tasks.",
       "default": true
     },
     "first_draft_for": {

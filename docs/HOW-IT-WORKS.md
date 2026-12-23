@@ -1,12 +1,12 @@
 # How it works
 
-taskoutfit is a few Python scripts on four Claude Code hook events, four agents, four skills and text files with rules. There is no server and nothing runs in the background.
+taskoutfit consists of Python scripts attached to four Claude Code hook events, four agents, five skills and text files with rules. It has no server and no background service.
 
 ## The start of a chat
 
 **`SessionStart`** gives Claude the standing rules from `prompts/rules.md`, your answers from the setup and your saved corrections: 3,000 to 5,000 characters as a rule, 9,500 at most. Corrections on one topic, such as design, are only named, and read when a task is about it. On the very first message it also asks Claude to run the setup, once.
 
-The setup (`skills/setup`, `scripts/setup.py`) reads the language, your rules, hooks, skills, plugins and the names of connectors, never their keys. If you already have something that does the same as one of our parts, ours is switched off. Everything it writes goes into its own folder, `taskoutfit` inside your Claude settings folder.
+The setup (`skills/setup`, `scripts/setup.py`) reads the language, your rules, hooks, skills, plugins and the names of connectors, never their keys. Where an existing tool performs the function of a component, that component is switched off. Everything it writes goes into its own folder, `taskoutfit` inside your Claude settings folder.
 
 ## The path of a message
 
@@ -31,7 +31,7 @@ flowchart TD
 1. **`UserPromptSubmit`** runs before Claude sees your message. Commands (`/…`), very short replies ("ok", "continue") and Claude Code's own notifications are let through at once, with no model call. For the rest, two questions are asked at the same time:
    - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. If you said how to run the work (quicker, or more carefully), it adds a third, which lowers or raises the level. The code, not the model, turns the labels into a level.
    - *Is a brief worth it?* A quick filter drops the obvious cases, a precise one labels the kind of request, its size and how much you have already described. A brief is written only for something new, of at least medium size, that you left mostly open. If the thing cannot be made without facts only you know, you get up to three questions instead.
-   - *Which field is it?* `scripts/fields.py` picks up to two sets of professional rules from `fields/` by the words of the message. No model is called for this. The agents get the paths and check the result against the "Checks" table of each set.
+   - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 139 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents get the paths and check the result against the "Checks" table of each set.
    - *Is a tool missing?* `scripts/tools.py` compares the words with the checked list, `tools/catalogue.json`, also without a model. If the message plainly needs something you do not have, Claude gets one entry from the list and mentions it in one line. Each tool is offered once.
 2. **The work.** At levels 1 and 2 your chat does it itself: for a small job, starting an agent costs more than it saves. At levels 3 and 4 it is done by the `worker` agent. It starts with an almost empty context, so each of its steps is cheaper than the same step in a long chat. Your chat passes the request on with a short decision about the look, and reports the result. For a new website, 3D scene or presentation (setting `first_draft_for`) your chat's own model writes the first draft in one go, and the worker checks and finishes it.
 3. **`SubagentStop`** runs when an agent finishes. The script records who finished and with what verdict. If the worker tries to finish before its stages are done, it is sent back with the name of the missing stage.
@@ -65,6 +65,10 @@ The checking agents do not see the worker's reasoning. They get your request, th
 - Level 4 is picked automatically at most 3 times a day by default; after that level 3 is used.
 - Scripted `claude -p` runs are left alone.
 
+## Improving existing settings
+
+`skills/improve` and `scripts/improve.py` review the user's own `CLAUDE.md`, rules, skills, agents and settings. The script reports signs (length, missing basic rules, vague wording, unclear skill descriptions); the assistant reads the files, selects at most five changes and prepares them. Each is shown as a difference with a code and applied only with that code after approval. Earlier versions are kept and can be restored. The complete list of limits is in [SECURITY.md](../SECURITY.md#changes-to-existing-files).
+
 ## Settings
 
 Open `/plugin` → taskoutfit → configure, or pass one at install time, for example `--config mode=manual`. A value set here wins over the answer about cost from the setup.
@@ -73,8 +77,8 @@ Open `/plugin` → taskoutfit → configure, or pass one at install time, for ex
 |---|---|---|
 | `mode` | `auto` | `manual`: runs only on messages that start with `taskoutfit:` |
 | `brief` | on | expand short requests into a full brief |
-| `max_level` | 4 | the highest level it may pick by itself; 2 if you chose "spend less" |
-| `full_per_day` | 3 | how many times a day it may pick level 4 by itself; 0 for "spend less", 6 for "quality" |
+| `max_level` | 4 | the highest level it may pick by itself; 2 if you chose "lower usage" |
+| `full_per_day` | 3 | how many times a day it may pick level 4 by itself; 0 for "lower usage", 6 for "quality" |
 | `worker_model` | `sonnet` | who does the work at level 3 |
 | `full_worker_model` | `opus` | who does the work at level 4 |
 | `field_rules` | on | give the agents professional rules for the field of the task |
@@ -131,7 +135,8 @@ See [For a team or a company](TEAMS.md).
 | `scripts/connect.py` | other AI programs: rules files, common skills, taking them out |
 | `scripts/team.py` | settings files for a team |
 | `scripts/tools.py`, `tools/catalogue.json` | the checked list of skills and connectors |
-| `skills/` | setup, plan, prompt, full-check |
+| `skills/` | setup, improve, plan, prompt, full-check |
+| `scripts/improve.py` | approved, reversible changes to the user's own instructions |
 | `prompts/rules.md` | the standing rules |
 | `scripts/fields.py` | picks the field rules by the words of a message |
 | `scripts/screenshot.sh`, `.mjs` | page screenshots for the agents |
@@ -140,19 +145,22 @@ See [For a team or a company](TEAMS.md).
 | `prompts/orders.md` | what your chat is told to do |
 | `prompts/stages.md` | the checks of each level (the same text is inside `agents/worker.md`) |
 | `agents/` | the four agents |
-| `fields/*.md`, `fields.json` | rules for 13 fields, and which words choose them |
+| `fields/*.md`, `fields.json` | 13 detailed standards, and the wording that selects them |
+| `fields/professions/*.md`, `professions.json` | 139 profession and task cards, and the wording that selects them |
 | `fields/measure.mjs` | measures a page: contrast, sideways scroll, press targets, LCP, CLS |
 | `fields/new-field.md`, `SOURCES.md` | how to add a field; where the rules come from |
 | `tests/logic.py` | free test of the code, no model calls |
 | `tests/setup.py` | free test of the setup, parts, copies, offers, export and removal |
 | `tests/connect.py` | free test of other programs, the installer and team files |
 | `tests/fields.py` | free test of the field choice on 144 messages, and of the rule files |
+| `tests/professions.py` | free test of the 139 cards: structure, sources and choice on 313 messages |
+| `tests/improve.py` | free test of changes to existing files: approval, refusal, return |
 | `assets/` | pictures for this page and their source |
 | `tests/levels.py` | paid test of the level and brief choice, about $0.10 |
 
 ## Changing it
 
-Fork the repository and edit the text files: the prompts are plain Markdown. If you change `prompts/stages.md`, make the same change in `agents/worker.md`; `python3 tests/logic.py` checks that they match. To try your copy without installing it:
+To adapt taskoutfit, fork the repository and edit the text files; the prompts are plain Markdown. If you change `prompts/stages.md`, make the same change in `agents/worker.md`; `python3 tests/logic.py` checks that they match. To try your copy without installing it:
 
 ```
 claude --plugin-dir /path/to/your/taskoutfit

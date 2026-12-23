@@ -1,54 +1,67 @@
 <!doctype html><meta charset="utf-8"><title>taskoutfit pictures</title>
-<!-- Source of the pictures in assets/. Made by make.mjs in this folder. ?p=cover or ?p=tasks, &l=en or &l=ru -->
+<!-- Source of the pictures in assets/. Made by make.mjs in this folder. ?p=cover, levels, professions or icon, &l=en or &l=ru -->
 <style>
 @font-face{font-family:X;src:url(x.ttf);font-weight:1 1000}
 @font-face{font-family:C;src:url(c.ttf);font-weight:1 1000}
-:root{--board:#17456b;--hole:#0e3352;--paint:#7fa6c4;--white:#f4f7f9;--on:#ffc21a;--ink:#0b2538}
+:root{--navy:#0d2b45;--deep:#081f34;--line:#2f5575;--mute:#9dbbd3;--white:#f4f7f9;--on:#ffc21a;--ink:#0b2538;--paper:#fffdf6;--rule:#d9d5c4;--soft:#5a6875}
 *{box-sizing:border-box;margin:0}
-body{width:1280px;font-family:C;color:var(--white);background:var(--board) radial-gradient(circle,var(--hole) 3.2px,transparent 3.8px) 0 0/32px 32px}
-svg{overflow:visible;display:block}
-.t{fill:none;stroke:var(--paint);stroke-width:3;stroke-dasharray:7 6;stroke-linejoin:round;stroke-linecap:round}
-.t .d{display:none}
-.on .t{fill:var(--on);stroke:var(--on);stroke-dasharray:none;filter:drop-shadow(5px 8px 0 #0a2a44)}
-.on .t .d{display:block;fill:none;stroke:var(--ink);stroke-width:4}
-.on .t .f{display:block;fill:var(--ink);stroke:none}
-.slot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-.slot b{font-weight:600;color:var(--paint);text-align:center;white-space:nowrap;background:var(--board);padding:0 8px}
-.slot.on b{color:var(--white)}
+body{width:1280px;font-family:C;color:var(--white);background:var(--navy);font-weight:500}
+svg{display:block}
 /* cover */
-#cover{height:640px;padding:64px 0 0 64px;position:relative;overflow:hidden}
-#cover h1{font:800 184px/.86 X;letter-spacing:-2px}
-#cover p{font-size:37px;line-height:1.24;font-weight:500;width:500px;margin-top:34px;background:var(--board);box-shadow:0 0 0 10px var(--board)}
-#cover .rack{position:absolute;right:56px;top:62px;width:560px;display:grid;grid-template-columns:repeat(3,1fr);row-gap:34px}
-#cover .slot{height:236px}#cover .slot b{font-size:25px;margin-top:16px}
-/* tasks */
-#tasks{padding:44px 56px 40px}
-.row{display:grid;grid-template-columns:400px 1fr;gap:36px;align-items:center;padding:26px 0}
-.row+.row{border-top:3px solid var(--paint)}
-.row q{quotes:none;display:block;background:var(--white);color:var(--ink);font-size:29px;line-height:1.2;font-weight:600;padding:18px 22px;border-radius:4px}
-.row em{display:block;font-style:normal;font-size:25px;line-height:1.25;margin-top:14px;color:var(--white);background:var(--board);font-weight:500}
-.row .rack{display:grid;grid-template-columns:repeat(6,1fr)}
-.row .slot{height:166px}.row .slot b{font-size:20px;margin-top:12px;padding:0 3px}
+#cover{height:620px;position:relative;overflow:hidden;padding:56px 0 0 64px}
+.brand{display:flex;align-items:center;gap:16px;font:800 46px/1 X;letter-spacing:.2px}
+#cover h1{font:800 104px/.94 X;letter-spacing:-.6px;margin-top:58px;width:640px;text-wrap:balance}
+.ticket dd,#levels q{text-wrap:balance}
+html[lang=ru] #cover h1{font-size:92px;line-height:.98}
+#cover p{font-size:29px;line-height:1.32;color:var(--mute);width:560px;margin-top:30px}
+.ticket{position:absolute;right:64px;top:44px;width:476px;height:640px;background:var(--paper);color:var(--ink);clip-path:polygon(64px 0,412px 0,100% 64px,100% 100%,0 100%,0 64px);padding:92px 36px 0}
+.hole{position:absolute;left:50%;top:30px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--navy);box-shadow:0 0 0 8px var(--on)}
+.ticket dl{display:grid;grid-template-columns:104px 1fr;font-size:23px;line-height:1.26}
+.ticket dt,.ticket dd{padding:15px 0;border-top:2px solid var(--rule)}
+.ticket dt{color:var(--soft)}
+.ticket dt:first-of-type,.ticket dd:first-of-type{border:0;padding-top:0}
+.ticket dd:first-of-type{font:800 37px/1.04 X}
+.ticket dt:first-of-type{padding-top:8px}
+.bar{display:flex;gap:6px;margin-top:9px}.bar i{height:12px;flex:1;background:var(--rule)}.bar i.y{background:var(--on)}
+.ok{display:flex;gap:11px;align-items:flex-start}.ok+.ok{margin-top:9px}.ok svg{flex:none;margin-top:3px}
+/* levels */
+#levels{padding:44px 64px 48px}
+#levels .r{display:grid;grid-template-columns:104px 446px repeat(6,1fr);align-items:center;min-height:98px;border-top:2px solid var(--line)}
+#levels .h{min-height:0;border:0;padding-bottom:16px;font-size:24px;color:var(--mute);align-items:end}
+#levels .h span:nth-child(n+3){text-align:center}
+#levels .n{font:800 76px/1 X;color:var(--on)}
+#levels .r:nth-child(2) .n{color:var(--mute)}
+#levels q{quotes:none;font-size:30px;line-height:1.16;font-weight:600;padding-right:28px}
+.c{justify-self:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--line)}
+.c.y{background:var(--on);border-color:var(--on)}
+.c.y svg{margin:7px 0 0 6px}
+/* professions */
+#professions{padding:48px 64px 52px}
+#professions h1{font:800 72px/1 X;margin-bottom:34px}
+#professions .cols{columns:5;column-gap:26px}
+#professions ul{padding:0}
+#professions section{break-inside:avoid;margin-bottom:26px}
+#professions h2{font:800 28px/1.05 X;color:var(--on);border-top:3px solid var(--on);padding-top:10px;margin-bottom:8px}
+#professions li{list-style:none;font-size:20px;line-height:1.2;margin-bottom:6px}
+#icon{width:640px;height:640px;background:var(--navy);display:grid;place-items:center}
 </style><body><script>
-const T={ // each tool: size of its drawing, silhouette, details
- brief:[110,140,'<path d="M8 22h28v-8h12a8 8 0 0 1 14 0h12v8h28v112H8z"/><path class="d" d="M28 58h54M28 80h54M28 102h34"/><path class="d f" d="M36 14h38v18H36z"/>'],
- rules:[140,140,'<path fill-rule="evenodd" d="M10 6v126h126zM36 70v36h36z"/><path class="d" d="M10 30h10M10 48h10M10 66h10M10 84h10M10 102h10M40 132v-10M58 132v-10M76 132v-10M94 132v-10"/>'],
- worker:[140,140,'<path d="M22 12h66c16 0 28 8 36 22l-10 4c-6-6-12-8-20-8H82v100a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8V46H22z"/><path class="d" d="M58 46h24M58 84h24"/>'],
- check:[130,140,'<path fill-rule="evenodd" d="M54 6a46 46 0 1 0 25 85l32 40a9 9 0 0 0 14-12L94 80A46 46 0 0 0 54 6zm0 17a29 29 0 1 1 0 58 29 29 0 0 1 0-58z"/><path class="d" d="M42 53l9 9 16-19" style="stroke:#ffc21a;stroke-width:7"/>'],
- plug:[110,140,'<path d="M30 6h12v30h26V6h12v30h16v30a41 41 0 0 1-32 40v30H46v-30a41 41 0 0 1-32-40V36h16z"/><path class="d" d="M14 54h82M46 118h18"/>'],
- memory:[120,140,'<path fill-rule="evenodd" d="M60 4l42 34v98H18V38zM60 28a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path class="d" d="M36 70h48M36 90h48M36 110h30"/>']};
-const W={en:{brief:'brief',rules:'field rules',worker:'worker',check:'check',plug:'connector',memory:'your rules',
-  tag:'Sets your AI assistant up for you, so a short request gets thought through and checked.',
-  rows:[['What’s the difference between TCP and UDP?','Nothing extra. Claude just answers.',''],
-   ['Write a script that sorts my downloads by type','Small job: your chat does it and runs it before answering.','rules check'],
-   ['Make a PowerPoint presentation for our coffee shop','Big job: brief, worker, separate checks. Offers a checked skill for PowerPoint files.','brief rules worker check plug']]},
- ru:{brief:'бриф',rules:'правила сферы',worker:'исполнитель',check:'проверка',plug:'коннектор',memory:'ваши правила',
-  tag:'Настраивает вашего ИИ-помощника, чтобы короткая просьба была продумана и проверена.',
-  rows:[['Чем TCP отличается от UDP?','Ничего лишнего: Claude просто отвечает.',''],
-   ['Напиши скрипт, который разложит загрузки по типам','Небольшая работа: чат делает сам и запускает перед ответом.','rules check'],
-   ['Сделай презентацию PowerPoint для нашей кофейни','Большая работа: бриф, исполнитель, отдельные проверки. Предложит проверенный навык для файлов PowerPoint.','brief rules worker check plug']]}};
+const mark=(h,hole)=>`<svg width="${h*.8}" height="${h}" viewBox="0 0 112 140"><path fill="#ffc21a" fill-rule="evenodd" d="M32 0h48l32 32v108H0V32zM56 16a11 11 0 1 0 0 22 11 11 0 0 0 0-22z"/><path fill="none" stroke="#0b2538" stroke-width="15" d="M27 88l21 22 38-46"/></svg>`;
+const tick=(s=24,c='#0b2538')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="none" stroke="${c}" stroke-width="3.6" d="M3 13l6 6L21 5"/></svg>`;
+const W={en:{h:'Professional standards for every AI request',p:'taskoutfit chooses the brief, the rules of the profession and the depth of checking each task requires.',
+  t:['Request','Make a website for our coffee shop','Level','3 of 4: large work','Brief','audience, content, acceptance criteria','Rules','websites','Checks',['phone and desktop screens','no invented prices or reviews','independent review']],
+  c:['Level','Example of a request','Brief','Rules','Checker','Tester','Council'],work:'Agent',
+  rows:['What is the difference between TCP and UDP?','Write a script that sorts my downloads by type','Draw up a refund claim for a course','Make a habit tracker page','Build an online shop with card payments'],prof:'139 professions and tasks'},
+ ru:{h:'Профессиональный стандарт для каждого запроса к ИИ',p:'taskoutfit подбирает бриф, правила профессии и глубину проверки, которых требует задача.',
+  t:['Запрос','Сделать сайт для нашей кофейни','Уровень','3 из 4: крупная работа','Бриф','аудитория, содержание, критерии приёмки','Правила','сайты','Проверки',['экраны телефона и компьютера','нет выдуманных цен и отзывов','независимая проверка']],
+  c:['Уровень','Пример запроса','Бриф','Правила','Проверка','Тест','Совет'],work:'Агент',
+  rows:['Чем TCP отличается от UDP?','Написать скрипт, который разложит загрузки по типам','Составить претензию на возврат денег за курс','Сделать страницу для учёта привычек','Создать интернет&#8209;магазин с оплатой картой'],prof:'139 профессий и задач'}};
+const G={'Software and IT':'Программы и ИТ','Design and media':'Дизайн и медиа','Education and science':'Образование и наука','Health and care':'Здоровье и уход','Building and engineering':'Строительство и инженерия','Service and trade':'Услуги и торговля','Business and management':'Бизнес и управление','Production, transport and nature':'Производство, транспорт, природа','Everyday tasks':'Личные задачи','Marketing and sales':'Маркетинг и продажи','Finance':'Финансы','Law and public service':'Право и госслужба','People and work':'Персонал и карьера'};
 const q=new URLSearchParams(location.search),p=q.get('p')||'cover',l=q.get('l')||'en',w=W[l];document.documentElement.lang=l;
-const slot=(n,on,h,name)=>`<div class="slot ${on?'on':''}"><svg height="${h}" width="${T[n][0]*h/140}" viewBox="0 0 ${T[n][0]} 140"><g class="t">${T[n][2]}</g></svg><b>${name||w[n]}</b></div>`;
-document.body.innerHTML=p==='cover'?`<div id="cover"><h1>task<br>outfit</h1><p>${w.tag}</p><div class="rack">${Object.keys(T).map(n=>slot(n,'brief rules check memory'.includes(n),168)).join('')}</div></div>`
- :`<div id="tasks">${w.rows.map(([a,b,on])=>`<div class="row"><div><q>${a}</q><em>${b}</em></div><div class="rack">${Object.keys(T).map(n=>slot(n,n==='memory'||on.split(' ').includes(n),104,n==='plug'?(l==='ru'?'навык':'skill'):'')).join('')}</div></div>`).join('')}</div>`;
-</script>
+const use=[[0,0,0,0,0,0],[0,1,0,0,0,0],[0,1,0,1,0,0],[1,1,1,1,1,0],[1,1,1,1,1,1]];
+const head=[w.c[0],w.c[1],w.c[2],w.c[3],w.work,...w.c.slice(4)];
+document.body.innerHTML={
+cover:()=>`<div id="cover"><div class="brand">${mark(58)}taskoutfit</div><h1>${w.h}</h1><p>${w.p}</p><div class="ticket"><div class="hole"></div><dl>${w.t.map((x,i)=>i%2?`<dd>${Array.isArray(x)?x.map(y=>`<div class="ok">${tick()}<span>${y}</span></div>`).join(''):x}${i===3?'<div class="bar"><i class="y"></i><i class="y"></i><i class="y"></i><i></i></div>':''}</dd>`:`<dt>${x}</dt>`).join('')}</dl></div></div>`,
+levels:()=>`<div id="levels"><div class="r h">${head.map(x=>`<span>${x}</span>`).join('')}</div>${w.rows.map((x,i)=>`<div class="r"><div class="n">${i}</div><q>${x}</q>${use[i].map(y=>`<div class="c ${y?'y':''}">${y?tick(26):''}</div>`).join('')}</div>`).join('')}</div>`,
+professions:()=>{const g={};(window.P||[]).forEach(x=>(g[x.group]??=[]).push(l==='ru'?x.ru:x.title));return `<div id="professions"><h1>${w.prof}</h1><div class="cols">${Object.entries(g).map(([k,v])=>`<section><h2>${l==='ru'?G[k]:k}</h2><ul>${v.map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}</div></div>`},
+icon:()=>`<div id="icon">${mark(430)}</div>`}[p]();
+</script></body>

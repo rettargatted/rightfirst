@@ -1,6 +1,6 @@
 ---
 name: improve
-description: Reviews the person's own CLAUDE.md, rules, skills, agents and settings, proposes additions and corrections, applies them after approval and can return the earlier versions. Use when the person says "improve my CLAUDE.md", "supplement my rules", "why does Claude ignore my rules", "дополни мой CLAUDE.md", "улучши мои настройки", "верни мои файлы как было", or agrees to this during the setup.
+description: Reviews the person's own CLAUDE.md, rules, skills, agents and settings, proposes additions and corrections, applies them after approval and can return the earlier versions. Use when the person says "improve my CLAUDE.md", "supplement my rules", "why does Claude ignore my rules", "дополни мой CLAUDE.md", "улучши мои настройки", "restore my files", "верни мои файлы", or agrees to this during the setup.
 allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/improve.py" look)
 ---
 # Improving the person's own settings

@@ -1,4 +1,4 @@
-# What was studied, and what came of it
+# Research: projects studied and decisions
 
 22 December 2026. The code, documentation and discussions of the projects people use most were read, not run. Stars are of that day. Ideas are retold in our own words; no code was copied.
 
@@ -16,7 +16,7 @@ The most discussed complaints in the issue trackers of the leaders, and the answ
 | An update wipes my changes | agent-os [#50](https://github.com/buildermethods/agent-os/issues/50) | your text stays outside our block, and a file you edited is not overwritten |
 | I want to switch a skill off without deleting it | vercel-labs/skills [#634](https://github.com/vercel-labs/skills/issues/634) | "taskoutfit off memory", and "on" to bring it back |
 | Pin versions, the same setup on every computer | vercel-labs/skills [#283](https://github.com/vercel-labs/skills/issues/283), [#549](https://github.com/vercel-labs/skills/issues/549) | settings files for a team with an exact commit |
-| Dozens of skills I do not need | ECC [#306](https://github.com/affaan-m/ECC/issues/306), wshobson/agents [#93](https://github.com/wshobson/agents/issues/93) | four skills; rules by field are opened only when the task is about that field |
+| Dozens of skills I do not need | ECC [#306](https://github.com/affaan-m/ECC/issues/306), wshobson/agents [#93](https://github.com/wshobson/agents/issues/93) | five skills; a profession card is opened only when the task requires it |
 | Installation is broken or described in contradicting ways | SuperClaude [#270](https://github.com/SuperClaude-Org/SuperClaude_Framework/issues/270), ECC [#90](https://github.com/affaan-m/ECC/issues/90) | one line for Claude Code, one installer for the rest; the installer is covered by tests |
 | It does not support my tool | the most frequent request almost everywhere | six programs, each marked "checked" or "experimental" |
 
@@ -50,7 +50,27 @@ A project of one field goes deeper in that field than ours. taskoutfit is for pe
 | A quick search for dangerous patterns before a skill is trusted | [tigerless-labs/autoharness](https://github.com/tigerless-labs/autoharness) `bb2273b`, MIT | `tools.py scan`, with our own patterns |
 | Keep what was learned from a mistake; a mechanical mistake becomes an automatic check | [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin) `624c2b9`, MIT; [mattpocock/skills](https://github.com/mattpocock/skills) `6634aff`, MIT | saved corrections |
 | A small part that is always loaded, the rest on demand | [affaan-m/ECC](https://github.com/affaan-m/ECC) `40de59a`, MIT, 329 skills | short standing rules, everything else in files |
-| Remove a skill that does not beat the plain model | [garrytan/gstack](https://github.com/garrytan/gstack) `7a96b7f`, MIT | four skills instead of dozens |
+| Remove a skill that does not beat the plain model | [garrytan/gstack](https://github.com/garrytan/gstack) `7a96b7f`, MIT | five skills instead of dozens |
+
+## Second review, for version 0.4.0
+
+The question of this review: how to cover far more professions without becoming hard to use, and how to improve settings a person already has.
+
+| Project (thousands of stars) | Observation | Decision here |
+|---|---|---|
+| pm-claude-skills (1.7) | 1,868 skills, each with required inputs and outputs; the number itself becomes the difficulty | cards instead of skills: nothing to choose, nothing listed in the chat |
+| agency-agents (177) | roles by personality; the most requested item is a benchmark (#11) | no personas: rules, checks with a threshold, sources |
+| [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (38) | office roles as separate plugins | one installation for all groups |
+| gentle-ai (10) | closest in purpose; about 15,600 tokens always loaded (#5349) | standing text of 9,500 characters at most; cards are read on demand |
+| [ponytail](https://github.com/DietrichGebert/ponytail) (218), impeccable (130) | one-line installation at the top, a comparison, measured figures; failed installation is a leading complaint | the order of the main page, and an installation test before each release |
+| one-skill-to-rule-them-all (4) | proposes changes to skills, a person approves them | `improve`: difference, approval, return |
+| [autoharness](https://github.com/tigerless-labs/autoharness) (8.7) | merges and removes learned rules, changes only its own files | the record of changes, and refusal to overwrite later edits |
+| [harness](https://github.com/revfactory/harness) (9.5) | review first, changes afterwards | `improve.py look` changes nothing |
+| agentic-awesome-skills (54) | "usage confusing" (#91) | one command to install, ordinary words afterwards |
+| i-have-adhd (67) | users ask for measurements | [measurements](MEASUREMENTS.md), with untested parts named |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (126) | a request for a learning phase (#15) | saved corrections |
+
+The official advice for [CLAUDE.md](https://code.claude.com/docs/en/memory) (under 200 lines, specific and verifiable instructions, no contradictions, procedures in skills) is the basis of the review in `improve`.
 
 ## Not taken, and why
 

@@ -320,14 +320,14 @@ def part_switch(msg):
 
 
 def on_session(data, sid):
-    """A new, resumed or compacted chat: the person's rules. Their files are only read, nothing of theirs is edited."""
+    """A new, resumed or compacted chat: the person's rules. Their files are only read here."""
     if (STATE / "off").exists():
         out()
     result, rules = {}, home.session_rules()
     if rules:
         result["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": rules}
     if data.get("source") == "startup" and not home.answers().get("asked"):
-        result["systemMessage"] = "taskoutfit is installed and already works. With your first message it will ask a few short questions to fit itself to you."
+        result["systemMessage"] = "taskoutfit is installed and active. A short setup of up to four questions follows your first message."
     try:
         home.start_upkeep()
     except OSError:
@@ -356,11 +356,11 @@ def on_prompt(data, sid):
     if m:
         part, on = m
         if on and part in home.closed():
-            say(f"Your organization switched off `{part}`, it cannot be switched on here.")
+            say(f"`{part}` is switched off by the policy of your organization and cannot be switched on here.")
         home.switch(part, on)
         connect.refresh()
-        back = "" if on else f" Nothing is deleted: `taskoutfit on {home.NAMES[part][0]}` brings it back."
-        say(f"{home.NAMES[part][0].capitalize()}: {'on' if on else 'off'} ({home.PARTS[part]}).{back} New chats start this way.")
+        back = "" if on else f" Its data is retained; `taskoutfit on {home.NAMES[part][0]}` switches it on again."
+        say(f"{home.NAMES[part][0].capitalize()}: {'on' if on else 'off'} ({home.PARTS[part]}).{back} This applies to new chats.")
     m = KEEP.match(msg)
     if m:
         path = home.remember(m[1])
@@ -419,7 +419,7 @@ def on_prompt(data, sid):
             level, why = b.result()
         except Exception as e:
             level, why = 1, f"failed: {type(e).__name__}"
-            failed = f"taskoutfit could not choose a level ({type(e).__name__}), work goes on without it. To check the setup: taskoutfit status"
+            failed = f"taskoutfit could not determine the level ({type(e).__name__}); the request is processed at level 1. For a self-check send: taskoutfit status"
     if why.endswith("SIMPLER"):
         need = False  # they want it quick: no long brief
         if level == 0 and s.get("active"):
@@ -548,4 +548,4 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:
-        out({"systemMessage": f"taskoutfit did not run ({type(e).__name__}: {str(e)[:100]}), work goes on as usual."})
+        out({"systemMessage": f"taskoutfit did not run ({type(e).__name__}: {str(e)[:100]}). The request is processed without it."})

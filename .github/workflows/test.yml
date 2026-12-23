@@ -1,5 +1,8 @@
 name: test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -19,3 +22,5 @@ jobs:
       - run: python3 tests/setup.py
       - run: python3 tests/connect.py
       - run: python3 tests/fields.py
+      - run: python3 tests/professions.py
+      - run: python3 tests/improve.py

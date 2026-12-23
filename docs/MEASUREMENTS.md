@@ -1,8 +1,8 @@
-# Measurements, and what has not been tried
+# Measurements and limits of testing
 
 Measured on 22 December 2026 with Claude Code 2.1.355 on macOS. Costs are API prices reported by Claude Code; on a subscription they are usage, not a charge.
 
-**Read this first.** All figures on this page were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has only been through free tests, not through live tasks. Every row is **one run**, and the spread between two runs of the same task was not measured.
+**Scope.** Unless stated otherwise, the figures were taken on the private version with Russian prompts that this plugin was made from. The levels, stages and limits are the same, the prompts are a translation, and control in ordinary words was added after the measurements. The English plugin itself has only been through free tests, not through live tasks. Every row is **one run**, and the spread between two runs of the same task was not measured.
 
 **About cost.** Standing rules and descriptions add roughly 1,500 tokens to each chat, choosing the level costs about half a cent per message, and checked jobs usually take longer. In the table three of nine tasks came out cheaper and six dearer.
 
@@ -34,18 +34,26 @@ Four errors were planted in a finished thing. In three runs the tester found 3, 
 
 ## Choosing the level
 
-30 of 31 test messages got the expected level, at about $0.005 and 0.7 s each. One expectation was corrected after the run. The wording about the cost of a mistake was changed after that and has not been measured again. `tests/levels.py` checks a small set in English, Spanish and Russian for about $0.10; it has not been run on the current version. The third label ("quicker", "more careful") has been tested only in code, with the model's answers substituted.
+30 of 31 test messages got the expected level, at about $0.005 and 0.7 s each. One expectation was corrected after the run. The wording about the cost of a mistake was changed after that and has not been measured again. `tests/levels.py` checks a small set in English, Spanish and Russian for about $0.10. The third label ("quicker", "more careful") has been tested only in code, with the model's answers substituted.
 
-The choice of field rules is free and is tested on 144 messages in `tests/fields.py`. The messages were also used while writing the patterns, so expect mistakes on others.
+`tests/levels.py` was run on version 0.4.0: all 16 answers were as expected, at $0.125.
 
-## Not measured and not tried
+## Choosing the professional rules
+
+The choice by wording uses no model. It is tested on 144 messages in `tests/fields.py` and 313 in `tests/professions.py`. These messages were also used while writing the patterns, so the result on them does not predict the result on others.
+
+A separate set of 30 requests was therefore written without reference to the patterns and run through the complete choice, wording and model together. The first run gave the expected card in 22 of 30. After corrections it gave 26 of 30; this second figure is no longer from unseen requests. Two of the four differences were acceptable alternatives, two were errors.
+
+## Not measured and not tested
 
 - This English version on live tasks. Its free tests pass, and installing, setting up and removing it was done in clean profiles.
 - The first setup as a live conversation: its commands were tested, the talk was not. The installer in a terminal was gone through by a script that answered its questions.
 - Copilot CLI lists the rules and skills after connecting; no task was given to it. Codex, Gemini CLI, OpenCode and Cursor were not started at all.
 - The team files in a real company.
 - The skills and connectors from the checked list: pages, licences and access were read, the programs were not run.
-- Eleven of the thirteen field sets on real work; only websites and 3D were tried. 3D speed on a real phone.
+- The effect of the 139 profession cards on the quality of real work. Their structure, sources and selection were tested; the cards were not reviewed by practitioners of each profession.
+- Improving existing settings as a live conversation. The commands, refusals and return were tested automatically.
+- Eleven of the thirteen detailed standards on real work; only websites and 3D were tried. 3D speed on a real phone.
 - A presentation at level 3, level 4 on anything else, several runs of one task, long real chats.
 - Real tasks on Linux; anything on Windows, where it should work through WSL.
 - Whether people prefer the results: the judge was a model.

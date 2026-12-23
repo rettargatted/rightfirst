@@ -6,7 +6,7 @@
     {
       "name": "taskoutfit",
       "source": "./",
-      "description": "Sets Claude Code up for you, then picks the rules, skills, agents and checks each task needs"
+      "description": "Defines the task, applies the rules of the relevant profession and verifies the result before it is reported as complete"
     }
   ]
 }

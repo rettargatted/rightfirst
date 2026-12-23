@@ -1,6 +1,6 @@
 """taskoutfit in other AI programs: Copilot CLI, Codex, Gemini CLI, OpenCode, Cursor, and in a project folder for a team.
 Skills go to the common folder ~/.agents/skills. Rules go into the program's own rules file as one marked block after the person's text.
-What the person wrote is never changed; switching off gives the file back as it was."""
+The text outside the block is preserved; disconnecting restores the file to its earlier state."""
 import hashlib, os, re, shutil, sys, time
 from pathlib import Path
 

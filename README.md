@@ -1,162 +1,216 @@
-# taskoutfit
+<p align="center"><a href="#installation"><img src="assets/cover-en.png" alt="taskoutfit: professional standards for every AI request. An example of a job ticket: request, level, brief, rules and checks." width="100%"></a></p>
 
-<p align="center"><img src="assets/cover-en.png" alt="taskoutfit sets your AI assistant up for you, so a short request gets thought through and checked" width="100%"></p>
+<h1 align="center">taskoutfit</h1>
 
-**You write one short line. Your AI works out what you really need, does it by the rules of the profession, and checks it before saying "done".**
+<p align="center"><b>A quality layer for AI assistants. It defines the task, applies the rules of the relevant profession and verifies the result before it is reported as complete.</b></p>
 
-A free add-on for Claude Code, GitHub Copilot, Codex, Gemini CLI, OpenCode and Cursor. It asks a few simple questions, sets your AI up for your work, and leaves everything you already have as it was.
+<p align="center">
+<a href="https://github.com/rettargatted/taskoutfit/releases"><img src="https://img.shields.io/github/v/release/rettargatted/taskoutfit?style=flat-square&label=release&color=0d2b45" alt="Latest release"></a>
+<a href="https://github.com/rettargatted/taskoutfit/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/rettargatted/taskoutfit/test.yml?branch=main&style=flat-square&label=tests" alt="Status of the automatic tests"></a>
+<a href="docs/PROFESSIONS.md"><img src="https://img.shields.io/badge/professions_and_tasks-139-ffc21a?style=flat-square" alt="139 professions and tasks"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-0d2b45?style=flat-square" alt="MIT licence"></a>
+</p>
 
-[Install](#install) · [Before and after](#before-and-after) · [What is inside](#what-is-inside) · [Switch parts off](#switch-anything-off-and-back-on) · [For companies](#for-teams-and-companies) · [На русском](README.ru.md)
+<p align="center">
+<a href="#installation">Installation</a> · <a href="#how-it-works">How it works</a> · <a href="#professions-and-tasks">Professions</a> · <a href="#existing-configuration">Existing configuration</a> · <a href="#compatibility">Compatibility</a> · <a href="#for-organisations">For organisations</a> · <a href="README.ru.md">Русская версия</a>
+</p>
 
-## Before and after
+## Installation
 
-| You write | A usual chat often | With taskoutfit |
-|---|---|---|
-| "make a page for our coffee shop" | makes something at once, with invented prices, and never opens it on a phone | first decides who it is for and what must be on it, builds it, looks at it at phone and computer width, and tells you which facts are still missing |
-| "still broken" | makes another guess | stops guessing, repeats the problem, finds the cause, fixes it and tries the same thing again |
-| "write a script that sorts my photos" | says "done" when the code is written | runs it before answering, and tells you what it checked and what it did not |
-| "prices in euros, I told you" | forgets it in the next chat | remembers, and every AI program you connected knows it too |
-| "what's the difference between TCP and UDP?" | answers | answers. Nothing extra for simple things |
+**Claude Code.** Run in a terminal, then open a new chat. A short setup starts with the first message.
 
-<p align="center"><img src="assets/tasks-en.png" alt="Three requests in Claude Code. A question about TCP and UDP: nothing extra. A script that sorts downloads: field rules and a check. A PowerPoint presentation: brief, field rules, worker, checks and an offered skill." width="100%"></p>
+```bash
+claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
+```
 
-## Who it helps
+**GitHub Copilot, Codex, Gemini CLI, OpenCode, Cursor, or several programs at once.** The installer detects the installed programs, presents every planned change and proceeds only after confirmation.
 
-- **You are not a programmer** and do not want to learn prompts, skills, agents and settings. You answer a few questions and write as usual.
-- **You do different things**: a site today, a contract tomorrow, a report on Friday. One set covers 13 fields.
-- **You work with clients** and a mistake is embarrassing. Big jobs are looked at by someone who did not make them.
-- **You use several AI programs** and are tired of teaching each one the same things.
-- **You run a team** and want everyone's AI to work by the same rules.
+```bash
+git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
+python3 ~/taskoutfit/install.py
+```
 
-## Install
+Requirement: Python 3.9 or later. No other dependencies.
 
-You need Python 3.9 or newer; a Mac has it once Apple's developer tools are installed.
+<details>
+<summary><b>Installation from a chat, and use with web chats</b></summary>
 
-### Claude Code
-
-Paste this into a chat:
+To install from Claude Code without a terminal, send this message:
 
 ```
 Install the taskoutfit plugin: run `claude plugin install taskoutfit --marketplace rettargatted/taskoutfit` in the shell and tell me when it is done.
 ```
 
-Start a new chat and write anything. The setup begins by itself.
-
-### Copilot, Codex, Gemini CLI, OpenCode, Cursor, or several at once
-
-```bash
-git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
-```
-
-```bash
-python3 ~/taskoutfit/install.py
-```
-
-It finds your programs, asks the questions, shows exactly what it will change and waits for your yes. Keep the folder: updates come through it.
-
-### ChatGPT, Gemini or Claude on a website
-
-After the `git clone` above, this makes a folder `taskoutfit-for-chats` with short rules to paste into the settings of your chat, and skills to upload where the site allows it:
+For ChatGPT, Gemini or Claude in a browser, clone the repository as shown above and run the command below. It creates the folder `taskoutfit-for-chats` with concise instructions for the settings of the chat and skills to upload where the service supports them.
 
 ```bash
 python3 ~/taskoutfit/scripts/setup.py chat ~
 ```
 
-## The first setup
+</details>
 
-About a minute. Every question has a suggested answer, and "decide yourself" is an answer too.
+<details>
+<summary><b>What the setup asks</b></summary>
 
-1. **What do you use AI for?** Websites, code, documents, research, business, study, or your own words.
-2. **What matters more:** spending less, a balance, or quality?
-3. **Take the recommended set, or go through each part?**
-4. **Use it in your other AI programs too?** Asked only if you have them.
+Four questions, each with a recommended answer:
 
-If you already have something that does the same job, yours stays and ours is switched off.
+1. The main areas of work.
+2. The priority: lower usage, balance or quality.
+3. The recommended configuration, or a choice of individual components.
+4. Whether to connect the other AI programs found on the computer.
 
-## What is inside
+Where an existing tool already performs the function of a component, the existing tool is kept and the component is switched off.
 
-| Part | What it does for you |
-|---|---|
-| **checks** | chooses how much checking a request needs, from none to several independent reviewers |
-| **briefs** | turns a short wish into a full description: for whom, what must be there, how to tell it is done |
-| **professional rules** | websites, 3D, apps, code, business, marketing, presentations, data, texts, contracts, research, games, careers |
-| **corrections** | you say it once, it is remembered |
-| **working rules** | check instead of guessing, admit a mistake first, change nothing extra |
-| **planner** | leads a big job through several chats without losing the thread |
-| **prompt writer** | writes a ready prompt for another AI: pictures, video, voice, code |
-| **strict check** | for health, money, law and deletion |
-| **tool offers** | when a task needs a tool you lack, suggests one from a checked list of 30 and says what access it gets. Installs nothing without your yes |
-| **my skills** | knows the skills you already have and uses the right one |
-| **backups** | a weekly copy of your Claude settings on your own computer |
+</details>
 
-## Switch anything off, and back on
+## The difference in practice
 
-Write it in the chat, in ordinary words:
-
-| Write | What happens |
-|---|---|
-| `taskoutfit off briefs` | this part is no longer used. It stays where it is and takes no part in your chats |
-| `taskoutfit on briefs` | it is back, with everything it knew |
-| `taskoutfit off` | silence in this chat |
-| `taskoutfit off everywhere` | silence in all chats |
-| `taskoutfit setup` | change your answers |
-| `remember: no serif fonts` | a rule for all later chats |
-
-In other programs say the same in your own words: "switch off briefs in taskoutfit".
-
-## Which programs it works with
-
-| Program | State | What you get |
+| Request | Frequent outcome without rules | With taskoutfit |
 |---|---|---|
-| Claude Code | **checked** | everything, and a program that does not let a big job finish without its checks |
-| GitHub Copilot CLI | **checked** | rules, corrections, professional rules, planner, prompt writer, strict check |
-| Codex, Gemini CLI, OpenCode | experimental | the same as Copilot |
-| Cursor | experimental | the same; you paste the rules once into its settings |
-| Chat on a website | experimental | short rules and skills to upload |
+| "Make a page for our coffee shop" | A page is produced at once, with invented prices and no check on a phone | Audience, content and acceptance criteria are defined first. The page is reviewed at phone and desktop width, and missing facts are listed |
+| "Still broken" | Another assumption is tried | The fault is reproduced, its cause established and corrected, and the original scenario repeated |
+| "Write a script that sorts my photos" | The code is reported as finished once written | The script is run before delivery. The answer states what was verified and what was not |
+| "Prices in euros, as I said before" | The instruction is lost in the next chat | The instruction is stored and applied in later chats and in the other connected programs |
+| "What is the difference between TCP and UDP?" | An answer | An answer, with no additional process |
 
-*Checked*: installed, and seen to be loaded by the program itself. *Experimental*: made from the program's official documentation, not yet tried in it. [Tell us how it went](https://github.com/rettargatted/taskoutfit/issues).
+## How it works
 
-## It does not touch what is yours
+Each request receives one of five levels, according to the amount of work and the cost of an error. A simple question proceeds unchanged; a critical project receives a brief, separate agents for the work, its review and its testing, and a council of three.
 
-- In Claude Code it is a separate plugin with a folder of its own. Your `CLAUDE.md`, settings, skills and connectors stay as they are.
-- In other programs it adds one marked block after your text and keeps a copy of the original. A skill of yours with the same name is not replaced.
-- Removing it takes out only what it added. An automatic test compares the files before and after.
-- No server, no statistics, no passwords. [Everything it reads, writes, runs and sends](SECURITY.md).
+<p align="center"><img src="assets/levels-en.png" alt="Five levels. Level 0, a question: no additions. Level 1, a script: professional rules. Level 2, a refund claim: rules and a checker. Level 3, a habit tracker page: brief, rules, agent, checker and tester. Level 4, an online shop with card payments: all of these and a council." width="100%"></p>
 
-## For teams and companies
+In Claude Code the order of checks is enforced by the program: at levels 2 to 4 it returns the work while a required check is outstanding. The number of returns is limited, and any check that was not completed is named in the answer. [Technical description](docs/HOW-IT-WORKS.md)
 
-- **One setup for everyone**: a settings file for a repository or for every computer.
-- **A fixed version**: an exact commit, no automatic updates, so nothing changes until you say so.
-- **Limits**: choose how much checking is used and which parts nobody should have.
-- **A clear list for your security people**: [SECURITY.md](SECURITY.md).
+## Professions and tasks
 
-[How to set it up for a team](docs/TEAMS.md)
+Rules for 139 professions and tasks supplement 13 detailed standards for websites, 3D, applications, code, business, marketing, presentations, data, texts, contracts, research, games and careers. The applicable rules are selected from the wording of the request, and only those are loaded. Each card contains working rules, a table of checks and its sources.
+
+<p align="center"><a href="docs/PROFESSIONS.md"><img src="assets/professions-en.png" alt="The list of 139 professions and tasks in 13 groups; the same list as text is in docs/PROFESSIONS.md" width="100%"></a></p>
+
+[Full list with descriptions](docs/PROFESSIONS.md) · [Sources](fields/SOURCES.md) · [Adding a profession](fields/new-field.md)
+
+Cards for health, law, finance and construction contain general working rules. They do not replace a licensed specialist.
+
+## Components
+
+| Component | Function |
+|---|---|
+| **checks** | Determines the depth of verification for each request, from none to several independent reviewers |
+| **briefs** | Develops a short request into a specification: audience, content, limits and acceptance criteria |
+| **professional rules** | Applies the standards of the relevant profession or type of result |
+| **corrections** | Stores the corrections made by the user and applies them in later work |
+| **working rules** | Requires verification instead of assumption, open correction of errors and no changes beyond the request |
+| **planner** | Manages large projects across several chats |
+| **prompt writer** | Prepares prompts for other AI tools: images, video, voice and code |
+| **strict check** | Provides an extended review for health, money, law and irreversible deletion |
+| **tool offers** | Recommends a tool from a reviewed list of 30 when a task requires one, and states the access it receives. Installation requires approval |
+| **my skills** | Takes the skills already installed into account and selects the suitable one |
+| **backups** | Creates a weekly local copy of the Claude settings |
+
+Every component can be switched off and on in the chat:
+
+| Message | Effect |
+|---|---|
+| `taskoutfit off briefs` / `taskoutfit on briefs` | Switches one component off or on; its data is retained |
+| `taskoutfit off` | Suspends taskoutfit in the current chat |
+| `taskoutfit off everywhere` | Suspends taskoutfit in all chats |
+| `taskoutfit 1: <task>` | Sets the level manually, from 0 to 4 |
+| `remember: <rule>` | Stores a rule for all later chats |
+| `taskoutfit setup` | Changes the answers given during setup |
+| `taskoutfit status` | Runs a self-check, without model calls |
+
+## Existing configuration
+
+taskoutfit works with the configuration already in place and can improve it. On the request "improve my CLAUDE.md", or during setup in Claude Code, it reviews `CLAUDE.md`, rules, skills and agents and proposes additions and corrections: missing basic rules, contradictions, instructions too vague to follow, skills that are not selected because of an unclear description.
+
+1. **Review.** Each proposal is presented as an exact comparison of the lines before and after, with the reason.
+2. **Approval.** Each file is changed only after separate approval, and only as presented.
+3. **Return.** The earlier version is kept and is restored on the request "restore my files" or when taskoutfit is removed. A file edited in the meantime is not overwritten; the location of its earlier version is reported instead.
+
+Permissions, hooks, access settings and files of other plugins are excluded from these changes. Without approval, existing files remain unchanged in Claude Code. In other programs the installer adds one marked section to the instruction file after confirmation.
+
+## Compatibility
+
+| Program | Status | Scope |
+|---|---|---|
+| Claude Code | **checked** | All components, with enforced verification |
+| GitHub Copilot CLI | **checked** | Working and professional rules, corrections, planner, prompt writer, strict check |
+| Codex, Gemini CLI, OpenCode | experimental | The same scope as Copilot |
+| Cursor | experimental | The same scope; the rules are pasted into its settings once |
+| Web chats | experimental | Concise instructions and skills to upload |
+
+*Checked*: installed, and confirmed to be loaded by the program. *Experimental*: built to the official documentation of the program and not yet confirmed in it. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
+
+## Security and privacy
+
+- No server, account, telemetry or background service. Plain Python source without dependencies.
+- No passwords or keys are requested.
+- All data is stored locally and can be removed in full with one command.
+
+[Complete list of what is read, written, run and sent](SECURITY.md)
+
+## For organisations
+
+- **Uniform configuration** for a repository or for every computer, through managed settings.
+- **Version control**: a fixed commit with automatic updates switched off.
+- **Policy**: a limit on the depth of checking and a list of components that are not permitted.
+
+[Deployment guide](docs/TEAMS.md)
 
 ## Questions
 
-**Does it cost anything?** The add-on is free. Checks use up the limit of your AI plan: [measurements](docs/MEASUREMENTS.md). To use less, choose "spend less" in the setup.
+<details>
+<summary><b>What does it cost?</b></summary>
 
-**How is it different from a big collection of skills?** You do not choose from hundreds of them. It is one small set that fits itself to the task, and you can switch off each part. [What we learned from the most popular projects](docs/RESEARCH.md).
+taskoutfit is free. Checks use the limit of the AI plan in use: [measurements](docs/MEASUREMENTS.md). The setup option "lower usage" limits them.
 
-**Can I keep my favourite skills?** Yes, and it will use them. Only do not run two systems that both decide how every task is done: switch off "checks" and "briefs" here if you already have such a system.
+</details>
 
-**Can I add my own field?** Yes, it is a text file: [how](fields/new-field.md).
+<details>
+<summary><b>How does it differ from a collection of skills?</b></summary>
 
-**How do I update?** Claude Code: `claude plugin update taskoutfit@taskoutfit`. Other programs: `git -C ~/taskoutfit pull`, then `python3 ~/taskoutfit/install.py update`.
+A collection leaves the choice to the user. taskoutfit selects the rules, the depth of checking and the executor for each request, and loads only what that request requires. [Comparison with the projects studied](docs/RESEARCH.md).
 
-**How do I remove it?** Say "remove taskoutfit completely", or run `python3 ~/taskoutfit/install.py remove`. In Claude Code then also `claude plugin uninstall taskoutfit@taskoutfit`.
+</details>
 
-**Something does not work?**
+<details>
+<summary><b>Can it be combined with other skills and systems?</b></summary>
 
-| What you see | What to do |
+Installed skills remain available and are used where suitable. Two systems that both control the course of every task should not run together: in that case switch off "checks" and "briefs" here.
+
+</details>
+
+<details>
+<summary><b>How is it updated or removed?</b></summary>
+
+| | Claude Code | Other programs |
+|---|---|---|
+| Update | `claude plugin update taskoutfit@taskoutfit` | `git -C ~/taskoutfit pull`, then `python3 ~/taskoutfit/install.py update` |
+| Remove | the message "remove taskoutfit completely", then `claude plugin uninstall taskoutfit@taskoutfit` | `python3 ~/taskoutfit/install.py remove` |
+
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+| Symptom | Solution |
 |---|---|
-| "Not logged in" | run `claude auth login` in a terminal once: the command has its own sign-in, separate from the desktop app |
-| "claude command: not found" | put its full path into the environment variable `TASKOUTFIT_CLAUDE` |
-| too much care for a small thing | start the message with `taskoutfit 1:`, a number from 0 to 4, or choose "spend less" |
-| anything else | send `taskoutfit status`: it checks itself for free |
+| "Not logged in" | Run `claude auth login` in a terminal once. The command has its own sign-in, separate from the desktop application |
+| "claude command: not found" | Set the environment variable `TASKOUTFIT_CLAUDE` to the full path of the command |
+| Excessive checking of a minor task | Begin the message with `taskoutfit 1:`, or select "lower usage" in the setup |
+| Any other problem | Send `taskoutfit status`, then [open an issue](https://github.com/rettargatted/taskoutfit/issues) with its answer |
 
-## More
+</details>
 
-[How it works](docs/HOW-IT-WORKS.md) · [Measurements and what has not been tried](docs/MEASUREMENTS.md) · [What we studied](docs/RESEARCH.md) · [Sources of the professional rules](fields/SOURCES.md)
+## Documentation
 
-[MIT licence](LICENSE). An independent project, not affiliated with Anthropic or the makers of the other programs. The letters in the pictures are Sofia Sans (SIL OFL 1.1).
+| Document | Content |
+|---|---|
+| [How it works](docs/HOW-IT-WORKS.md) | Architecture, levels, settings, commands, files |
+| [Professions and tasks](docs/PROFESSIONS.md) | All 139 cards |
+| [Measurements](docs/MEASUREMENTS.md) | Results, usage and what has not been tested |
+| [Research](docs/RESEARCH.md) | Projects studied and the decisions drawn from them |
+| [Security](SECURITY.md) | Data, access and removal |
+| [Deployment guide](docs/TEAMS.md) | Configuration for organisations |
+
+<sub>[MIT licence](LICENSE). An independent project, not affiliated with Anthropic or the makers of the other programs. Typeface in the images: Sofia Sans (SIL OFL 1.1).</sub>

@@ -1,13 +1,14 @@
 # Security: what taskoutfit reads, writes, runs and sends
 
-For anyone who has to approve it before installation. Everything below can be checked in [scripts/](scripts) and [hooks/](hooks): plain Python, no dependencies, nothing compiled.
+For the person who approves its installation. Every statement below can be verified in [scripts/](scripts) and [hooks/](hooks): plain Python, no dependencies, nothing compiled.
 
 ## In short
 
 - No server, no statistics, no account, no background program.
 - It asks for no passwords or keys. Connectors sign you in on their own page.
-- It installs nothing without a yes. It never edits your `CLAUDE.md`, Claude settings, own skills or connectors.
-- In other AI programs it adds one marked block to the rules file, after your text, and keeps a copy of the original.
+- Installation of tools and changes to existing files require approval.
+- Existing instructions, rules, skills, agents and settings can be improved on request: each change is shown first, approved for one file at a time, stored with a copy of the earlier version and reversible.
+- In other AI programs one marked section is added to the instruction file, after the existing text, and a copy of the original is kept.
 
 ## Reads
 
@@ -16,18 +17,31 @@ For anyone who has to approve it before installation. Everything below can be ch
 | your message and the end of the last reply | every message in Claude Code | to choose how much checking it needs |
 | file names in the current folder, the start of its `CLAUDE.md` and `README.md` | when a brief is written | so that the brief fits the project |
 | names of your skills, plugins, hooks and connectors, your rules files | setup; the skill names also for a brief | to avoid duplicates and name the right skill |
-| rules files of other AI programs | only those you connect | to add the block without losing your text |
+| your `CLAUDE.md`, rules, skills, agents and settings | setup, or a request to improve them | to propose corrections |
+| rules files of other AI programs | only those you connect | to add the section and preserve the existing text |
 
 ## Writes
 
 | Where | What |
 |---|---|
 | `~/.claude/taskoutfit` (without Claude Code: `~/.taskoutfit/data`) | your answers, corrections, state of tasks, copies of settings. Folders with copies can be opened only by your user |
-| `~/.agents/skills` | five skills, only if you connect another program. A skill of yours with the same name is left alone |
+| `~/.agents/skills` | five skills, only if you connect another program. An existing skill with the same name is preserved |
 | the rules file of a connected program, for example `~/.codex/AGENTS.md` | one block between `taskoutfit:start` and `taskoutfit:end` |
+| `CLAUDE.md`, and instruction files, rules, skills, agents, commands, output styles and `settings.json` in the Claude settings folder | only changes shown and approved, see below |
 | a repository | only on the command `connect --project`: `AGENTS.md` and `.agents/skills`, nothing personal |
 
 The copies of Claude settings may contain keys if you keep keys there. They stay on your computer. Switch the copies off with `taskoutfit off backups`.
+
+## Changes to existing files
+
+`scripts/improve.py` is the only part that changes files written by the user.
+
+- It prints the exact difference and a code. The change is applied only with that code; if the file or the proposal has changed since, the code is no longer valid.
+- The earlier version is stored in `changed-files` in the data folder. `improve.py undo` lists the changes, `improve.py undo --yes` reverses them, and so does removing taskoutfit.
+- A file edited after the change is not overwritten. Its earlier version is kept and its location reported.
+- The script refuses permissions, sandbox settings, hooks, environment variables, key helpers, plugin and marketplace lists, the tool access of skills, files of installed plugins and any file that is not an instruction or settings file.
+
+The code shows that a difference was displayed, not who approved it: the assistant is instructed to obtain approval, and the permission prompts of Claude Code apply to the command.
 
 ## Runs
 
@@ -49,8 +63,8 @@ The plugin comes from the main branch of this repository, and Claude Code update
 
 ## Undo
 
-`python3 scripts/setup.py remove` lists everything that would be removed; `remove --yes` removes it. In the rules files only our block disappears; the rest stays byte for byte. A test covers this.
+`python3 scripts/setup.py remove` lists everything that would be removed; `remove --yes` removes it. Approved changes to existing files are reversed first. In the instruction files of other programs only the marked section is removed and the remaining text is preserved byte for byte. Automatic tests cover both.
 
 ## Report a problem
 
-Open an [issue](https://github.com/rettargatted/taskoutfit/issues). If the details could harm people, write only that you found something and in which file, and we will agree where to send the rest. There has been no outside security audit.
+Open an [issue](https://github.com/rettargatted/taskoutfit/issues). If publishing the details could cause harm, state only that a problem was found and in which file; a channel for the details will be agreed. There has been no outside security audit.

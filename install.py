@@ -17,35 +17,35 @@ import connect, home, setup
 PLUGIN = ["claude", "plugin", "install", "taskoutfit", "--marketplace", "rettargatted/taskoutfit"]
 RU = (home.data(home.CONFIG / "settings.json").get("language") or setup.language()).lower().startswith(("ru", "рус"))
 T = {
-    "programs": ("Which AI programs do you use? Found on this computer:", "Какими ИИ-программами вы пользуетесь? На этом компьютере нашлись:"),
+    "programs": ("AI programs found on this computer:", "ИИ-программы, найденные на этом компьютере:"),
     "none": ("No supported AI program was found. Install one of these first: Claude Code, GitHub Copilot CLI, Codex, Gemini CLI, OpenCode, Cursor.\nFor a chat on a website: python3 scripts/setup.py chat .",
-             "Подходящих ИИ-программ не нашлось. Сначала поставьте одну из них: Claude Code, GitHub Copilot CLI, Codex, Gemini CLI, OpenCode, Cursor.\nДля чата на сайте: python3 scripts/setup.py chat ."),
-    "numbers": ("Numbers with commas, Enter for all: ", "Номера через запятую, Enter: все: "),
-    "work": ("What do you mostly do with AI?", "Для чего вам в основном нужен ИИ?"),
-    "work_ask": ("Numbers or your own words, Enter to skip: ", "Номера или своими словами, Enter: пропустить: "),
-    "pace": ("What matters more?", "Что важнее?"),
-    "pace_ask": ("Number, Enter for 2: ", "Номер, Enter: 2: "),
-    "parts": ("Which parts to switch on?", "Какие части включить?"),
-    "parts_all": ("all, recommended: they stay quiet until they are needed", "все, рекомендуется: они не мешают, пока не нужны"),
-    "parts_each": ("go through them one by one", "выбрать каждую отдельно"),
-    "parts_ask": ("Number, Enter for 1: ", "Номер, Enter: 1: "),
+             "Поддерживаемые ИИ-программы не найдены. Сначала установите одну из них: Claude Code, GitHub Copilot CLI, Codex, Gemini CLI, OpenCode, Cursor.\nДля чата на сайте: python3 scripts/setup.py chat ."),
+    "numbers": ("Select by number, separated by commas (Enter: all): ", "Укажите номера через запятую (Enter: все): "),
+    "work": ("Main areas of work with AI:", "Основные направления работы с ИИ:"),
+    "work_ask": ("Numbers or a description (Enter: skip): ", "Номера или описание (Enter: пропустить): "),
+    "pace": ("Priority:", "Приоритет:"),
+    "pace_ask": ("Number (Enter: 2): ", "Номер (Enter: 2): "),
+    "parts": ("Components:", "Компоненты:"),
+    "parts_all": ("all (recommended); each is used only when a task requires it", "все (рекомендуется); каждый используется, только когда этого требует задача"),
+    "parts_each": ("select individually", "выбрать по отдельности"),
+    "parts_ask": ("Number (Enter: 1): ", "Номер (Enter: 1): "),
     "yn": ("[Y/n] ", "[Д/н] "),
-    "will": ("This will be done:", "Будет сделано:"),
-    "claude": ("Claude Code: the plugin is installed with", "Claude Code: плагин ставится командой"),
-    "block": ("one marked block is added at the end, your text stays", "в конец добавится один помеченный блок, ваш текст останется"),
-    "skills": ("our skills in", "наши навыки в"),
-    "go": ("Go ahead? [Y/n] ", "Делаем? [Д/н] "),
-    "stopped": ("Nothing was changed.", "Ничего не изменено."),
-    "done": ("Ready. Start a new chat in your program and write as usual. To change anything say \"taskoutfit setup\" there.",
-             "Готово. Начните новый чат в своей программе и пишите как обычно. Что-то изменить: скажите там «настрой taskoutfit»."),
-    "remove": ("Remove all of this for good? [y/N] ", "Удалить всё это насовсем? [д/Н] "),
+    "will": ("Planned changes:", "Планируемые изменения:"),
+    "claude": ("Claude Code: the plugin will be installed with", "Claude Code: плагин будет установлен командой"),
+    "block": ("one marked section will be added at the end; the existing text is preserved", "в конец будет добавлен один помеченный раздел, существующий текст сохраняется"),
+    "skills": ("skills of taskoutfit:", "навыки taskoutfit:"),
+    "go": ("Apply these changes? [Y/n] ", "Применить изменения? [Д/н] "),
+    "stopped": ("No changes were made.", "Изменения не внесены."),
+    "done": ("Installation is complete. The settings take effect in a new chat. To change them, send \"taskoutfit setup\" there.",
+             "Установка завершена. Настройки действуют в новом чате. Чтобы изменить их, отправьте там «настрой taskoutfit»."),
+    "remove": ("Permanently delete all of the above? [y/N] ", "Безвозвратно удалить всё перечисленное? [д/Н] "),
 }
 WORK = [("websites and design", "сайты и дизайн"), ("code and apps", "код и приложения"), ("texts and documents", "тексты и документы"),
         ("data and research", "данные и исследования"), ("business and marketing", "бизнес и маркетинг"), ("study", "учёба")]
-PACE = [("economical", "spend less", "тратить меньше"), ("balanced", "a balance (recommended)", "баланс (рекомендуется)"), ("careful", "quality, more checks", "качество, больше проверок")]
-PART = {"pipeline": "сам решает, сколько проверок нужно задаче", "brief": "превращает короткую просьбу в полное описание", "fields": "профессиональные правила для 13 областей",
-        "rules": "общие правила работы: проверять, а не угадывать", "memory": "помнит ваши исправления", "skills": "знает ваши собственные навыки", "tools": "советует проверенный инструмент, когда его не хватает",
-        "plan": "ведёт большую работу через несколько чатов", "prompt": "пишет промпты для других ИИ", "full_check": "строгая проверка для здоровья, денег, права и удаления", "backup": "раз в неделю копирует настройки Claude"}
+PACE = [("economical", "lower usage", "меньший расход"), ("balanced", "a balance (recommended)", "баланс (рекомендуется)"), ("careful", "quality, with more checks", "качество, с большим числом проверок")]
+PART = {"pipeline": "определяет глубину проверки для каждого запроса", "brief": "преобразует краткий запрос в техническое задание", "fields": "правила соответствующей профессии: 13 подробных стандартов, 139 профессий и задач",
+        "rules": "общие правила: проверка вместо предположений", "memory": "сохраняет ваши исправления и применяет их в дальнейшей работе", "skills": "учитывает установленные навыки", "tools": "рекомендует проверенный инструмент, если он необходим",
+        "plan": "ведёт крупные проекты на протяжении нескольких чатов", "prompt": "готовит промпты для других ИИ-инструментов", "full_check": "расширенная проверка: здоровье, деньги, право, безвозвратное удаление", "backup": "еженедельная локальная копия настроек Claude"}
 
 
 def t(key):

@@ -59,19 +59,19 @@ def look():
     hooks = s.get("hooks")
     version = intake.claude_version()
     print(f"ALREADY HERE\nLanguage: {language()}\n"
-          f"Own rules (CLAUDE.md): {f'{len(rules)} characters, they stay as they are and win over ours' if rules else 'none'}\n"
+          f"Own rules (CLAUDE.md): {f'{len(rules)} characters; they take precedence over the rules of taskoutfit' if rules else 'none'}\n"
           f"Own hooks: {', '.join(hooks) if isinstance(hooks, dict) and hooks else 'none'}\n"
           f"Own skills: {len(skills)}{': ' + ', '.join(list(skills)[:30]) if skills else ''}\n"
           f"Python: {sys.version.split()[0]}\nclaude command: {version or 'NOT FOUND'}"
           + ("" if not version else ", signed in" if intake.signed_in() else ", NOT SIGNED IN: levels and briefs will not work until the person runs `claude auth login` in a terminal once"))
     for part, names in twins(skills).items():
-        print(f"Does the same as our part `{part}`: {', '.join(names)}. It stays, ours will be switched off unless the person wants it.")
+        print(f"Does the same as our part `{part}`: {', '.join(names)}. The existing one is kept; our part is switched off unless the person decides otherwise.")
     if isinstance(hooks, dict) and "UserPromptSubmit" in hooks:
         print("Another program also reads every message. If it rewrites requests too, suggest --off brief.")
     print("\nOTHER AI PROGRAMS\n" + connect.report())
     if home.answers().get("done"):
         print("\nSETUP WAS DONE BEFORE\n" + home.report())
-    print("\nNothing of the above will be changed. taskoutfit keeps its own files in " + str(home.HOME))
+    print("\nThis review changed nothing. Own files are changed only by improve.py, after approval. taskoutfit keeps its data in " + str(home.HOME))
 
 
 def split(value):
@@ -112,7 +112,7 @@ def show(notes):
 def check():
     print(home.report())
     print(connect.report())
-    bad = [f for f in ("prompts/rules.md", "hooks/hooks.json", "skills/setup/SKILL.md", "fields/fields.json", "tools/catalogue.json") if not (home.ROOT / f).is_file()]
+    bad = [f for f in ("prompts/rules.md", "hooks/hooks.json", "skills/setup/SKILL.md", "fields/fields.json", "fields/professions.json", "tools/catalogue.json") if not (home.ROOT / f).is_file()]
     if len(home.session_rules()) < 200 and home.has("rules"):
         bad.append("the rules for a new chat")
     print("✓ all files are in place" if not bad else "✗ missing: " + ", ".join(bad) + ". Reinstall the plugin.")
@@ -164,7 +164,7 @@ def main():
     try:
         run(o)
     except connect.Stop as e:
-        sys.exit(f"{e}. Nothing of yours was changed.")
+        sys.exit(f"{e}. No existing file was changed.")
 
 
 def run(o):
@@ -207,7 +207,7 @@ def run(o):
         now = int(time.time())
         home.save({"asked": now})
         show(connect.refresh())
-        print("The answers are forgotten, defaults are on. Your preferences, corrections and copies stay in " + str(home.HOME))
+        print("The answers were reset to the defaults. Preferences, corrections and copies are retained in " + str(home.HOME))
     elif o.what == "remove":
         files = [f for f in home.HOME.rglob("*") if f.is_file()] if home.HOME.is_dir() else []
         others = connect.known()["programs"]
@@ -225,9 +225,9 @@ def run(o):
                 print(f"Kept, because these files were edited after our change: {improve.COPIES}")
             else:
                 home.HOME.rmdir()
-            print("Deleted for good. The plugin itself: claude plugin uninstall taskoutfit@taskoutfit")
+            print("Permanently deleted. To remove the plugin itself: claude plugin uninstall taskoutfit@taskoutfit")
         elif files:
-            print("Nothing was deleted yet. To delete these files for good add --yes")
+            print("Nothing has been deleted. To delete these files permanently, add --yes")
 
 
 if __name__ == "__main__":

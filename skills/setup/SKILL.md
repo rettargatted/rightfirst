@@ -5,7 +5,7 @@ allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" *) Bash(pyt
 ---
 # Setup
 
-Talk in the person's language, in plain words, briefly. Call the parts by what they do ("checks", "memory"), not by their names in the code. The usual setup is one message with questions and one with the result.
+Use the person's language and a courteous, businesslike tone: complete sentences, plain terms, no slang, jokes or exclamation marks. Be brief. Call the parts by what they do ("checks", "memory"), not by their names in the code. The usual setup is one message with questions and one with the result.
 
 1. Look: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" look`. It only reads.
 2. Ask in one go (use the AskUserQuestion tool if you have it), at most four questions, each with ready options, your suggestion first. Leave out what the look or the conversation already answers.

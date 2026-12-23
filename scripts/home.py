@@ -1,5 +1,5 @@
 """What taskoutfit knows about this person: setup answers, own rules, corrections, list of skills, backups.
-All of it is in one folder, <Claude config>/taskoutfit. The person's CLAUDE.md, settings and skills are only read."""
+All of it is in one folder, <Claude config>/taskoutfit. This module only reads the person's CLAUDE.md, settings and skills; approved changes to them are made by improve.py."""
 import json, os, re, subprocess, sys, tarfile, time
 from pathlib import Path
 
@@ -13,17 +13,17 @@ SETUP, PROFILE, CORRECTIONS, TOPICS = HOME / "setup.json", HOME / "profile.md", 
 CATALOG, BACKUPS = HOME / "skills.json", HOME / "backups"
 KEEP, WEEK, BIG = 8, 7 * 86400, 1_000_000
 PARTS = {
-    "pipeline": "picks the amount of checking for every message and does not let checks be skipped",
-    "brief": "expands a short request for something new into a full brief",
-    "fields": "professional rules for 13 fields",
-    "rules": "standing working rules at the start of every chat",
-    "memory": "remembers your corrections, so that a mistake is not repeated",
-    "skills": "a list of your own skills, so that the brief can name the right one",
-    "tools": "offers a checked skill or connector when a task needs one you do not have; installs nothing without your yes",
-    "plan": "the plan skill, for big jobs over several chats",
-    "prompt": "the prompt skill, writes prompts for other AI tools",
-    "full_check": "the full-check skill, for health, money, law and deletion",
-    "backup": "a weekly copy of your Claude settings on this computer",
+    "pipeline": "determines the depth of checking for each request and returns work whose checks are outstanding",
+    "brief": "develops a short request for something new into a full brief",
+    "fields": "rules of the relevant profession: 13 detailed standards and 139 professions and tasks",
+    "rules": "general working rules at the start of each chat",
+    "memory": "stores your corrections and applies them in later work",
+    "skills": "takes your installed skills into account and selects the suitable one",
+    "tools": "recommends a reviewed skill or connector when a task requires one; installation requires your approval",
+    "plan": "manages large projects across several chats",
+    "prompt": "prepares prompts for other AI tools",
+    "full_check": "extended review for health, money, law and irreversible deletion",
+    "backup": "weekly local copy of your Claude settings",
 }
 NAMES = {  # what a person may call a part: "taskoutfit off checks", «выключи в taskoutfit память»
     "pipeline": ("checks", "levels", "проверки", "проверку", "уровни", "проверка"),

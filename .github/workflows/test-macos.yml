@@ -1,0 +1,28 @@
+# Separate from test.yml: GitHub at times has no free macOS machine and cancels the job after 15 minutes without starting it
+name: test on macOS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logic:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python3 tests/logic.py
+      - run: python3 tests/setup.py
+      - run: python3 tests/connect.py
+      - run: python3 tests/fields.py
+      - run: python3 tests/professions.py
+      - run: python3 tests/improve.py
+      - run: python3 tests/plugins.py

@@ -1,0 +1,106 @@
+{
+  "name": "taskoutfit",
+  "version": "0.6.1",
+  "description": "A quality layer for AI assistants: defines the task, applies the rules of 139 professions with working methods and tasks, and verifies the result before it is reported as complete.",
+  "author": {
+    "name": "taskoutfit contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "setup",
+    "skills",
+    "connectors",
+    "pipeline",
+    "subagents",
+    "verification",
+    "prompting"
+  ],
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "When to run",
+      "description": "auto: taskoutfit looks at every message and decides. manual: it runs only when a message starts with \"taskoutfit:\".",
+      "options": [
+        "auto",
+        "manual"
+      ],
+      "default": "auto"
+    },
+    "brief": {
+      "type": "boolean",
+      "title": "Expand short requests",
+      "description": "Turn a short request for something new into a full brief before work starts.",
+      "default": true
+    },
+    "max_level": {
+      "type": "number",
+      "title": "Highest level picked automatically",
+      "description": "1 on its own, 2 plus one checker, 3 worker with checks, 4 full with a council. You can still ask for level 4 by hand.",
+      "min": 1,
+      "max": 4,
+      "default": 4
+    },
+    "full_per_day": {
+      "type": "number",
+      "title": "Automatic level 4 runs per day",
+      "description": "Level 4 is the expensive one. After this many, level 3 is used for the rest of the day.",
+      "min": 0,
+      "max": 50,
+      "default": 3
+    },
+    "worker_model": {
+      "type": "string",
+      "title": "Worker model, level 3",
+      "description": "The model that does the big jobs.",
+      "options": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "default": "sonnet"
+    },
+    "full_worker_model": {
+      "type": "string",
+      "title": "Worker model, level 4",
+      "description": "The model that does the work when a mistake is expensive.",
+      "options": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "default": "opus"
+    },
+    "field_rules": {
+      "type": "boolean",
+      "title": "Professional rules by field",
+      "description": "Apply the matching rules from the fields/ folder: 13 detailed standards (websites, 3d, apps, code, business, marketing, presentations, data, texts, contracts, research, games, career) and 139 professions and tasks.",
+      "default": true
+    },
+    "first_draft_for": {
+      "type": "string",
+      "title": "Fields where the look decides",
+      "description": "Comma-separated field names. In them your chat's own model writes the first draft of a new thing, and the worker checks and finishes it. Write none to switch this off.",
+      "default": "websites, 3d, presentations"
+    },
+    "rules_file": {
+      "type": "file",
+      "title": "Your own rules (optional)",
+      "description": "A text file with your standing preferences: style, language, where to save things. Used for the brief and passed to the worker."
+    },
+    "projects_dir": {
+      "type": "directory",
+      "title": "Your projects folder (optional)",
+      "description": "Lets a request that names a project find its folder."
+    },
+    "parts_off": {
+      "type": "string",
+      "title": "Parts switched off for everyone",
+      "description": "For organizations, in managed settings: comma-separated parts that stay off, for example tools, backup. For yourself just say \"taskoutfit off <part>\"."
+    }
+  },
+  "homepage": "https://github.com/rettargatted/taskoutfit",
+  "repository": "https://github.com/rettargatted/taskoutfit",
+  "documentationUrl": "https://github.com/rettargatted/taskoutfit#readme",
+  "supportUrl": "https://github.com/rettargatted/taskoutfit/issues",
+  "privacyPolicyUrl": "https://github.com/rettargatted/taskoutfit/blob/main/SECURITY.md"
+}

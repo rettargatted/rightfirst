@@ -17,6 +17,9 @@ For the person who approves its installation. Every statement below can be verif
 | your message and the end of the last reply | every message in Claude Code | to choose how much checking it needs |
 | file names in the current folder, the start of its `CLAUDE.md` and `README.md` | when a brief is written | so that the brief fits the project |
 | names of your skills, plugins, hooks and connectors, your rules files | setup; the skill names also for a brief | to avoid duplicates and name the right skill |
+| the text of a command, or the path of a file, before it is run or changed; the output of the command after it | every command and file change | to hold a command that would destroy work, and to shorten long output |
+| the records of use that Claude Code keeps in `~/.claude/projects` | only on `taskoutfit usage` | to add up tokens by model and project; the text of the chats is not used |
+| the list of installed plugins | on a request to move from another plugin | to compare the functions |
 | your `CLAUDE.md`, rules, skills, agents and settings | setup, or a request to improve them | to propose corrections |
 | rules files of other AI programs | only those you connect | to add the section and preserve the existing text |
 
@@ -25,6 +28,8 @@ For the person who approves its installation. Every statement below can be verif
 | Where | What |
 |---|---|
 | `~/.claude/taskoutfit` (without Claude Code: `~/.taskoutfit/data`) | your answers, corrections, state of tasks, the model chosen for each chat, copies of settings. Folders with copies can be opened only by your user |
+| the same folder, `last` | for each project folder the last request and the end of the last answer of up to three chats, for 30 days, readable only by your user. `taskoutfit off continuation` stops this |
+| the temporary folder of your user | the full text of an output that was shortened |
 | `~/.agents/skills` | five skills, only if you connect another program. An existing skill with the same name is preserved |
 | the rules file of a connected program, for example `~/.codex/AGENTS.md` | one block between `taskoutfit:start` and `taskoutfit:end` |
 | `CLAUDE.md`, and instruction files, rules, skills, agents, commands, output styles and `settings.json` in the Claude settings folder | only changes shown and approved, see below |
@@ -45,7 +50,8 @@ The code shows that a difference was displayed, not who approved it: the assista
 
 ## Runs
 
-- Four Claude Code hooks: at the start of a chat, on your message, when an agent finishes, when the chat finishes.
+- Six Claude Code hooks: at the start of a chat, on your message, before and after a command or a file change, when an agent finishes, when the chat finishes.
+- `claude plugin disable` and `claude plugin enable` for another plugin, only after you agreed to move from it or asked to have it back.
 - `hooks/model.js`, inside Claude Code, before each request to the model. It reads the decision of the script and may have a less expensive Claude model answer the request, never one above the model of the chat. It writes down which model the chat runs on. It changes nothing else in the request, reads no messages and sends nothing.
 - The `claude` command, for short model calls that choose the amount of checking and write the brief: usually one or two per message, up to four when a brief is written. They have no tools and no access to files.
 - Once in a while, at the start of a chat, a short job that makes the weekly copy of settings and removes old task files.
@@ -54,7 +60,7 @@ The code shows that a difference was displayed, not who approved it: the assista
 
 In other programs it depends on how taskoutfit was added:
 
-- **As a plugin**, the program runs `scripts/elsewhere.py` at the start of a chat, with each request and at the end of an answer. It reads your settings and corrections, the words of the request and, in Copilot, Factory Droid and Antigravity, the end of the chat transcript, to see whether the answer says what was checked. It does not use the network or call a model. For each chat it keeps a small file in the plugin's data folder or `~/.taskoutfit/chats` for 30 days: whether a task is open and, in Cursor, the end of the last answer. The request itself and your account data are not kept.
+- **As a plugin**, the program runs `scripts/elsewhere.py` at the start of a chat, with each request, before and after a command or a file change and at the end of an answer; in Gemini CLI and OpenCode also before a request to the model, to choose a less expensive one for a simple question. It reads your settings and corrections, the words of the request and, in Copilot, Factory Droid and Antigravity, the end of the chat transcript, to see whether the answer says what was checked. It does not use the network or call a model. For each chat it keeps a small file in the plugin's data folder or `~/.taskoutfit/chats` for 30 days: whether a task is open and, in Cursor, the end of the last answer. For `continue the last chat` it also keeps the last request and the end of the last answer, as in the table above. Your account data are not kept.
 - **With `install.py`**, none of our code runs by itself. It is text that the AI follows. When you correct it, the AI may run one command that saves the rule.
 
 ## Sends

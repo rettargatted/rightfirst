@@ -1,6 +1,6 @@
 # Professions and tasks
 
-139 cards and 417 working methods. Each holds working rules, a table of checks and the sources they rest on. A card is chosen automatically by the wording of a request; when the wording does not settle it, the model that sets the level of checking chooses from this list. The 13 detailed rule sets for kinds of result (websites, code, data, documents and others) are in [fields](../fields) and apply alongside a card.
+142 cards and 426 working methods. Each holds working rules, a table of checks and the sources they rest on. A card is chosen automatically by the wording of a request; when the wording does not settle it, the model that sets the level of checking chooses from this list. The 13 detailed rule sets for kinds of result (websites, code, data, documents and others) are in [fields](../fields) and apply alongside a card.
 
 Cards for health, law, finance and building give general working rules. They do not replace a licensed specialist.
 
@@ -24,6 +24,9 @@ The card of the profession and the one method that fits the request. The other m
 | [Machine learning engineer](../fields/professions/ml-engineer.md) | Инженер машинного обучения | training, serving and watching models, assistants on language models | [Training; Service with a model; LLM application](../fields/methods/ml-engineer.md) | – |
 | [System administrator and IT support](../fields/professions/it-support.md) | ИТ-поддержка | computers, networks, accounts, help desk | [Diagnosis; New workplace; Instruction for users](../fields/methods/it-support.md) | – |
 | [Technical writer](../fields/professions/tech-writer.md) | Технический писатель | documentation, instructions, help pages | [How-to; API reference; Readme or release notes](../fields/methods/tech-writer.md) | [engineering](#engineering) |
+| [Software developer](../fields/professions/software-developer.md) | Разработчик программ | tests first, simpler code, faster code | [Test first; Simplification; Speed](../fields/methods/software-developer.md) | – |
+| [Code reviewer](../fields/professions/code-reviewer.md) | Проверяющий код | review of changes, security of code, audit of a project | [Review of a change; Security review; Audit of a project](../fields/methods/code-reviewer.md) | – |
+| [Release manager](../fields/professions/release-manager.md) | Ответственный за выпуск версий | versions, lists of changes, updates of dependencies, urgent corrections | [Release; Update of dependencies; Urgent correction](../fields/methods/release-manager.md) | – |
 | [Software architect](../fields/professions/software-architect.md) | Архитектор программ | structure of a system, choice of technology, decision records | [Choice of a solution; System design; Migration](../fields/methods/software-architect.md) | [engineering](#engineering), [agent-skills](#agent-skills) |
 | [Embedded and hardware developer](../fields/professions/embedded.md) | Разработчик встроенных систем | firmware, microcontrollers, Arduino, sensors | [Firmware part; Battery life; Update in the field](../fields/methods/embedded.md) | – |
 | [Automation specialist](../fields/professions/automation.md) | Специалист по автоматизации | links between services, no-code flows, spreadsheets that work by themselves | [Choice of what to automate; Scenario; Script](../fields/methods/automation.md) | – |

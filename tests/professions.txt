@@ -137,3 +137,6 @@ buyer | какой ноутбук купить до 1000 долларов | whic
 hobby-maker | схема вязания шапки крючком | crochet pattern for a hat
 sports-coach | план тренировок для футбольной команды | plan a practice for my soccer team
 community-organizer | напиши правила для сообщества в дискорде | write rules for our Discord community
+software-developer | сначала напиши тест, потом функцию | simplify this function | this query is too slow
+code-reviewer | сделай ревью моих изменений | review my changes | audit this repository
+release-manager | подготовь релиз | prepare the release | update the dependencies

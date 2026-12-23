@@ -119,6 +119,6 @@ for page, off, on in (("README.md", "taskoutfit off {}", "taskoutfit on {}"), ("
     code = "import sys; sys.path.insert(0, sys.argv[1]); import taskoutfit as t; print([t.part_switch(x) for x in sys.argv[2:]])"
     said = subprocess.run([sys.executable, "-c", code, str(ROOT / "scripts"), *[f.format(n) for n in named for f in (off, on)]], capture_output=True, text=True)
     got = eval(said.stdout or "[]")
-    assert len(named) == 12 and len({g[0] for g in got if g}) == 12 and [g and g[1] for g in got] == [False, True] * 12, (page, named, got, said.stderr[-300:])
+    assert len(named) == 15 and len({g[0] for g in got if g}) == 15 and [g and g[1] for g in got] == [False, True] * 15, (page, named, got, said.stderr[-300:])
 
 print("connect: all correct")

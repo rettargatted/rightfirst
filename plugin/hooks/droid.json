@@ -32,6 +32,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Execute|Edit|Create|ApplyPatch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${DROID_PLUGIN_ROOT}/scripts/elsewhere.py\" droid before",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

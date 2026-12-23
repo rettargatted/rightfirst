@@ -1,7 +1,7 @@
 {
   "name": "taskoutfit",
-  "version": "0.9.0",
-  "description": "A quality layer for AI assistants: defines the task, applies the rules of 139 professions with working methods and tasks, and verifies the result before it is reported as complete.",
+  "version": "0.10.0",
+  "description": "A quality layer for AI assistants: defines the task, applies the rules of 142 professions with working methods and tasks, and verifies the result before it is reported as complete.",
   "author": {
     "name": "taskoutfit contributors"
   },
@@ -13,7 +13,7 @@
   "interface": {
     "displayName": "taskoutfit",
     "shortDescription": "Professional rules and a check before the work is reported as complete",
-    "longDescription": "A quality layer for AI assistants: defines the task, applies the rules of 139 professions with working methods and tasks, and verifies the result before it is reported as complete.",
+    "longDescription": "A quality layer for AI assistants: defines the task, applies the rules of 142 professions with working methods and tasks, and verifies the result before it is reported as complete.",
     "developerName": "taskoutfit contributors",
     "category": "Productivity",
     "capabilities": [

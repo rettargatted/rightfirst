@@ -1,5 +1,5 @@
 {
-  "description": "taskoutfit: one script on four events, and a module that picks the model",
+  "description": "taskoutfit: one script on four events of the chat, a guard on the tools, and a module that picks the model",
   "modules": ["./model.js"],
   "hooks": {
     "SessionStart": [
@@ -7,6 +7,12 @@
     ],
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/taskoutfit.py"], "timeout": 140 }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash|Edit|Write|NotebookEdit", "hooks": [{ "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/guard.py"], "timeout": 10 }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/guard.py"], "timeout": 10 }] }
     ],
     "SubagentStop": [
       { "hooks": [{ "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/taskoutfit.py"], "timeout": 10 }] }

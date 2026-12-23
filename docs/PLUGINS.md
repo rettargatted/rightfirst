@@ -1,10 +1,13 @@
 # Plugins for other programs
 
-The plugin contains the working rules, 139 profession cards, five skills and, where the program supports them, three agents (checker, tester, council). It also does by itself, without model calls of its own:
+The plugin contains the working rules, 142 profession cards, five skills and, where the program supports them, three agents (checker, tester, council). It also does by itself, without model calls of its own:
 
 1. **At the start of a chat** it gives the program the working rules, your settings and your saved corrections.
 2. **With each request** it adds the card of the relevant profession, chosen by the words of the request. A question that needs no card gets nothing.
 3. **At the end** it returns the work once if something was made and the answer does not say what was checked.
+4. **Before a command** it holds one that would destroy work until you agree, and keeps changes inside one folder if you asked for that.
+5. **After a command** it shortens long output of tests, builds and installers. The full text stays in a file.
+6. **Between chats** it notes where a chat stopped; `continue the last chat` goes on from there.
 
 Requirement: Python 3.9 or later, available as `python3`. macOS and Linux; Windows has not been tested.
 
@@ -19,6 +22,23 @@ Requirement: Python 3.9 or later, available as `python3`. macOS and Linux; Windo
 | Google Antigravity | yes | yes | yes | yes | experimental |
 | Cursor | yes | through a skill the model selects | yes | yes | experimental |
 | OpenCode | yes | yes | no | yes | started; a local stand-in took the place of the model |
+
+## What works where
+
+| Program | Who selects the model | A command that would destroy work | Long output |
+|---|---|---|---|
+| GitHub Copilot CLI, VS Code | a plugin cannot. Choose **Auto** in the list of models | the program asks you | shortened; Copilot CLI also does this itself |
+| Codex | a plugin cannot. `/model` for the chat; `default_subagent_model` in the section `[agents]` of `~/.codex/config.toml` for agents | refused until you say yes | shortened |
+| Gemini CLI | taskoutfit: a simple question goes from a Pro model to Flash, everything else keeps your model | refused until you say yes | shortened |
+| OpenCode | taskoutfit: a simple question goes to a less expensive model of the same provider, everything else keeps your model | refused until you say yes | shortened |
+| Qwen Code | a plugin cannot for a message. The checking agents use the fast model, set with `/model --fast` | the program asks you | shortened |
+| Google Antigravity | a plugin cannot for a message. The checking agents use Flash | the program asks you | shortened |
+| Factory Droid | a plugin cannot. `/settings`, **Subagents**: Droid selects the model for agents by complexity | refused until you say yes | the program does not allow it |
+| Cursor | a plugin cannot. Choose **Auto** in the list of models | the program asks you | the program does not allow it |
+
+One yes releases one command, within an hour. `taskoutfit off model`, `off guard`, `off output` and `off resume` switch the parts off; `taskoutfit status` shows the line for your program.
+
+These functions were added in 0.10.0. The guard was tried in Copilot CLI itself, with a stand-in for the model; in the other programs they are **experimental**: their documented events are simulated in the tests.
 
 *Experimental*: written to the official documentation of the program; its documented events were simulated in the [tests](../tests/plugins.py), but the plugin has not been started in the program itself. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
 

@@ -1,6 +1,6 @@
 # How it works
 
-taskoutfit consists of Python scripts attached to four Claude Code hook events, four agents, five skills and text files with rules. It has no server and no background service.
+taskoutfit consists of Python scripts attached to six Claude Code hook events, four agents, five skills and text files with rules. It has no server and no background service.
 
 ## The start of a chat
 
@@ -33,8 +33,8 @@ flowchart TD
    - *Anything at all?* Questions and ordinary tasks (levels 0 and 1) go to your chat without additions; the start of the chat brings one short instruction to work in few steps.  The general rules of work arrive together with the first task of level 2 or higher, not at the start of the chat.
    - *Which model answers?* The script writes down what the request needs, and `hooks/model.js` picks the model: [table](#which-model-answers).
    - *Is a brief worth it?* A quick filter drops the obvious cases, a precise one labels the kind of request, its size and how much you have already described. A brief is written only for something new, of at least medium size, that you left mostly open. If the thing cannot be made without facts only you know, you get up to three questions instead.
-   - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 139 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents check the result against the "Checks" table of each set.
-   - *How does the profession work?* Each profession has three working methods in `fields/methods/`: the order of steps for its typical tasks, what to ask first, and what a finished result contains. The card and the one method that fits the request are inserted as text, without the list of sources: about 1,200 characters, 1,430 at most. No file has to be opened for them. The other two methods are only named, with the path. Outside a request that needs them, cards and methods take no space in the chat.
+   - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 142 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents check the result against the "Checks" table of each set.
+   - *How does the profession work?* Each profession has three working methods in `fields/methods/`: the order of steps for its typical tasks, what to ask first, and what a finished result contains. The card and the one method that fits the request are inserted as text, without the list of sources: about 1,200 characters, 1,480 at most. No file has to be opened for them. The other two methods are only named, with the path. Outside a request that needs them, cards and methods take no space in the chat.
    - *Is a tool missing?* `scripts/tools.py` compares the words with the checked list, `tools/catalogue.json`, also without a model. If the message plainly needs something you do not have, Claude gets one entry from the list and mentions it in one line. Each tool is offered once.
 2. **The work.** At levels 1 and 2 your chat does it itself: for a small job, starting an agent costs more than it saves. At levels 3 and 4 it is done by the `worker` agent. It starts with an almost empty context, so each of its steps is cheaper than the same step in a long chat. Your chat passes the request on with a short decision about the look, and reports the result. For a new website, 3D scene or presentation (setting `first_draft_for`) your chat's own model writes the first draft in one go, and the worker checks and finishes it.
 3. **`SubagentStop`** runs when an agent finishes. The script records who finished and with what verdict. If the worker tries to finish before its stages are done, it is sent back with the name of the missing stage.
@@ -52,7 +52,9 @@ flowchart TD
 
 ## Which model answers
 
-In Claude Code the model selected for the chat is the upper limit: a request can go to a less expensive model, never to a more capable one.
+This section is about Claude Code; for the other programs see [What works where](PLUGINS.md#what-works-where).
+
+The model selected for the chat is the upper limit: a request can go to a less expensive model, never to a more capable one.
 
 | Request | Chat on Fable | Chat on Opus | Chat on Sonnet | Chat on Haiku |
 |---|---|---|---|---|
@@ -88,6 +90,18 @@ The checking agents do not see the worker's reasoning. They get your request, th
 - Level 4 is picked automatically at most 3 times a day by default; after that level 3 is used.
 - Scripted `claude -p` runs are left alone.
 
+## Commands and their output
+
+`scripts/guard.py` runs before and after the tools that run commands and change files, without a model.
+
+- **Held commands.** Recursive deletion of folders with work in them, discarding uncommitted changes, rewriting the history of a remote branch, dropping databases and tables, deletion in clusters and clouds, erasing disks. Claude Code then asks you, and the question says what the command would do. Deletion of what a build creates again (`node_modules`, `dist`, caches) and of temporary folders passes. The guard reads the text of the command: it reduces accidents and does not replace permissions or a sandbox. A script that deletes from inside is not recognised.
+- **One folder.** After `taskoutfit only <folder>` the tools that change files are refused outside it, until `taskoutfit only off`. Commands in the shell are not covered.
+- **Long output.** For tests, builds, linters and installers, lines about passed tests and progress are removed. Errors, failures and the summary stay. The full text is stored in the temporary folder and its path is added. Output of other commands is never touched.
+
+## Continuing the last chat
+
+When a chat finishes an answer, `scripts/resume.py` stores the last request and the end of the answer for this folder, at most three chats, for 30 days. A new chat in the folder gets one line saying that such a note exists; `continue the last chat` brings the note itself. No model is called and no other history is kept. `taskoutfit off continuation` stops the notes.
+
 ## Improving existing settings
 
 `skills/improve` and `scripts/improve.py` review the user's own `CLAUDE.md`, rules, skills, agents and settings. The script reports signs (length, missing basic rules, vague wording, unclear skill descriptions); the assistant reads the files, selects at most five changes and prepares them. Each is shown as a difference with a code and applied only with that code after approval. Earlier versions are kept and can be restored. The complete list of limits is in [SECURITY.md](../SECURITY.md#changes-to-existing-files).
@@ -121,8 +135,12 @@ Ordinary messages that the plugin handles itself, without a model.
 | `taskoutfit off` / `on` | this chat |
 | `taskoutfit off everywhere` / `on everywhere` | all chats |
 | `remember: <rule>` | save a rule for all later chats |
+| `continue the last chat` | go on where the previous chat in this folder stopped |
+| `taskoutfit only <folder>` / `only off` | change files in this folder only |
+| `taskoutfit usage`, `taskoutfit usage 30` | use of the last 7 or 30 days by model and project, from the records Claude Code keeps on this computer |
+| `taskoutfit switch` | compare with the plugins you have and [move](SWITCHING.md) |
 | `stop` | drop the checks of the current task |
-| `taskoutfit off memory` / `on memory` | one part, by its plain name: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, model choice, backups |
+| `taskoutfit off memory` / `on memory` | one part, by its plain name: checks, briefs, professional rules, working rules, corrections, my skills, tool offers, planner, prompt writer, strict check, model choice, guard, short output, continuation, backups |
 | `taskoutfit status` | check the setup, see how many tasks ran |
 
 In a terminal, from the plugin's folder: `python3 scripts/setup.py` shows its own commands, among them `export <folder>` (skills for other agents), `rules` (the working rules as text for another agent's rules file), `connect` and `disconnect` (other AI programs), `chat <folder>` (rules and skills for a chat on a website), `team <folder>`, `backup` and `remove`.
@@ -153,6 +171,9 @@ See [For a team or a company](TEAMS.md).
 |---|---|
 | `scripts/taskoutfit.py` | the hook: commands, levels, order of stages |
 | `hooks/model.js` | applies the choice of the model to each request of the chat |
+| `scripts/guard.py`, `commands.py` | held commands, one folder, shorter output |
+| `scripts/resume.py`, `usage.py` | notes of the last chat; the report on use |
+| `scripts/switching.py` | moving from another plugin and back; makes [SWITCHING.md](SWITCHING.md) |
 | `scripts/intake.py` | model calls, brief, facts about the project |
 | `scripts/home.py`, `setup.py` | parts, answers, corrections, list of skills, copies; setup, export, removal |
 | `install.py` | setup in a terminal, for people without Claude Code or with several programs |
@@ -171,15 +192,17 @@ See [For a team or a company](TEAMS.md).
 | `prompts/stages.md` | the checks of each level (the same text is inside `agents/worker.md`) |
 | `agents/` | the four agents |
 | `fields/*.md`, `fields.json` | 13 detailed standards, and the wording that selects them |
-| `fields/professions/*.md`, `professions.json` | 139 profession and task cards, and the wording that selects them |
-| `fields/methods/*.md` | 417 working methods, three for each profession, and the word stems that select them |
+| `fields/professions/*.md`, `professions.json` | 142 profession and task cards, and the wording that selects them |
+| `fields/methods/*.md` | 426 working methods, three for each profession, and the word stems that select them |
 | `fields/measure.mjs` | measures a page: contrast, sideways scroll, press targets, LCP, CLS |
 | `fields/new-field.md`, `SOURCES.md` | how to add a field; where the rules come from |
 | `tests/logic.py` | free test of the code, no model calls |
 | `tests/setup.py` | free test of the setup, parts, copies, offers, export and removal |
 | `tests/connect.py` | free test of other programs, the installer and team files |
 | `tests/fields.py` | free test of the field choice on 144 messages, and of the rule files |
-| `tests/professions.py` | free test of the 139 cards: structure, sources, and the choice of card and method on 427 messages |
+| `tests/professions.py` | free test of the 142 cards: structure, sources, and the choice of card and method on 427 messages |
+| `tests/commands.py`, `moving.py` | free test of the guard, shorter output, continuation, usage and moving |
+| `tests/plugins.py` | free test of the plugins for other programs with their documented events |
 | `tests/improve.py` | free test of changes to existing files: approval, refusal, return |
 | `assets/` | pictures for this page and their source |
 | `tests/levels.py` | paid test of the level and brief choice, about $0.10 |

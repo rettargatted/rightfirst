@@ -84,9 +84,26 @@ The question of this review: how to give each profession its own skills without 
 | alirezarezvani/claude-skills (31.5), mohitagw15856/pm-claude-skills (1.7) | 502 and 4,256 | the size itself makes the choice hard | not listed |
 | anthropics/healthcare, anthropics/life-sciences | 11 and others | no licence is stated | not listed |
 
-From these came the form of the built-in methods: a typical task, the order of steps, what to ask first, what the result must contain. The texts are our own. Unlike skills, methods are not announced to the model in advance: a program selects one by the words of the request, so 417 methods take no space until one is needed.
+From these came the form of the built-in methods: a typical task, the order of steps, what to ask first, what the result must contain. The texts are our own. Unlike skills, methods are not announced to the model in advance: a program selects one by the words of the request, so 426 methods take no space until one is needed.
 
 The official advice for [CLAUDE.md](https://code.claude.com/docs/en/memory) (under 200 lines, specific and verifiable instructions, no contradictions, procedures in skills) is the basis of the review in `improve`.
+
+## Fourth review, for version 0.10.0
+
+The question of this review: what do people use every day in the most popular projects, and what would they miss after moving here? The descriptions and files of the projects below were read on 2026-12-23. Their own figures are quoted as theirs; we did not repeat them.
+
+| Project | What people use it for | Decision here |
+|---|---|---|
+| [superpowers](https://github.com/obra/superpowers) | design, plan, test first, review, in that order | the methods *Test first* and the cards for developers and code reviewers |
+| [gstack](https://github.com/garrytan/gstack) | a guard of destructive commands, a limit to one folder, review, release | the guard, `taskoutfit only <folder>`, a card for release managers |
+| [rtk](https://github.com/rtk-ai/rtk), [headroom](https://github.com/headroomlabs-ai/headroom), [context-mode](https://github.com/mksglu/context-mode) | shorter output of commands | our own, narrower version: only tests, builds and installers, with the full text kept. Less output is not the same share of less cost |
+| [claude-mem](https://github.com/thedotmack/claude-mem), [planning-with-files](https://github.com/OthmanAdi/planning-with-files) | going on in the next chat | a note of the last request and answer, without a model or a background program |
+| [ccusage](https://github.com/ryoppippi/ccusage) | a report on use | `taskoutfit usage`; ccusage covers more programs |
+| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | the choice of the model, work until it is verified | present since 0.8.0; extended to Gemini CLI and OpenCode |
+| [ponytail](https://github.com/DietrichGebert/ponytail), [impeccable](https://github.com/pbakaus/impeccable), [humanizer](https://github.com/blader/humanizer), [caveman](https://github.com/JuliusBrussee/caveman) | simple code, design, natural text, short answers | covered by the standards; the narrow commands are listed as missing |
+| [task-master](https://github.com/eyaltoledano/claude-task-master), [BMAD](https://github.com/bmad-code-org/BMAD-METHOD), [spec-kit](https://github.com/github/spec-kit) | a specification and tasks before large projects | the brief and the planner; no separate keys or process |
+
+For twelve of these projects [SWITCHING.md](SWITCHING.md) lists function by function what replaces what and what is missing. All code and texts here are our own.
 
 ## Not taken, and why
 
@@ -94,7 +111,7 @@ The official advice for [CLAUDE.md](https://code.claude.com/docs/en/memory) (und
 |---|---|---|
 | Check for a skill before every reply | superpowers | costs something on every message, trifles included |
 | Very terse answers to save tokens | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) `c5fea1e`, Apache-2.0 | in its own test law and finance tasks took 80–85% more tokens |
-| Shortening the output of commands | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) `a73d9bb`, Apache-2.0 and BUSL-1.1; [mksglu/context-mode](https://github.com/mksglu/context-mode) `d1c6a98`, ELv2 | separate programs, and the licences limit reuse |
+| Shortening the output of all commands | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) `a73d9bb`, Apache-2.0 and BUSL-1.1; [mksglu/context-mode](https://github.com/mksglu/context-mode) `d1c6a98`, ELv2 | separate programs, and the licences limit reuse. Since 0.10.0 our own code does it for tests, builds and installers only |
 | Remembering everything in the background | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) `4219dd5` | a program that is always running; here only rules you gave are kept |
 | Dozens or hundreds of agents and skills | [wshobson/agents](https://github.com/wshobson/agents) `40d8d5d`, [SuperClaude](https://github.com/SuperClaude-Org/SuperClaude_Framework) `7fa81ae`, ECC | overlapping descriptions take space in every chat and compete with each other |
 | A team of reviewers for every change | gstack: found blockers in 10 of 30 changes against 0 of 30, at $2.95 against $1.17 | worth it when a mistake is expensive, so it runs only at level 4 |

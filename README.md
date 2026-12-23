@@ -7,7 +7,7 @@
 <p align="center">
 <a href="https://github.com/rettargatted/taskoutfit/releases"><img src="https://img.shields.io/github/v/release/rettargatted/taskoutfit?style=flat-square&label=release&color=0d2b45" alt="Latest release"></a>
 <a href="https://github.com/rettargatted/taskoutfit/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/rettargatted/taskoutfit/test.yml?branch=main&style=flat-square&label=tests" alt="Status of the automatic tests"></a>
-<a href="docs/PROFESSIONS.md"><img src="https://img.shields.io/badge/professions_and_tasks-139-ffc21a?style=flat-square" alt="139 professions and tasks"></a>
+<a href="docs/PROFESSIONS.md"><img src="https://img.shields.io/badge/professions_and_tasks-142-ffc21a?style=flat-square" alt="142 professions and tasks"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-0d2b45?style=flat-square" alt="MIT licence"></a>
 </p>
 
@@ -103,13 +103,13 @@ In Claude Code the order of checks is enforced by the program: at levels 2 to 4 
 
 ## Professions and tasks
 
-Rules for 139 professions and tasks supplement 13 detailed standards for websites, 3D, applications, code, business, marketing, presentations, data, texts, contracts, research, games and careers. The applicable rules are selected from the wording of the request, and only those are loaded. Each card contains working rules, a table of checks and its sources.
+Rules for 142 professions and tasks supplement 13 detailed standards for websites, 3D, applications, code, business, marketing, presentations, data, texts, contracts, research, games and careers. The applicable rules are selected from the wording of the request, and only those are loaded. Each card contains working rules, a table of checks and its sources.
 
-Each profession also has three working methods, 417 in total: the order of steps for a typical task, the questions to settle first and the contents of a finished result. A request receives the card and the one method that fits it, about 1,200 characters. All other cards and methods stay on disk and take no space in the chat.
+Each profession also has three working methods, 426 in total: the order of steps for a typical task, the questions to settle first and the contents of a finished result. A request receives the card and the one method that fits it, about 1,200 characters. All other cards and methods stay on disk and take no space in the chat.
 
 For daily work in one field, the list also names open skill sets by other authors for 52 professions, with the licence and the space each set takes in every chat. They are optional and are installed only with your consent.
 
-<p align="center"><a href="docs/PROFESSIONS.md"><img src="assets/professions-en.png" alt="The list of 139 professions and tasks in 13 groups; the same list as text is in docs/PROFESSIONS.md" width="100%"></a></p>
+<p align="center"><a href="docs/PROFESSIONS.md"><img src="assets/professions-en.png" alt="The list of 142 professions and tasks in 13 groups; the same list as text is in docs/PROFESSIONS.md" width="100%"></a></p>
 
 [Full list with methods and skill sets](docs/PROFESSIONS.md) · [Sources](fields/SOURCES.md) · [Adding a profession](fields/new-field.md)
 
@@ -130,6 +130,9 @@ Cards for health, law, finance and construction contain general working rules. T
 | **tool offers** | Recommends a tool from a reviewed list of 30 when a task requires one, and states the access it receives. Installation requires approval |
 | **my skills** | Takes the skills already installed into account and selects the suitable one |
 | **model choice** | In Claude Code, assigns each request to a suitable model. Chat on Fable: Sonnet for ordinary requests, Opus for important ones, Fable for the most demanding. Chat on Opus: Sonnet for ordinary requests, Opus for the rest. Chat on Sonnet: Haiku for simple questions, Sonnet for the rest |
+| **command guard** | Holds a command that would destroy work until you agree: deleted folders, discarded changes, rewritten history of a remote branch, dropped tables |
+| **short output** | Shortens long output of tests, builds and installers before the model reads it. Errors stay whole, and the full text is kept in a file |
+| **continuation** | Notes where a chat stopped, so that the next one in the same folder can go on |
 | **backups** | Creates a weekly local copy of the Claude settings |
 
 Every component can be switched off and on in the chat:
@@ -141,6 +144,10 @@ Every component can be switched off and on in the chat:
 | `taskoutfit off everywhere` | Suspends taskoutfit in all chats |
 | `taskoutfit 1: <task>` | Sets the level manually, from 0 to 4 |
 | `remember: <rule>` | Stores a rule for all later chats |
+| `continue the last chat` | Goes on where the previous chat in this folder stopped |
+| `taskoutfit only <folder>` / `taskoutfit only off` | Limits changes of files to one folder, or removes the limit |
+| `taskoutfit usage` | Shows the use of the last days by model and project, from local records |
+| `switch from <plugin> to taskoutfit` | Compares it with an installed plugin, then switches that one off after your approval. `switch my old plugins back on` reverses this |
 | `taskoutfit setup` | Changes the answers given during setup |
 | `taskoutfit status` | Runs a self-check, without model calls |
 
@@ -154,17 +161,26 @@ taskoutfit works with the configuration already in place and can improve it. On 
 
 Permissions, hooks, access settings and files of other plugins are excluded from these changes. Without approval, existing files remain unchanged in Claude Code. In other programs the installer adds one marked section to the instruction file after confirmation.
 
+## Moving from another project
+
+For twelve well-known projects, among them superpowers, gstack, oh-my-claudecode, claude-mem and caveman, a [table](docs/SWITCHING.md) shows which function here corresponds to each function there, and what taskoutfit does not have. The other plugin is switched off only after approval, nothing of it is deleted, and one message switches it back on.
+
 ## Compatibility
 
-| Program | Status | Scope |
-|---|---|---|
-| Claude Code | **checked** | All components, with enforced verification |
-| GitHub Copilot CLI | **checked** | All components except model choice; verification returns the work once |
-| Codex, Gemini CLI | **checked** | The same scope as Copilot; Codex without agents |
-| VS Code, Qwen Code, Factory Droid, Google Antigravity | experimental | The same scope as Copilot |
-| Cursor | experimental | The same scope; the profession card is selected by the model |
-| OpenCode | **checked** | Rules, profession cards, skills and agents, without the return of unchecked work |
-| Web chats | experimental | Concise instructions and skills to upload |
+| Program | Status | Rules, cards, skills | Who selects the model |
+|---|---|---|---|
+| Claude Code | **checked** | All components, with enforced verification | taskoutfit, for each request |
+| Gemini CLI | **checked** | Verification returns the work once | taskoutfit: simple questions go from Pro to Flash (experimental) |
+| OpenCode | **checked** | Without the return of unchecked work | taskoutfit: simple questions go to a less expensive model of the same provider (experimental) |
+| GitHub Copilot CLI | **checked** | Verification returns the work once | the program, with *Auto* in its list of models |
+| VS Code | experimental | The same as Copilot CLI | the program, with *Auto* in its list of models |
+| Cursor | experimental | The same; the card is selected by the model | the program, with *Auto* in its list of models |
+| Codex | **checked** | The same, without agents | you, with `/model` |
+| Qwen Code, Google Antigravity | experimental | The same as Copilot CLI | you; the checking agents use the fast model |
+| Factory Droid | experimental | The same as Copilot CLI | you; the program can select the model for agents |
+| Web chats | experimental | Concise instructions and skills to upload | you |
+
+Codex, Copilot, VS Code, Cursor, Qwen Code, Factory Droid and Antigravity do not let a plugin change the model of a request. The command guard, short output and continuation are described [for each program](docs/PLUGINS.md#what-works-where).
 
 *Checked*: installed and confirmed to be loaded by the program; outside Claude Code a local stand-in took the place of the model. *Experimental*: built to the official documentation of the program and not yet confirmed in it. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
 
@@ -235,7 +251,8 @@ Installed skills remain available and are used where suitable. Two systems that 
 |---|---|
 | [How it works](docs/HOW-IT-WORKS.md) | Architecture, levels, settings, commands, files |
 | [Plugins for other programs](docs/PLUGINS.md) | Installation, scope and status for nine programs |
-| [Professions and tasks](docs/PROFESSIONS.md) | All 139 cards |
+| [Moving from another project](docs/SWITCHING.md) | Twelve projects: what replaces what, and what is missing |
+| [Professions and tasks](docs/PROFESSIONS.md) | All 142 cards |
 | [Measurements](docs/MEASUREMENTS.md) | Results, usage and what has not been tested |
 | [Research](docs/RESEARCH.md) | Projects studied and the decisions drawn from them |
 | [Security](SECURITY.md) | Data, access and removal |

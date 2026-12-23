@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import connect, home, intake
-from words import FORCE, INFO, KEEP, SETUP, SHORT_REPLY, STOP, SWITCH, asks_person, part_switch
+import connect, guard, home, intake, resume, usage
+from words import FORCE, INFO, KEEP, ONLY, RESUME, SETUP, SHORT_REPLY, STOP, SWAP, SWITCH, USAGE, asks_person, part_switch
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
@@ -369,6 +369,8 @@ def on_session(data, sid):
     if (STATE / "off").exists():
         out()
     result, rules = {}, home.session_rules(later=chooses())
+    if data.get("source") in ("startup", "clear"):
+        rules = "\n\n".join(x for x in (rules, resume.hint(data.get("cwd"), sid)) if x)
     if rules:
         result["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": rules}
     if data.get("source") == "startup" and not home.answers().get("asked"):
@@ -415,6 +417,14 @@ def on_prompt(data, sid):
         if path:
             connect.refresh()
         say(f"Saved for all new chats: {path}" if path else "This is already saved.")
+    m = ONLY.match(msg)
+    if m:
+        say(guard.limit(STATE, sid, m[1].strip(), data.get("cwd")))
+    m = USAGE.match(msg)
+    if m:
+        say(usage.report(m[1] or 7))
+    if SWAP.match(msg):
+        tell("The person wants to move to taskoutfit from another plugin, or to go back. Use the skill taskoutfit:setup now, its part \"Moving from another plugin\".")
     if SETUP.match(msg):
         home.save({**home.answers(), "asked": int(time.time())})
         tell("The person wants to change, export or remove taskoutfit. Use the skill taskoutfit:setup now and do what their message says.")
@@ -428,6 +438,11 @@ def on_prompt(data, sid):
     if s.get("off") or off.exists():
         (home.CONFIG / "taskoutfit/model" / sid).unlink(missing_ok=True)
         out()
+    if RESUME.match(msg) and len(msg) < 200:
+        tell(resume.whole(data.get("cwd"), sid))
+    if not SHORT_REPLY.match(msg):
+        s["request"] = msg[:1500]  # for the note that the next chat in this folder can go on from
+        chat.save()
     if not home.answers().get("asked"):
         NOTE = section("First setup")
     if not home.has("pipeline"):
@@ -596,6 +611,11 @@ def on_stop(data, sid):
     with locked(sid):
         chat = Chat(sid)
         s = chat.s
+        if not s.get("off"):
+            try:
+                resume.keep(data.get("cwd"), "Claude Code", sid, s.get("request"), data.get("last_assistant_message"))
+            except OSError:
+                pass
         if not s.get("active") or data.get("background_tasks"):  # an agent is still working, Claude will go on by itself
             out({} if data.get("background_tasks") else model_tip(data.get("transcript_path"), chat))
         need = missing(s)

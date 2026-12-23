@@ -139,6 +139,66 @@ check("antigravity: still at work", not hook("antigravity", "Stop", terminationR
 out = hook("antigravity", "Stop", terminationReason="NO_TOOL_CALL", fullyIdle=True, transcriptPath=written("The page is ready."))
 check("antigravity: returned", out.get("decision") == "continue", out)
 
+# a dangerous command: the program asks the person, or the command waits for their yes
+RISK, SAFE = "git push --force origin main", "ls -la"
+LONG = "\n".join(f"tests/test_{i}.py::test_case_{i} PASSED [{i}%]" for i in range(400)) + "\n400 passed in 3.21s"
+CALLS = {  # event before, event after, the call as the program describes it
+    "codex": ("PreToolUse", "PostToolUse", lambda c: {"tool_name": "Bash", "tool_input": {"command": c}}),
+    "qwen": ("PreToolUse", "PostToolUse", lambda c: {"tool_name": "run_shell_command", "tool_input": {"command": c}}),
+    "droid": ("PreToolUse", "", lambda c: {"tool_name": "Execute", "tool_input": {"command": c}}),
+    "gemini": ("BeforeTool", "AfterTool", lambda c: {"tool_name": "run_shell_command", "tool_input": {"command": c}}),
+    "copilot": ("preToolUse", "postToolUse", lambda c: {"toolName": "bash", "toolArgs": json.dumps({"command": c})}),
+    "cursor": ("beforeShellExecution", "", lambda c: {"command": c}),
+    "antigravity": ("PreToolUse", "PostToolUse", lambda c: {"toolCall": {"id": "1", "name": "run_command", "args": {"CommandLine": c}}}),
+}
+said = lambda out: out.get("decision") or out.get("permission") or out.get("permissionDecision") or out.get("hookSpecificOutput", {}).get("permissionDecision")
+PROMPT = {"gemini": "BeforeAgent"}
+for p, (first, after, call) in CALLS.items():
+    ask = p in ("copilot", "cursor", "antigravity", "qwen")
+    check(f"{p}: a harmless command passes", not hook(p, first, sid="g1", cwd=str(TMP), **call(SAFE)))
+    out = hook(p, first, sid="g1", cwd=str(TMP), **call(RISK))
+    check(f"{p}: a dangerous command is held", said(out) == ("ask" if ask else "deny"), out)
+    if not ask:
+        prompt = PROMPT.get(p, "UserPromptSubmit")
+        hook(p, prompt, sid="g1", prompt="no, leave it")
+        check(f"{p}: a no keeps it held", said(hook(p, first, sid="g1", cwd=str(TMP), **call(RISK))) == "deny")
+        hook(p, prompt, sid="g1", prompt="yes, push it")
+        check(f"{p}: a yes does not free another command", said(hook(p, first, sid="g1", cwd=str(TMP), **call("git push --force origin release"))) == "deny")
+        check(f"{p}: a yes frees the command", not hook(p, first, sid="g1", cwd=str(TMP), **call(RISK)))
+        check(f"{p}: once", said(hook(p, first, sid="g1", cwd=str(TMP), **call(RISK))) == "deny")
+    if after:
+        result = {"copilot": {"toolResult": {"resultType": "success", "textResultForLlm": LONG}}, "antigravity": {"result": LONG}, "codex": {"tool_response": LONG}}.get(p, {"tool_response": {"llmContent": LONG}})
+        out = json.dumps(hook(p, after, sid="g1", **call("pytest"), **result))
+        check(f"{p}: a long output is shortened", out.count("PASSED") < 100 and "400 passed" in out, out)
+out = hook("copilot", "preToolUse", sid="g2", tool_name="run_in_terminal", tool_input={"command": RISK}, cwd=str(TMP))
+check("copilot: the chat of VS Code is answered in its form", out["hookSpecificOutput"]["permissionDecision"] == "ask", out)
+
+# work only in one folder
+(TMP / "src").mkdir()
+hook("cursor", "beforeSubmitPrompt", sid="l1", prompt="taskoutfit only src", workspace_roots=[str(TMP)])
+write = lambda f: hook("cursor", "preToolUse", sid="l1", tool_name="Write", tool_input={"file_path": str(TMP / f)}, cwd=str(TMP))
+check("only: another folder is refused, the chosen one is not", said(write("other/a.txt")) == "deny" and not write("src/a.txt"))
+
+# the model: Gemini CLI moves a simple question from Pro to Flash
+model = lambda sid, name: hook("gemini", "BeforeModel", sid=sid, llm_request={"model": name}).get("hookSpecificOutput", {}).get("llm_request", {}).get("model")
+hook("gemini", "BeforeAgent", sid="m1", prompt=ASK)
+check("gemini: a simple question goes to Flash", model("m1", "gemini-pro") == "flash" and model("m1", "gemini-flash") is None)
+hook("gemini", "BeforeAgent", sid="m1", prompt=JOB)
+check("gemini: work goes back to the model of the person", model("m1", "gemini-pro") is None)
+hook("gemini", "BeforeAgent", sid="m1", prompt=ASK)
+check("gemini: and the chat does not jump between models", model("m1", "gemini-pro") is None)
+for p, event in (("codex", "UserPromptSubmit"), ("copilot", "userPromptTransformed"), ("cursor", "beforeSubmitPrompt"), ("qwen", "UserPromptSubmit"), ("droid", "UserPromptSubmit"), ("gemini", "BeforeAgent")):
+    out = json.dumps(hook(p, event, sid="m2", prompt="taskoutfit status", transformedPrompt="taskoutfit status"))
+    check(f"{p}: the status says who chooses the model", "Choice of the model" in out, out)
+
+# a new chat is told about the last one, "continue" brings it
+hook("codex", "UserPromptSubmit", sid="r1", prompt=JOB, cwd=str(TMP / "shop"))
+hook("codex", "Stop", sid="r1", cwd=str(TMP / "shop"), last_assistant_message="The page has a price list. Left: the map. ✓ opened.")
+start = hook("codex", "SessionStart", sid="r2", source="startup", cwd=str(TMP / "shop"))["hookSpecificOutput"]["additionalContext"]
+check("the last chat is mentioned in its folder only", "barber" in start and "barber" not in hook("codex", "SessionStart", sid="r3", source="startup", cwd=str(TMP / "else"))["hookSpecificOutput"]["additionalContext"], start[-300:])
+out = json.dumps(hook("codex", "UserPromptSubmit", sid="r2", prompt="continue the last chat", cwd=str(TMP / "shop")))
+check("continue the last chat", "Left: the map" in out, out)
+
 # nothing personal is kept, a failure is silent for the message, unknown transcripts pass
 kept = "".join(f.read_text() for f in TMP.rglob("*-s*.json"))
 check("no email in the notes about chats", kept and "example.com" not in kept)
@@ -153,6 +213,7 @@ def cli(*a):
 
 
 # settings and memory without Claude Code
+check("usage", cli("usage").returncode == 0, cli("usage"))
 check("remember", "Saved" in cli("remember", "Prices are always written with the currency").stdout)
 check("the correction is in the rules of every program", "with the currency" in hook("codex", "SessionStart", sid="n1")["hookSpecificOutput"]["additionalContext"])
 r = cli("set", "--language", "German", "--pace", "economical", "--work", "texts, websites")
@@ -173,7 +234,22 @@ if shutil.which("node"):
     (TMP / "oc.mjs").write_text("""
 import plugin from "./plugin/opencode.js"
 const out = { id: plugin.id }
-const v1 = await plugin.server({})
+const M = (id, input, release_date, context = 200000) => ({ id, status: "active", tool_call: true, cost: { input, output: input * 5 }, limit: { context }, release_date })
+const list = [M("claude-opus-x", 5, "2026-05-01"), M("claude-sonnet-x", 3, "2026-05-01"), M("claude-sonnet-old", 3, "2025-05-01"), M("claude-haiku-x", 1, "2026-05-01")]
+const client = { config: { providers: async () => ({ data: { providers: [{ id: "anthropic", models: Object.fromEntries(list.map((m) => [m.id, m])) }] } }) } }
+const v1 = await plugin.server({ client, directory: process.cwd() })
+const chosen = async (sessionID, modelID, text) => {
+  const message = { model: { providerID: "anthropic", modelID } }
+  await v1["chat.message"]({ sessionID }, { message, parts: [{ id: "prt_1", sessionID, messageID: "m", type: "text", text }] })
+  return message.model.modelID
+}
+out.models1 = [await chosen("m1", "claude-opus-x", "JOB"), await chosen("m2", "claude-sonnet-x", "JOB"), await chosen("m3", "claude-sonnet-x", "ASK"), await chosen("m4", "claude-opus-x", "Check this contract carefully: JOB"), await chosen("m5", "unknown", "ASK")]
+const refused = (f) => f.then(() => false, (e) => e.message)
+out.held1 = await refused(v1["tool.execute.before"]({ tool: "bash", sessionID: "a", callID: "1" }, { args: { command: "RISK" } }))
+out.passed1 = await refused(v1["tool.execute.before"]({ tool: "bash", sessionID: "a", callID: "1" }, { args: { command: "ls" } }))
+const result = { title: "", output: LONG, metadata: {} }
+await v1["tool.execute.after"]({ tool: "bash", sessionID: "a", callID: "1", args: { command: "pytest" } }, result)
+out.short1 = result.output
 const config = {}
 await v1.config(config)
 out.paths = config.skills.paths.length
@@ -184,18 +260,30 @@ out.card1 = parts[1]
 const system = { system: ["own"] }
 await v1["experimental.chat.system.transform"]({ sessionID: "a" }, system)
 out.system1 = system.system
-const hooks = {}, skills = {}, agents = {}
+const tools = {}, hooks = {}, skills = {}, agents = {}
 await plugin.setup({
   skill: { transform: async (f) => f({ get: (id) => skills[id], add: (s) => (skills[s.id] = s) }) },
   agent: { transform: async (f) => f({ update: (id, g) => { agents[id] = { permissions: [] }; g(agents[id]) } }) },
   session: { hook: async (name, f) => (hooks[name] = f) },
+  tool: { hook: async (name, f) => (tools[name] = f) },
+  model: { transform: async (f) => f({ list: () => list.map((m) => ({ ...m, providerID: "anthropic", enabled: true, capabilities: { tools: true }, cost: [m.cost], time: { released: Date.parse(m.release_date) } })) }) },
 })
 await hooks.prompt({ sessionID: "b", prompt: { text: "JOB" } })
+const resolve = async (kind) => {
+  const e = { sessionID: "b", kind, model: { providerID: "anthropic", id: "claude-opus-x" } }
+  await hooks["experimental.model.resolve"](e)
+  return e.model.id
+}
+out.models2 = [await resolve("primary"), await resolve("title")]
+out.held2 = await refused(tools["execute.before"]({ tool: "shell", sessionID: "b", input: { command: "RISK" } }))
+const done = { tool: "shell", sessionID: "b", status: "completed", input: { command: "pytest" }, result: { content: [{ type: "text", text: LONG }] } }
+await tools["execute.after"](done)
+out.short2 = done.result.content[0].text
 const event = { sessionID: "b", system: [] }
 await hooks.context(event)
 Object.assign(out, { system2: event.system, skills: Object.values(skills), agents2: agents })
 console.log(JSON.stringify(out))
-""".replace("JOB", JOB))
+""".replace("JOB", JOB).replace("ASK", ASK).replace("RISK", RISK).replace("LONG", json.dumps(LONG)))
     r = subprocess.run(["node", str(TMP / "oc.mjs")], capture_output=True, text=True, timeout=60)
     check("opencode: runs", r.returncode == 0, r.stderr[-600:])
     if r.returncode == 0:
@@ -203,6 +291,10 @@ console.log(JSON.stringify(out))
         check("opencode 1: skills and agents", d["paths"] == 1 and d["agents1"] == names, d["agents1"])
         check("opencode 1: card", d["card1"]["synthetic"] and "FIELD RULES" in d["card1"]["text"] and d["card1"]["id"].startswith("prt"), d["card1"])
         check("opencode 1: rules", d["system1"][0] == "own" and "How to work" in d["system1"][1])
+        check("opencode 1: model", d["models1"] == ["claude-sonnet-x", "claude-sonnet-x", "claude-haiku-x", "claude-opus-x", "unknown"], d["models1"])
+        check("opencode 2: model", d["models2"] == ["claude-sonnet-x", "claude-opus-x"], d["models2"])
+        check("opencode: dangerous commands", d["held1"] and d["held2"] and d["passed1"] is False, d["held1"])
+        check("opencode: long outputs", all("400 passed" in d[k] and d[k].count("PASSED") < 100 for k in ("short1", "short2")), d["short1"])
         check("opencode 2: rules and card", "How to work" in d["system2"][0]["text"] and "FIELD RULES" in d["system2"][1]["text"])
         check("opencode 2: skills and agents", len(d["skills"]) == 5 and all(s["name"] and s["description"] and s["content"] for s in d["skills"])
               and sorted(d["agents2"]) == names and all(a["permissions"][0]["effect"] == "deny" for a in d["agents2"].values()))

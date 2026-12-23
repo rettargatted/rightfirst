@@ -132,9 +132,20 @@ For version 0.5.0 two further sets of 50 new requests were run through the wordi
 
 ## Size of the professional rules
 
-A card with one method adds 1,223 characters to a request on average and 1,430 at most, measured over all 417 methods: about 300 tokens at four characters per token. In version 0.4.0 the card was a separate file that the agent had to open. The effect on the total use of a task was not measured.
+A card with one method adds 1,226 characters to a request on average and 1,478 at most, measured over all 426 methods: about 300 tokens at four characters per token. In version 0.4.0 the card was a separate file that the agent had to open. The effect on the total use of a task was not measured.
+
+## Command guard, shorter output and continuation
+
+The guard was run over 6,772 commands from real chats on one computer. It would have held 13 of them, with 0.16 ms per command on average and 16 ms at most; starting the hook takes about 0.07 s for each command. How many of the dangerous commands of other people it recognises was not measured.
+
+The shortening found nothing to shorten in the same 6,772 commands, because their output was already short or had been cut by the author of the command. **No saving is therefore claimed.** It helps where long test and build logs are common.
+
+Live runs in Claude Code on Haiku: a forced push was held before it ran; the output of 300 passed tests was shortened, and showed that lines of Python's `unittest` were not recognised, which was then corrected; a command that is not a test runner kept its full output; a second chat in the same folder went on where the first had stopped. In Copilot CLI, with a stand-in for the model, the forced push was refused as well.
 
 ## Not measured and not tested
+
+- The guard, the choice of the model, shorter output and continuation in other programs with a real model. Only the guard was tried in a program itself, Copilot CLI; the rest is simulated in `tests/plugins.py`.
+- Moving from another plugin on a real installation: the order of commands, the return and the refusals were tested with a stand-in for `claude`. The tables in [SWITCHING.md](SWITCHING.md) compare descriptions and files, not results.
 
 - This English version on more than eight kinds of live tasks.
 - The first setup as a live conversation: its commands were tested, the talk was not. The installer in a terminal was gone through by a script that answered its questions.
@@ -142,7 +153,7 @@ A card with one method adds 1,223 characters to a request on average and 1,430 a
 - The choice of the model in the windows of Claude Code: only `claude -p` was tried, which draws no status line and no note.
 - The team files in a real company.
 - The skills and connectors from the checked list: pages, licences and access were read, the programs were not run.
-- The effect of the 139 profession cards and 417 methods on the quality of real work. Their structure and selection were tested, and the sources of the cards; neither was reviewed by practitioners of each profession.
+- The effect of the 142 profession cards and 426 methods on the quality of real work. Their structure and selection were tested, and the sources of the cards; neither was reviewed by practitioners of each profession.
 - The open skill sets listed by profession: they were read, and each installation command was run once in a separate profile without an error; the skills themselves were not used. Their constant load is an estimate.
 - Improving existing settings as a live conversation. The commands, refusals and return were tested automatically.
 - Eleven of the thirteen detailed standards on real work; only websites and 3D were tried. 3D speed on a real phone.

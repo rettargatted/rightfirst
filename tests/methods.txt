@@ -38,3 +38,12 @@ moving | Company | как выбрать компанию для переезд�
 parent | School | сын плохо учится, поговори как быть | my son gets bad grades at school
 fitness-trainer | Running | план подготовки к марафону | marathon training plan
 restaurant-owner | Food | посчитай фудкост ресторана | calculate food cost for my restaurant
+software-developer | Test first | write the test first: login form | напиши тест для функции входа
+software-developer | Simplification | simplify this code | упрости этот код
+software-developer | Speed | speed up this script | ускорь этот скрипт
+code-reviewer | Review | review my changes | проверь мой код
+code-reviewer | Security | security review of this project
+code-reviewer | Audit | audit this project | map this codebase
+release-manager | Release | prepare the release | подготовь релиз
+release-manager | Update | update the dependencies | обнови зависимости
+release-manager | Urgent | make a hotfix for the login | откати деплой

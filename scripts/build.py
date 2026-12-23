@@ -17,12 +17,14 @@ MAIN = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-
 ABOUT = {k: MAIN[k] for k in ("name", "version", "description", "author", "license")}
 REPO = "https://github.com/rettargatted/taskoutfit"
 SHORT = "Defines the task, applies the rules of the relevant profession and verifies the result before it is reported as complete"
-SCRIPTS = ("connect.py", "elsewhere.py", "fields.py", "home.py", "screenshot.sh", "words.py")
+SCRIPTS = ("commands.py", "connect.py", "elsewhere.py", "fields.py", "guard.py", "home.py", "resume.py", "screenshot.sh", "usage.py", "words.py")
 AGENTS = {
     "checker": "Compares a finished result with the request point by point and looks for errors by reading. Use after a job of several files or many steps; give it the request and the result.",
     "tester": "Runs a finished result and uses it the way a person would. Use after making or repairing a program, page, document or setting; give it the request and the path.",
     "council": "Looks at a working result as a USER, a PROFESSIONAL or a SKEPTIC and proposes what to keep, improve, remove or add. Use for large work, after the errors are corrected; name the role in the first line.",
 }
+
+LIGHT = ("checker", "tester")  # reading and running need no expensive model
 
 
 def js(d):
@@ -57,9 +59,10 @@ def run(program, event, root):
     return f'python3 "{root}/scripts/elsewhere.py" {program} {event}'
 
 
-def claude_style(program, root, names=("SessionStart", "UserPromptSubmit", "Stop"), unit=1):
-    return {"hooks": {n: [{"hooks": [{"type": "command", "command": run(program, e, root), "timeout": 15 * unit}]}]
-                      for n, e in zip(names, ("start", "prompt", "stop"))}}
+def claude_style(program, root, before, after="", names=("SessionStart", "UserPromptSubmit", "Stop", "PreToolUse", "PostToolUse"), unit=1):
+    """before, after: the tools whose calls are looked at."""
+    one = lambda e, seconds, tools="": [{**({"matcher": tools} if tools else {}), "hooks": [{"type": "command", "command": run(program, e, root), "timeout": seconds * unit}]}]
+    return {"hooks": {**{n: one(e, 15) for n, e in zip(names, ("start", "prompt", "stop"))}, names[3]: one("before", 10, before), **({names[4]: one("after", 10, after)} if after else {})}}
 
 
 def plugin():
@@ -72,18 +75,21 @@ Made by `scripts/build.py` from the main repository; changes are made there. Ins
              "interface": {"displayName": "taskoutfit", "shortDescription": "Professional rules and a check before the work is reported as complete", "longDescription": MAIN["description"],
                            "developerName": "taskoutfit contributors", "category": "Productivity", "capabilities": ["Read", "Write"], "websiteURL": REPO}}
     copilot_hooks = {"version": 1, "hooks": {n: [{"type": "command", "bash": run("copilot", e, "${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}"), "timeoutSec": 15}]
-                                             for n, e in (("sessionStart", "start"), ("userPromptTransformed", "prompt"), ("agentStop", "stop"))}}
+                                             for n, e in (("sessionStart", "start"), ("userPromptTransformed", "prompt"), ("agentStop", "stop"), ("preToolUse", "before"), ("postToolUse", "after"))}}
+    copilot_hooks["hooks"]["preToolUse"][0]["bash"] += " || true"  # Copilot refuses the tool when this hook fails
     cursor_hooks = {"version": 1, "hooks": {n: [{"command": run("cursor", e, "${CURSOR_PLUGIN_ROOT}"), "timeout": 15, **({"loop_limit": 1} if e == "stop" else {})}]
-                                            for n, e in (("sessionStart", "start"), ("beforeSubmitPrompt", "prompt"), ("afterAgentResponse", "answer"), ("stop", "stop"))}}
+                                            for n, e in (("sessionStart", "start"), ("beforeSubmitPrompt", "prompt"), ("afterAgentResponse", "answer"), ("stop", "stop"),
+                                                         ("beforeShellExecution", "before"), ("preToolUse", "before"))}}
+    cursor_hooks["hooks"]["preToolUse"][0]["matcher"] = "Write"
     return {
         **common(), "README.md": readme,
-        ".codex-plugin/plugin.json": js(codex), "hooks/codex.json": js(claude_style("codex", "${PLUGIN_ROOT}")),
+        ".codex-plugin/plugin.json": js(codex), "hooks/codex.json": js(claude_style("codex", "${PLUGIN_ROOT}", "Bash|apply_patch|Edit|Write", "Bash")),
         ".github/plugin/plugin.json": js({**ABOUT, "repository": REPO, "skills": "skills/", "agents": "agents/copilot/", "hooks": "hooks/copilot.json"}),
         "hooks/copilot.json": js(copilot_hooks), **agents("agents/copilot", ".agent.md"),
         ".cursor-plugin/plugin.json": js({**ABOUT, "repository": REPO, "skills": "./skills/", "agents": "./agents/cursor/", "hooks": "./hooks/cursor.json"}),
         "hooks/cursor.json": js(cursor_hooks), **agents("agents/cursor", ".md"),
         ".factory-plugin/plugin.json": js({**ABOUT, "repository": REPO, "hooks": "./hooks/droid.json"}),
-        "hooks/droid.json": js(claude_style("droid", "${DROID_PLUGIN_ROOT}")), **agents("droids", ".md", lambda n: ["model: inherit"]),
+        "hooks/droid.json": js(claude_style("droid", "${DROID_PLUGIN_ROOT}", "Execute|Edit|Create|ApplyPatch")), **agents("droids", ".md", lambda n: ["model: inherit"]),
         "package.json": js({"name": "taskoutfit", "version": MAIN["version"], "description": MAIN["description"], "license": "MIT", "type": "module", "main": "./opencode.js", "exports": {".": "./opencode.js"}}),
         "opencode.js": (ROOT / "packaging/opencode.js").read_text(encoding="utf-8"), **agents("agents/opencode", ".md"),
     }
@@ -127,17 +133,22 @@ def branch(name):
     out = {**common(), "README.md": f"# taskoutfit for {title}\n\n```bash\n{install}\n```\n\nThis branch is made by `scripts/build.py` from the [main repository]({REPO}), which has the documentation and the source.\n"}
     if name == "gemini":
         out["gemini-extension.json"] = js({k: ABOUT[k] for k in ("name", "version", "description")})
-        out["hooks/hooks.json"] = js(claude_style("gemini", "${extensionPath}", ("SessionStart", "BeforeAgent", "AfterAgent"), 1000))
-        out.update(agents("agents", ".md", lambda n: ["kind: local", "max_turns: 20"]))
+        hooks = claude_style("gemini", "${extensionPath}", "run_shell_command|write_file|replace", "run_shell_command", ("SessionStart", "BeforeAgent", "AfterAgent", "BeforeTool", "AfterTool"), 1000)
+        hooks["hooks"]["BeforeModel"] = [{"hooks": [{"type": "command", "command": run("gemini", "model", "${extensionPath}"), "timeout": 5000}]}]
+        out["hooks/hooks.json"] = js(hooks)
+        out.update(agents("agents", ".md", lambda n: ["kind: local", "max_turns: 20"] + ["model: flash"] * (n in LIGHT)))
     elif name == "qwen":
         out[".qoder-plugin/plugin.json"] = js({**ABOUT, "repository": REPO})
-        out["hooks/hooks.json"] = js(claude_style("qwen", "${QODER_PLUGIN_ROOT}"))
-        out.update(agents("agents", ".md"))
+        out["hooks/hooks.json"] = js(claude_style("qwen", "${QODER_PLUGIN_ROOT}", "run_shell_command|write_file|edit", "run_shell_command"))
+        out.update(agents("agents", ".md", lambda n: ["model: fast"] * (n in LIGHT)))
     else:
         out[".antigravity-plugin/plugin.json"] = js({**ABOUT, "repository": REPO})
-        out["hooks.json"] = js({"taskoutfit": {n: [{"type": "command", "command": f"python3 ./scripts/elsewhere.py antigravity {e}", "timeout": 15}]
-                                               for n, e in (("SessionStart", "start"), ("PreInvocation", "prompt"), ("Stop", "stop"))}})
-        out.update(agents("agents", ".md", lambda n: ["mainAgent: false", "subagent: true"]))
+        one = lambda e, seconds: {"type": "command", "command": f"python3 ./scripts/elsewhere.py antigravity {e}", "timeout": seconds}
+        hooks = {n: [one(e, 15)] for n, e in (("SessionStart", "start"), ("PreInvocation", "prompt"), ("Stop", "stop"))}
+        hooks["PreToolUse"] = [{"matcher": "run_command|write_file|edit_file", "hooks": [one("before", 10)]}]
+        hooks["PostToolUse"] = [{"matcher": "run_command", "hooks": [one("after", 10)]}]
+        out["hooks.json"] = js({"taskoutfit": hooks})
+        out.update(agents("agents", ".md", lambda n: ["mainAgent: false", "subagent: true"] + ["model: flash"] * (n in LIGHT)))
     return out
 
 

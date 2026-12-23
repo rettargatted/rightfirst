@@ -119,7 +119,7 @@ for d in out.iterdir():
     assert name == d.name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and 0 < len(about) <= 1024 and "${" not in body, d
     for f in d.rglob("*.md"):
         for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", f.read_text(encoding="utf-8")): assert (f.parent / link).is_file(), (f, link)
-assert len(list((out / "professional-rules/references").glob("*.md"))) == 15 and len(list((out / "professional-rules/references/methods").glob("*.md"))) == 139
+assert len(list((out / "professional-rules/references").glob("*.md"))) == 15 and len(list((out / "professional-rules/references/methods").glob("*.md"))) == 142
 assert "smallest complete change" in run("rules") and "TASKOUTFIT" not in run("rules")
 run("chat", str(T)); assert "already exists" in run("chat", str(T), code=1) and len((T / "taskoutfit-for-chats/rules-to-paste.txt").read_text()) < 1500
 

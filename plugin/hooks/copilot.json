@@ -21,6 +21,20 @@
         "bash": "python3 \"${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}/scripts/elsewhere.py\" copilot stop",
         "timeoutSec": 15
       }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 \"${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}/scripts/elsewhere.py\" copilot before || true",
+        "timeoutSec": 15
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 \"${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}/scripts/elsewhere.py\" copilot after",
+        "timeoutSec": 15
+      }
     ]
   }
 }

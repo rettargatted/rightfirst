@@ -1,6 +1,6 @@
 ---
 name: professional-rules
-description: Professional requirements and checks with numbers for making a website, app, program, bot, document, presentation, table, research, data work or business text, and working rules and methods for 139 professions, from accountant to veterinarian. Use before starting such work and again before handing it over.
+description: Professional requirements and checks with numbers for making a website, app, program, bot, document, presentation, table, research, data work or business text, and working rules and methods for 142 professions, from accountant to veterinarian. Use before starting such work and again before handing it over.
 ---
 # Professional rules
 

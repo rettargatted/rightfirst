@@ -32,6 +32,41 @@
           }
         ]
       }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "run_shell_command|write_file|replace",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/elsewhere.py\" gemini before",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/elsewhere.py\" gemini after",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "BeforeModel": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/elsewhere.py\" gemini model",
+            "timeout": 5000
+          }
+        ]
+      }
     ]
   }
 }

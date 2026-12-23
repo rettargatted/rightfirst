@@ -1,0 +1,25 @@
+{
+  "taskoutfit": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/elsewhere.py antigravity start",
+        "timeout": 15
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/elsewhere.py antigravity prompt",
+        "timeout": 15
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/elsewhere.py antigravity stop",
+        "timeout": 15
+      }
+    ]
+  }
+}

@@ -27,6 +27,8 @@ PROGRAMS = {
 SKILLS = USER / ".agents/skills"
 PARTS = ("pipeline", "brief", "fields", "rules", "memory", "plan", "prompt", "full_check")  # the parts that work outside Claude Code
 
+OURS = {"write-ai-prompt": "prompt", "plan-big-job": "plan", "full-check": "full_check", "professional-rules": "fields"}  # skill and its part
+
 
 class Stop(Exception):
     """Something of the person's is in the way; nothing was changed."""
@@ -52,8 +54,9 @@ def mark(body):
 
 # Rules
 
-def rules_text(personal=True):
-    """The working rules for a program without our hooks. In a team's project nothing personal goes in."""
+def rules_text(personal=True, script="scripts/setup.py"):
+    """The working rules for a program without our hooks. In a team's project nothing personal goes in.
+    script: what keeps a correction there."""
     a = home.answers() if personal else {}
     on = lambda part: not personal or home.has(part, a)
     out = ["# How to work", "The person installed these rules (taskoutfit). Their own words and rules win where they differ."]
@@ -61,7 +64,7 @@ def rules_text(personal=True):
         always = home.rule("Always").partition("\n")[2]
         out += [always, home.rule("Pace " + (a["pace"] if a.get("pace") in home.PACES else "balanced"))]
     out += [home.rule(name) for part, name in (("brief", "Elsewhere brief"), ("pipeline", "Elsewhere checks"), ("fields", "Elsewhere fields")) if on(part)]
-    names = [n for n in wanted(personal) if n not in ("professional-rules", "taskoutfit")]
+    names = [n for n, part in OURS.items() if n != "professional-rules" and on(part)]
     if len(names) == 3:
         out.append(home.rule("Elsewhere skills"))
     elif names:
@@ -74,7 +77,7 @@ def rules_text(personal=True):
         if home.notes(home.PROFILE, 10):
             out.append("## Preferences of the person\n" + home.notes(home.PROFILE, 2500))
         if on("memory"):
-            out.append(home.rule("Elsewhere memory").replace("{script}", str(home.ROOT / "scripts/setup.py")))
+            out.append(home.rule("Elsewhere memory").replace("{script}", str(home.ROOT / script)))
             said = home.notes(home.CORRECTIONS, 3000)
             if said:
                 out.append("## Corrections of the person, do not repeat these mistakes\n" + said)
@@ -170,8 +173,7 @@ Open the one file that fits the task, two at most, and the card of the professio
 
 def wanted(personal=True):
     """{skill name: {file: text}} for the parts that are on."""
-    parts = {"write-ai-prompt": "prompt", "plan-big-job": "plan", "full-check": "full_check", "professional-rules": "fields"}
-    skills = {n: f for n, f in portable().items() if not personal or home.has(parts[n])}
+    skills = {n: f for n, f in portable().items() if not personal or home.has(OURS[n])}
     if personal:
         skills["taskoutfit"] = {"SKILL.md": home.text(home.ROOT / "prompts/elsewhere-setup.md").replace("{app}", str(home.ROOT))}
     return skills

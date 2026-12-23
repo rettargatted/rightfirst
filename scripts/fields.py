@@ -9,6 +9,8 @@ import json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "fields"
+if not HERE.is_dir():  # in the plugins for other programs the rules are part of a skill
+    HERE = HERE.parent / "skills/professional-rules/references"
 INDEX = json.loads((HERE / "fields.json").read_text(encoding="utf-8"))
 FIELDS = INDEX["fields"]
 PROFESSIONS = [{**p, "file": f"professions/{p['name']}.md"}

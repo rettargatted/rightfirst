@@ -54,7 +54,7 @@ A card with one method adds 1,223 characters to a request on average and 1,430 a
 
 - This English version on live tasks. Its free tests pass, and installing, setting up and removing it was done in clean profiles.
 - The first setup as a live conversation: its commands were tested, the talk was not. The installer in a terminal was gone through by a script that answered its questions.
-- Copilot CLI lists the rules and skills after connecting; no task was given to it. Codex, Gemini CLI, OpenCode and Cursor were not started at all.
+- The plugins for other programs. In Copilot CLI the plugin was installed and one request was sent with a local stand-in in place of the model: the rules and the card arrived, and the unchecked answer was returned once. No real model was used. Codex, Gemini CLI, Cursor, OpenCode, Qwen Code, Factory Droid, Antigravity and VS Code were not started; their documented events are simulated in `tests/plugins.py`.
 - The team files in a real company.
 - The skills and connectors from the checked list: pages, licences and access were read, the programs were not run.
 - The effect of the 139 profession cards and 417 methods on the quality of real work. Their structure and selection were tested, and the sources of the cards; neither was reviewed by practitioners of each profession.

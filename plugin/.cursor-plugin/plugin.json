@@ -1,0 +1,13 @@
+{
+  "name": "taskoutfit",
+  "version": "0.6.0",
+  "description": "A quality layer for AI assistants: defines the task, applies the rules of 139 professions with working methods and tasks, and verifies the result before it is reported as complete.",
+  "author": {
+    "name": "taskoutfit contributors"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/rettargatted/taskoutfit",
+  "skills": "./skills/",
+  "agents": "./agents/cursor/",
+  "hooks": "./hooks/cursor.json"
+}

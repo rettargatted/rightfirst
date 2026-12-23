@@ -23,7 +23,22 @@
 claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-**GitHub Copilot, Codex, Gemini CLI, OpenCode, Cursor или несколько программ одновременно.** Установщик определяет установленные программы, показывает все планируемые изменения и приступает к работе только после подтверждения.
+<a id="other-programs"></a>
+**Другие программы.** Для каждой предусмотрен собственный плагин:
+
+| Программа | Установка |
+|---|---|
+| GitHub Copilot CLI | `copilot plugin marketplace add rettargatted/taskoutfit`<br>`copilot plugin install taskoutfit@taskoutfit` |
+| VS Code | Палитра команд, **Chat: Install Plugin from Source**, `https://github.com/rettargatted/taskoutfit` |
+| Codex | `codex plugin marketplace add rettargatted/taskoutfit`<br>затем `/plugins` для установки и `/hooks` для подтверждения |
+| Gemini CLI | `gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini` |
+| Factory Droid | `droid plugin marketplace add https://github.com/rettargatted/taskoutfit`<br>`droid plugin install taskoutfit@taskoutfit --scope user` |
+| OpenCode | `opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'` |
+| Cursor, Qwen Code, Google Antigravity | две-три команды, [приведены здесь](docs/PLUGINS.md#installation) |
+
+Возможности и статус каждого плагина: [Плагины для других программ](docs/PLUGINS.md).
+
+**Несколько программ одновременно, только текстом.** Вместо плагинов установщик добавляет правила и навыки в найденные программы, без самостоятельно работающего кода. Он показывает все планируемые изменения и приступает к работе только после подтверждения.
 
 ```bash
 git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
@@ -138,12 +153,13 @@ taskoutfit учитывает имеющуюся конфигурацию и м�
 | Программа | Статус | Объём |
 |---|---|---|
 | Claude Code | **проверено** | Все компоненты, обязательность проверок контролирует программа |
-| GitHub Copilot CLI | **проверено** | Общие и профессиональные правила, память, планировщик, промпты, строгая проверка |
-| Codex, Gemini CLI, OpenCode | экспериментально | Тот же объём, что в Copilot |
-| Cursor | экспериментально | Тот же объём; правила однократно вставляются в настройки |
+| GitHub Copilot CLI | **проверено** | Все компоненты; непроверенная работа возвращается один раз |
+| VS Code, Codex, Gemini CLI, Qwen Code, Factory Droid, Google Antigravity | экспериментально | Тот же объём, что в Copilot; в Codex без агентов |
+| Cursor | экспериментально | Тот же объём; карточку профессии выбирает модель |
+| OpenCode | экспериментально | Правила, карточки профессий, навыки и агенты, без возврата непроверенной работы |
 | Чаты на сайтах | экспериментально | Краткие инструкции и навыки для загрузки |
 
-*Проверено*: установлено, загрузка подтверждена самой программой. *Экспериментально*: выполнено по официальной документации программы, в ней самой ещё не подтверждено. [Сообщить о результате](https://github.com/rettargatted/taskoutfit/issues).
+*Проверено*: установлено, загрузка подтверждена самой программой; в Copilot вместо модели отвечала локальная имитация. *Экспериментально*: выполнено по официальной документации программы, в ней самой ещё не подтверждено. [Сообщить о результате](https://github.com/rettargatted/taskoutfit/issues).
 
 ## Безопасность и конфиденциальность
 
@@ -213,6 +229,7 @@ taskoutfit распространяется бесплатно. Проверки
 | Документ | Содержание |
 |---|---|
 | [Техническое описание](docs/HOW-IT-WORKS.md) | Устройство, уровни, параметры, команды, файлы |
+| [Плагины для других программ](docs/PLUGINS.md) | Установка, возможности и статус для девяти программ |
 | [Профессии и задачи](docs/PROFESSIONS.md) | Все 139 карточек с русскими названиями |
 | [Измерения](docs/MEASUREMENTS.md) | Результаты, расход и то, что не испытано |
 | [Исследование](docs/RESEARCH.md) | Изученные проекты и принятые решения |

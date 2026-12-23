@@ -107,7 +107,7 @@ In a terminal, from the plugin's folder: `python3 scripts/setup.py` shows its ow
 
 ## In other AI programs
 
-`scripts/connect.py` puts two things where the program looks for them: one marked block in its rules file, and five skills in `~/.agents/skills`.
+The native plugins are described in [Plugins for other programs](PLUGINS.md). The installer is the other way, text only: `scripts/connect.py` puts two things where the program looks for them: one marked block in its rules file, and five skills in `~/.agents/skills`.
 
 | Program | Rules go to | Seen in the program |
 |---|---|---|

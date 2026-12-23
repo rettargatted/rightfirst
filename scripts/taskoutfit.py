@@ -9,6 +9,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import connect, home, intake
+from words import FORCE, INFO, KEEP, SETUP, SHORT_REPLY, STOP, SWITCH, asks_person, part_switch
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
@@ -25,16 +26,6 @@ LEVELS = {        # how many runs of each agent a level needs at most
     4: dict(name="full with council", checker=1, tester=3, council=3),
 }
 
-NAME = r"(?:taskoutfit|конвейер)"
-TURN = r"(?:(?:turn|switch)\s+)?(?:on|off)|enable|disable|вкл\w*|выкл\w*|откл\w*"
-SWITCH = re.compile(rf"^(?:{NAME}\s+(?:{TURN})|(?:{TURN})\s+{NAME}|(?:turn|switch)\s+{NAME}\s+(?:on|off))"
-                    r"(?P<all>\s+(?:everywhere|in all chats|везде|во всех чатах))?[\s.!]*$", re.I)
-INFO = re.compile(rf"^{NAME}(\s+(?:status|help|статус|помощь))?[\s.!?]*$", re.I)
-SETUP = re.compile(rf"^(?:{NAME}\s+(?:setup|set up|настрой\w*)|(?:set\s*up|remove|uninstall|export|настро\w+|удали\w*|перенеси)\s+(?:the\s+)?(?:(?:skills|навыки)\s+)?{NAME})\b", re.I)
-KEEP = re.compile(r"^(?:remember|запомни)\s*:\s*(\S.*)$", re.I | re.S)
-FORCE = re.compile(rf"^{NAME}\s*([0-4])?\s*:\s*", re.I)
-STOP = re.compile(r"^(stop|cancel|enough|no checks|стоп|хватит|отмена|достаточно|без проверки)[\s.!]*$", re.I)
-SHORT_REPLY = re.compile(r"^(yes|no|ok|okay|go|go on|start|continue|thanks|thank you|да|нет|ок|окей|давай|делай|начинай|продолжай|спасибо)[\s!.+]*$", re.I)
 WORK = {"NONE": 0, "SMALL": 0, "NORMAL": 1, "LARGE": 3}
 
 
@@ -313,19 +304,6 @@ def go_on(chat):
     out()
 
 
-def part_switch(msg):
-    """"taskoutfit off memory", "turn off checks in taskoutfit", «выключи в taskoutfit память»: (part, on) or None."""
-    if len(msg) > 90 or not re.search(rf"\b{NAME}\b", msg, re.I):
-        return None
-    turn = re.search(r"\b(?:(?:turn|switch)\s+)?(on|off)\b|\b(enable|disable|вкл\w*|выкл\w*|откл\w*|верни)\b", msg, re.I)
-    if not turn:
-        return None
-    rest = re.sub(rf"\b{NAME}\b", " ", msg[:turn.start()] + " " + msg[turn.end():], flags=re.I)
-    rest = re.sub(r"\b(?:turn|switch|the|in|for|please|part|в|из|для|часть|пожалуйста)\b|[.,!:«»\"'`]", " ", rest, flags=re.I)
-    part = home.part_named(rest)
-    return part and (part, not re.match(r"off|disable|выкл|откл", (turn[1] or turn[2]).lower()))
-
-
 def on_session(data, sid):
     """A new, resumed or compacted chat: the person's rules. Their files are only read here."""
     if (STATE / "off").exists():
@@ -513,12 +491,6 @@ def on_agent(data, sid):
         s["done"].append([m[1], "no verdict" if not v else "clean" if trifles else v[-1].lower()])
         chat.save()
         journal(what=m[1], chat=sid, verdict=s["done"][-1][1])
-
-
-def asks_person(text):
-    """The last line is a question: the person has to answer before the work can go on."""
-    lines = (text or "").strip().splitlines()
-    return bool(lines) and lines[-1].rstrip(" *_`\"»”)").endswith(("?", "？", "؟"))
 
 
 def on_stop(data, sid):

@@ -51,7 +51,10 @@ The code shows that a difference was displayed, not who approved it: the assista
 - In a checked job, agents of Claude Code. The ones that check can read files, run commands and search the web; the worker can also edit files. **Claude Code's own permission prompts apply to all of them.** They are told not to send, publish, pay or delete for good. That is an instruction, not a lock: the lock is your permission settings.
 - To look at a page, a browser that is already installed, with an empty temporary profile.
 
-In Copilot, Codex, Gemini CLI, OpenCode and Cursor none of our code runs by itself. There it is text that the AI follows. When you correct it, the AI may run one command that saves the rule.
+In other programs it depends on how taskoutfit was added:
+
+- **As a plugin**, the program runs `scripts/elsewhere.py` at the start of a chat, with each request and at the end of an answer. It reads your settings and corrections, the words of the request and, in Copilot, Factory Droid and Antigravity, the end of the chat transcript, to see whether the answer says what was checked. It does not use the network or call a model. For each chat it keeps a small file in the plugin's data folder or `~/.taskoutfit/chats` for 30 days: whether a task is open and, in Cursor, the end of the last answer. The request itself and your account data are not kept.
+- **With `install.py`**, none of our code runs by itself. It is text that the AI follows. When you correct it, the AI may run one command that saves the rule.
 
 ## Sends
 

@@ -23,7 +23,22 @@
 claude plugin install taskoutfit --marketplace rettargatted/taskoutfit
 ```
 
-**GitHub Copilot, Codex, Gemini CLI, OpenCode, Cursor, or several programs at once.** The installer detects the installed programs, presents every planned change and proceeds only after confirmation.
+<a id="other-programs"></a>
+**Other programs.** Each has a plugin of its own:
+
+| Program | Installation |
+|---|---|
+| GitHub Copilot CLI | `copilot plugin marketplace add rettargatted/taskoutfit`<br>`copilot plugin install taskoutfit@taskoutfit` |
+| VS Code | Command Palette, **Chat: Install Plugin from Source**, `https://github.com/rettargatted/taskoutfit` |
+| Codex | `codex plugin marketplace add rettargatted/taskoutfit`<br>then `/plugins` to install and `/hooks` to approve |
+| Gemini CLI | `gemini extensions install https://github.com/rettargatted/taskoutfit --ref gemini` |
+| Factory Droid | `droid plugin marketplace add https://github.com/rettargatted/taskoutfit`<br>`droid plugin install taskoutfit@taskoutfit --scope user` |
+| OpenCode | `opencode plugin add 'github:rettargatted/taskoutfit::path:plugin'` |
+| Cursor, Qwen Code, Google Antigravity | two or three commands, [listed here](docs/PLUGINS.md#installation) |
+
+Scope and status of each plugin: [Plugins for other programs](docs/PLUGINS.md).
+
+**Several programs at once, as text only.** Instead of the plugins, the installer adds the rules and skills to the programs it finds, without code that runs by itself. It presents every planned change and proceeds only after confirmation.
 
 ```bash
 git clone https://github.com/rettargatted/taskoutfit ~/taskoutfit
@@ -138,12 +153,13 @@ Permissions, hooks, access settings and files of other plugins are excluded from
 | Program | Status | Scope |
 |---|---|---|
 | Claude Code | **checked** | All components, with enforced verification |
-| GitHub Copilot CLI | **checked** | Working and professional rules, corrections, planner, prompt writer, strict check |
-| Codex, Gemini CLI, OpenCode | experimental | The same scope as Copilot |
-| Cursor | experimental | The same scope; the rules are pasted into its settings once |
+| GitHub Copilot CLI | **checked** | All components; verification returns the work once |
+| VS Code, Codex, Gemini CLI, Qwen Code, Factory Droid, Google Antigravity | experimental | The same scope as Copilot; Codex without agents |
+| Cursor | experimental | The same scope; the profession card is selected by the model |
+| OpenCode | experimental | Rules, profession cards, skills and agents, without the return of unchecked work |
 | Web chats | experimental | Concise instructions and skills to upload |
 
-*Checked*: installed, and confirmed to be loaded by the program. *Experimental*: built to the official documentation of the program and not yet confirmed in it. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
+*Checked*: installed and confirmed to be loaded by the program; in Copilot a local stand-in took the place of the model. *Experimental*: built to the official documentation of the program and not yet confirmed in it. [Reports are welcome](https://github.com/rettargatted/taskoutfit/issues).
 
 ## Security and privacy
 
@@ -211,6 +227,7 @@ Installed skills remain available and are used where suitable. Two systems that 
 | Document | Content |
 |---|---|
 | [How it works](docs/HOW-IT-WORKS.md) | Architecture, levels, settings, commands, files |
+| [Plugins for other programs](docs/PLUGINS.md) | Installation, scope and status for nine programs |
 | [Professions and tasks](docs/PROFESSIONS.md) | All 139 cards |
 | [Measurements](docs/MEASUREMENTS.md) | Results, usage and what has not been tested |
 | [Research](docs/RESEARCH.md) | Projects studied and the decisions drawn from them |

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "python3 \"${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}/scripts/elsewhere.py\" copilot start",
+        "timeoutSec": 15
+      }
+    ],
+    "userPromptTransformed": [
+      {
+        "type": "command",
+        "bash": "python3 \"${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}/scripts/elsewhere.py\" copilot prompt",
+        "timeoutSec": 15
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "python3 \"${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}/scripts/elsewhere.py\" copilot stop",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

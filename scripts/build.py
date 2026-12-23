@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Makes the plugins for other programs from the same rules, skills and cards that Claude Code gets.
+
+build.py                     renews plugin/ and the marketplace files (Codex, Copilot, VS Code, Cursor, OpenCode, Factory Droid)
+build.py --check             says whether they are up to date
+build.py --branch <name> <new folder>   the extension for gemini, qwen or antigravity: these programs read it from the root of a repository"""
+import json, re, shutil, sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import connect, fields, home
+
+ROOT = home.ROOT
+MAIN = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+ABOUT = {k: MAIN[k] for k in ("name", "version", "description", "author", "license")}
+REPO = "https://github.com/rettargatted/taskoutfit"
+SHORT = "Defines the task, applies the rules of the relevant profession and verifies the result before it is reported as complete"
+SCRIPTS = ("connect.py", "elsewhere.py", "fields.py", "home.py", "screenshot.sh", "words.py")
+AGENTS = {
+    "checker": "Compares a finished result with the request point by point and looks for errors by reading. Use after a job of several files or many steps; give it the request and the result.",
+    "tester": "Runs a finished result and uses it the way a person would. Use after making or repairing a program, page, document or setting; give it the request and the path.",
+    "council": "Looks at a working result as a USER, a PROFESSIONAL or a SKEPTIC and proposes what to keep, improve, remove or add. Use for large work, after the errors are corrected; name the role in the first line.",
+}
+
+
+def js(d):
+    return json.dumps(d, ensure_ascii=False, indent=2) + "\n"
+
+
+def agent(name, head, root):
+    """head: the lines this program understands; root: how the text names the folder of the plugin."""
+    body = (ROOT / f"agents/{name}.md").read_text(encoding="utf-8").split("---\n", 2)[2]
+    body = body.replace("${CLAUDE_PLUGIN_ROOT}", root).replace("with Read once", "once")
+    return f"---\nname: taskoutfit-{name}\ndescription: {AGENTS[name]}\n" + "".join(f"{x}\n" for x in head) + "---\n" + body
+
+
+def agents(folder, end, head=lambda name: []):
+    return {f"{folder}/taskoutfit-{n}{end}": agent(n, head(n), "<the folder of the taskoutfit plugin>") for n in AGENTS}
+
+
+def common():
+    """What every program gets: skills, rules, the script and what it reads."""
+    out = {f"skills/{name}/{path}": body for name, files in connect.portable().items() for path, body in files.items()}
+    out = {k: re.sub(r"taskoutfit:(checker|tester|council)", r"taskoutfit-\1", v) for k, v in out.items()}
+    out["skills/taskoutfit/SKILL.md"] = (ROOT / "prompts/plugin-setup.md").read_text(encoding="utf-8")
+    for name in ("fields.json", "professions.json"):
+        out[f"skills/professional-rules/references/{name}"] = (fields.HERE / name).read_text(encoding="utf-8")
+    out.update({f"scripts/{s}": (ROOT / "scripts" / s).read_text(encoding="utf-8") for s in SCRIPTS})
+    out["prompts/rules.md"] = (ROOT / "prompts/rules.md").read_text(encoding="utf-8")
+    out["LICENSE"] = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    return out
+
+
+def run(program, event, root):
+    return f'python3 "{root}/scripts/elsewhere.py" {program} {event}'
+
+
+def claude_style(program, root, names=("SessionStart", "UserPromptSubmit", "Stop"), unit=1):
+    return {"hooks": {n: [{"hooks": [{"type": "command", "command": run(program, e, root), "timeout": 15 * unit}]}]
+                      for n, e in zip(names, ("start", "prompt", "stop"))}}
+
+
+def plugin():
+    """plugin/: one folder for the programs whose manifest can name the files it uses."""
+    readme = f"""# taskoutfit, the plugin for other programs
+
+Made by `scripts/build.py` from the main repository; changes are made there. Installation and what works in which program: {REPO}#other-programs
+"""
+    codex = {**ABOUT, "homepage": REPO, "repository": REPO, "skills": "./skills/", "hooks": "./hooks/codex.json",
+             "interface": {"displayName": "taskoutfit", "shortDescription": "Professional rules and a check before the work is reported as complete", "longDescription": MAIN["description"],
+                           "developerName": "taskoutfit contributors", "category": "Productivity", "capabilities": ["Read", "Write"], "websiteURL": REPO}}
+    copilot_hooks = {"version": 1, "hooks": {n: [{"type": "command", "bash": run("copilot", e, "${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}"), "timeoutSec": 15}]
+                                             for n, e in (("sessionStart", "start"), ("userPromptTransformed", "prompt"), ("agentStop", "stop"))}}
+    cursor_hooks = {"version": 1, "hooks": {n: [{"command": run("cursor", e, "${CURSOR_PLUGIN_ROOT}"), "timeout": 15, **({"loop_limit": 1} if e == "stop" else {})}]
+                                            for n, e in (("sessionStart", "start"), ("beforeSubmitPrompt", "prompt"), ("afterAgentResponse", "answer"), ("stop", "stop"))}}
+    return {
+        **common(), "README.md": readme,
+        ".codex-plugin/plugin.json": js(codex), "hooks/codex.json": js(claude_style("codex", "${PLUGIN_ROOT}")),
+        ".github/plugin/plugin.json": js({**ABOUT, "repository": REPO, "skills": "skills/", "agents": "agents/copilot/", "hooks": "hooks/copilot.json"}),
+        "hooks/copilot.json": js(copilot_hooks), **agents("agents/copilot", ".agent.md"),
+        ".cursor-plugin/plugin.json": js({**ABOUT, "repository": REPO, "skills": "./skills/", "agents": "./agents/cursor/", "hooks": "./hooks/cursor.json"}),
+        "hooks/cursor.json": js(cursor_hooks), **agents("agents/cursor", ".md"),
+        ".factory-plugin/plugin.json": js({**ABOUT, "repository": REPO, "hooks": "./hooks/droid.json"}),
+        "hooks/droid.json": js(claude_style("droid", "${DROID_PLUGIN_ROOT}")), **agents("droids", ".md", lambda n: ["model: inherit"]),
+        "package.json": js({"name": "taskoutfit", "version": MAIN["version"], "description": MAIN["description"], "license": "MIT", "type": "module", "main": "./opencode.js", "exports": {".": "./opencode.js"}}),
+        "opencode.js": (ROOT / "packaging/opencode.js").read_text(encoding="utf-8"), **agents("agents/opencode", ".md"),
+    }
+
+
+def markets():
+    """The files by which a program finds the plugin in this repository."""
+    entry = {"name": "taskoutfit", "source": "./plugin", "description": SHORT}
+    market = {"name": "taskoutfit", "owner": MAIN["author"], "plugins": [entry]}
+    return {
+        ".agents/plugins/marketplace.json": js({"name": "taskoutfit", "interface": {"displayName": "taskoutfit"}, "plugins": [
+            {"name": "taskoutfit", "source": {"source": "local", "path": "./plugin"}, "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}),
+        ".github/plugin/marketplace.json": js({**market, "plugins": [{**entry, "version": MAIN["version"]}]}),
+        ".cursor-plugin/marketplace.json": js(market),
+        ".factory-plugin/marketplace.json": js(market),
+    }
+
+
+def branch(name):
+    """An extension whose files lie at the root."""
+    title, install = {"gemini": ("Gemini CLI", f"gemini extensions install {REPO} --ref gemini"),
+                      "qwen": ("Qwen Code", f"git clone -b qwen {REPO} taskoutfit-qwen\nqwen extensions install ./taskoutfit-qwen"),
+                      "antigravity": ("Google Antigravity", f"git clone -b antigravity {REPO} taskoutfit-antigravity\nagy plugin install ./taskoutfit-antigravity")}[name]
+    out = {**common(), "README.md": f"# taskoutfit for {title}\n\n```bash\n{install}\n```\n\nThis branch is made by `scripts/build.py` from the [main repository]({REPO}), which has the documentation and the source.\n"}
+    if name == "gemini":
+        out["gemini-extension.json"] = js({k: ABOUT[k] for k in ("name", "version", "description")})
+        out["hooks/hooks.json"] = js(claude_style("gemini", "${extensionPath}", ("SessionStart", "BeforeAgent", "AfterAgent"), 1000))
+        out.update(agents("agents", ".md", lambda n: ["kind: local", "max_turns: 20"]))
+    elif name == "qwen":
+        out[".qoder-plugin/plugin.json"] = js({**ABOUT, "repository": REPO})
+        out["hooks/hooks.json"] = js(claude_style("qwen", "${QODER_PLUGIN_ROOT}"))
+        out.update(agents("agents", ".md"))
+    else:
+        out[".antigravity-plugin/plugin.json"] = js({**ABOUT, "repository": REPO})
+        out["hooks.json"] = js({"taskoutfit": {n: [{"type": "command", "command": f"python3 ./scripts/elsewhere.py antigravity {e}", "timeout": 15}]
+                                               for n, e in (("SessionStart", "start"), ("PreInvocation", "prompt"), ("Stop", "stop"))}})
+        out.update(agents("agents", ".md", lambda n: ["mainAgent: false", "subagent: true"]))
+    return out
+
+
+def lay(root, files):
+    for path, body in files.items():
+        home.write(root / path, body)
+
+
+def stale():
+    want = {**{f"plugin/{k}": v for k, v in plugin().items()}, **markets()}
+    have = {f.relative_to(ROOT).as_posix() for f in (ROOT / "plugin").rglob("*") if f.is_file() and "__pycache__" not in f.parts and f.name != ".DS_Store"}
+    return sorted([k for k, v in want.items() if not (ROOT / k).is_file() or (ROOT / k).read_text(encoding="utf-8") != v] + list(have - set(want)))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        old = stale()
+        sys.exit("Out of date, run scripts/build.py: " + ", ".join(old[:8]) if old else 0)
+    if len(sys.argv) == 4 and sys.argv[1] == "--branch" and sys.argv[2] in ("gemini", "qwen", "antigravity"):
+        target = Path(sys.argv[3])
+        if target.exists() and any(target.iterdir()):
+            sys.exit(f"{target} is not empty")
+        lay(target, branch(sys.argv[2]))
+    elif len(sys.argv) == 1:
+        shutil.rmtree(ROOT / "plugin", ignore_errors=True)
+        lay(ROOT / "plugin", plugin())
+        lay(ROOT, markets())
+    else:
+        sys.exit(__doc__)

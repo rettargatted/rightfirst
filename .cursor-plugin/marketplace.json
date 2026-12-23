@@ -1,0 +1,13 @@
+{
+  "name": "taskoutfit",
+  "owner": {
+    "name": "taskoutfit contributors"
+  },
+  "plugins": [
+    {
+      "name": "taskoutfit",
+      "source": "./plugin",
+      "description": "Defines the task, applies the rules of the relevant profession and verifies the result before it is reported as complete"
+    }
+  ]
+}

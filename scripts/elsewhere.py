@@ -26,6 +26,7 @@ SAID = re.compile(r"✓|\b(checked|verified|tested|not checked|провер\w+|�
 RETURN = ("The work is not reported as complete yet: the answer does not say what was checked. Reread the request and compare the result with it point by point, "
           "open or run what the person will use, correct what is wrong. Then give the final answer with a last line that starts with ✓: what was checked and how, and what was not. "
           "If this cannot be checked here, say so in that line.")
+HOOK_TEXT = re.compile(r"\A(\s*<hook_context>.*?</hook_context>)+\s*", re.S)  # Gemini CLI puts the text of the start hook before the first message
 
 
 class Chat:
@@ -198,7 +199,7 @@ def answer_to(program, event, d):
         return {"copilot": {"additionalContext": text}, "cursor": {"additional_context": text}, "opencode": {"text": text}}.get(program) or inject(text)
 
     if event == "prompt":
-        msg = str(d.get("prompt") or d.get("lastUserInput") or "")
+        msg = HOOK_TEXT.sub("", str(d.get("prompt") or d.get("lastUserInput") or ""))
         if program == "antigravity":  # called before every step: once for each new message
             chat, seen = Chat(program, sid), hashlib.sha256(msg.encode()).hexdigest()[:16]
             if not msg or chat.s.get("seen") == seen:

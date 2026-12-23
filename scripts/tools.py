@@ -2,6 +2,7 @@
 """Checked skills and connectors: what fits a task, what access it gets. No network, no model, installs nothing.
 
 tools.py find "<task or kind of work>"   up to three that fit and are not installed
+tools.py packs "<task or profession>"    open skill sets for that profession, with what they cost in every chat
 tools.py list                            all of them
 tools.py pins                            what changed since the check: compares with your copy of the marketplace
 tools.py scan <folder>                   dangerous places in someone else's skill, before you use it"""
@@ -14,6 +15,7 @@ import home
 
 CATALOGUE = home.data(home.ROOT / "tools/catalogue.json")
 TOOLS = CATALOGUE.get("tools", [])
+PACKS = home.data(home.ROOT / "tools/packs.json").get("packs", [])
 OFFERED = home.HOME / "offered.json"
 MARKET = home.CONFIG / "plugins/marketplaces/claude-plugins-official/.claude-plugin/marketplace.json"
 RISKS = {  # places worth reading with one's own eyes; a match is a question, not a verdict
@@ -70,6 +72,19 @@ def describe(t):
     return "\n".join(lines + [f"  source: {t['source']}", f"  install after a yes: {t['install']}"])
 
 
+def packs(message):
+    """Skill sets for the profession named or meant by the message, the lightest first."""
+    import fields
+    name = message.strip().lower().replace(" ", "-")
+    card = next((p for p in fields.PROFESSIONS if name in (p["name"], p["title"].lower().replace(" ", "-"), p["ru"].lower().replace(" ", "-"))), None) or fields.profession(message)
+    return card, sorted((k for k in PACKS if card and card["name"] in k["professions"]), key=lambda k: k["tokens"])
+
+
+def describe_pack(k):
+    return (f"{k['name']} (made by {k['by']}): {k['gives']}\n  size: {k['skills']} skills, about {k['tokens']} tokens in every chat while installed\n"
+            f"  licence: {k['licence']}; source: {k['source']} (read at {k['seen']})\n  install after a yes: {k['install']}")
+
+
 def offered(name):
     import time
     home.write(OFFERED, json.dumps({**home.data(OFFERED), name: int(time.time())}, indent=1) + "\n")
@@ -119,6 +134,12 @@ if __name__ == "__main__":
     if what == "find" and value:
         got = find(value)
         print("\n\n".join(map(describe, got)) or "Nothing on the checked list is missing for this. Other reviewed connectors: https://claude.ai/directory")
+    elif what == "packs" and value:
+        import fields
+        card, got = packs(value)
+        if card:
+            print(f"{card['title']}: built in, no cost until a request needs them: {'; '.join(t for t, _, _ in fields.methods(card['name']))}\n")
+        print("\n\n".join(map(describe_pack, got)) or "No set was found for this that is open, licensed and read. The built-in card and methods work without one.")
     elif what == "list":
         here = {t["name"] for t in missing()}
         for t in TOOLS:

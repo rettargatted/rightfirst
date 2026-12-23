@@ -70,6 +70,22 @@ The question of this review: how to cover far more professions without becoming 
 | i-have-adhd (67) | users ask for measurements | [measurements](MEASUREMENTS.md), with untested parts named |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (126) | a request for a learning phase (#15) | saved corrections |
 
+## Third review, for version 0.5.0
+
+The question of this review: how to give each profession its own skills without paying for all of them in every chat. Sixteen open collections were downloaded and read. A program that supports skills loads the name and description of every installed skill into every chat, whether or not the task needs them. That constant load was estimated for each set as characters divided by four.
+
+| Collection (thousands of stars) | Skills | Observation | Decision here |
+|---|---|---|---|
+| [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) `cda82fc` (38.5), Apache-2.0 | 4 to 44 in a set | one set takes about 250 to 8,700 tokens in every chat | listed by profession, with that figure |
+| [anthropics/financial-services](https://github.com/anthropics/financial-services) `18162e3` (42), [claude-for-legal](https://github.com/anthropics/claude-for-legal) `4a6c651` (10.3), Apache-2.0 | 3 to 20 in a set | deep procedures for one office role | listed for those roles |
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) `52e78c7` (67.9), [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) `702dac3` (126), MIT | 53 and 26 | strong for daily work in one field; about 4,700 and 2,600 tokens in every chat | listed for those fields |
+| [GarethManning/claude-education-skills](https://github.com/GarethManning/claude-education-skills) `17b648e` (1.2), CC BY-SA 4.0 | 8 to 20 in a set | methods of teaching with named sources | listed; nothing copied |
+| [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) `e4e38c1` (61), MIT | 177 | about 17,200 tokens in every chat if installed whole | not listed: single skills should be chosen by hand |
+| alirezarezvani/claude-skills (31.5), mohitagw15856/pm-claude-skills (1.7) | 502 and 4,256 | the size itself makes the choice hard | not listed |
+| anthropics/healthcare, anthropics/life-sciences | 11 and others | no licence is stated | not listed |
+
+From these came the form of the built-in methods: a typical task, the order of steps, what to ask first, what the result must contain. The texts are our own. Unlike skills, methods are not announced to the model in advance: a program selects one by the words of the request, so 417 methods take no space until one is needed.
+
 The official advice for [CLAUDE.md](https://code.claude.com/docs/en/memory) (under 200 lines, specific and verifiable instructions, no contradictions, procedures in skills) is the basis of the review in `improve`.
 
 ## Not taken, and why
@@ -92,6 +108,7 @@ If you want one of these whole, install the original: it is better than a retell
 
 [tools/catalogue.json](../tools/catalogue.json) has 30 entries. For each one we looked at who publishes it, its licence, whether the repository is alive, what access it gets and how you sign in. **The programs themselves were not run or audited.** An entry installs from one of Anthropic's own marketplaces (`claude-plugins-official`, `anthropic-agent-skills`) or is switched on in the connector settings of claude.ai.
 
+- `python3 scripts/tools.py packs "<profession>"` shows the built-in methods and the open skill sets for a profession, from [tools/packs.json](../tools/packs.json).
 - `python3 scripts/tools.py pins` compares the version we looked at with the one the marketplace gives now.
 - `python3 scripts/tools.py scan <folder>` looks for dangerous patterns in a downloaded skill. It finds the obvious ones and proves nothing.
 - Left out because their access was not checked: Cloudflare, Miro, Hugging Face, Asana, GitLab, Microsoft 365. Look for them in [Claude's directory](https://claude.ai/directory).

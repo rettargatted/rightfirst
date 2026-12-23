@@ -3,7 +3,7 @@
 
 python3 fields.py "make a landing page with 3D"   names and paths: up to two sets and one profession card
 python3 fields.py --list                          all sets and cards
-python3 fields.py --page                          rewrites docs/PROFESSIONS.md after a card changed
+python3 fields.py --page                          rewrites docs/PROFESSIONS.md after a card, method or skill set changed
 Nothing fits: no output, exit code 1."""
 import json, re, sys
 from pathlib import Path
@@ -67,6 +67,50 @@ def every(message):
     return pick(message) + ([card] if card else [])
 
 
+def methods(name):
+    """The working methods of a profession: [(title, stems, steps)]."""
+    path = HERE / "methods" / f"{name}.md"
+    if not path.is_file():
+        return []
+    return [(m[1].strip(), [plain(w) for w in m[2].split(",") if w.strip()], m[3].strip()) for m in
+            re.finditer(r"(?ms)^## ([^\n]+)\n<!-- words: ([^\n]+?) -->\n(.+?)(?=^## |\Z)", path.read_text(encoding="utf-8"))]
+
+
+def method(name, message):
+    """The one method whose stems fit the message best (heavier sum, then longer, then earlier), or None.
+    A stem that already names the profession ("newsletter" for an email marketer) tells little about the task: half the weight."""
+    msg, found = plain(message), []
+    own = next(p["words"] for p in PROFESSIONS if p["name"] == name)
+    for order, (title, stems, steps) in enumerate(methods(name)):
+        hits = [w for w in stems if re.search(stem(w), msg)]
+        if hits:
+            found.append((-sum(1 if re.search(own, w) else 2 for w in hits), -sum(map(len, hits)), order, title, steps))
+    return min(found)[3:] if found else None
+
+
+def stem(word):
+    """A stem matches at the start of a word. A short one would catch strangers ("ad" in "address"), so it needs the whole word."""
+    if len(word) <= 4 and word.isascii():
+        return rf"\b{re.escape(word)}(s|es|\w?ed|\w?ing|\w?er)?\b"
+    return rf"\b{re.escape(word)}" + (r"\b" if len(word) <= 2 else "")
+
+
+def ready(name, message):
+    """The card and one method as text: inserted into the request, so the model spends no step on opening files.
+    Sources stay in the file; other methods are only named."""
+    path = HERE / "professions" / f"{name}.md"
+    card = re.sub(r" ?\[\d+\]", "", path.read_text(encoding="utf-8").partition("\n## Sources")[0]).strip()
+    title, _, body = card[2:].partition("\n")
+    out = f"FIELD RULES, {title} ({path}):\n" + re.sub(r"\n{2,}", "\n", body.replace("## Checks", "Checks:")).strip()
+    best = method(name, message)
+    if best:
+        out += f"\n\nMETHOD, {best[0]}:\n{best[1]}"
+    rest = [t for t, _, _ in methods(name) if not best or t != best[0]]
+    if rest:
+        out += f"\n\n{'Other methods' if best else 'Methods'}, open only if the task needs one: {'; '.join(rest)} ({HERE / 'methods' / (name + '.md')})"
+    return out
+
+
 def by_group(line, head="## {}\n"):
     """The cards as text, group by group: line is a template with the keys of a card."""
     out, group = [], ""
@@ -80,13 +124,30 @@ def by_group(line, head="## {}\n"):
 
 def public_list():
     """docs/PROFESSIONS.md, made from professions.json."""
+    packs = json.loads((HERE.parent / "tools/packs.json").read_text(encoding="utf-8"))["packs"]
+    rows = by_group("| [{title}](../fields/{file}) | {ru} | {about} | @{name}@ | ={name}= |", "## {}\n\n| Profession | По-русски | Covers | Methods | Skill sets |\n|---|---|---|---|---|")
+    rows = re.sub(r"@([a-z0-9-]+)@", lambda m: f"[{'; '.join(t for t, _, _ in methods(m[1]))}](../fields/methods/{m[1]}.md)", rows)
+    rows = re.sub(r"=([a-z0-9-]+)=", lambda m: ", ".join(f"[{k['name']}](#{k['name']})" for k in packs if m[1] in k["professions"]) or "–", rows)
+    sets = "\n".join(f"| <a id=\"{k['name']}\"></a>[{k['name']}]({k['source']}) | {k['gives']} | {k['skills']} | {k['tokens']} | {k['licence']} | `{k['install'].split(' && ')[0]}`<br>`{k['install'].split(' && ')[1]}` |" for k in packs)
     return f"""# Professions and tasks
 
-{len(PROFESSIONS)} cards. Each holds working rules, a table of checks and the sources they rest on. A card is chosen automatically by the wording of a request; when the wording does not settle it, the model that sets the level of checking chooses from this list. The {len(FIELDS)} detailed rule sets for kinds of result (websites, code, data, documents and others) are in [fields](../fields) and apply alongside a card.
+{len(PROFESSIONS)} cards and {sum(len(methods(p["name"])) for p in PROFESSIONS)} working methods. Each holds working rules, a table of checks and the sources they rest on. A card is chosen automatically by the wording of a request; when the wording does not settle it, the model that sets the level of checking chooses from this list. The {len(FIELDS)} detailed rule sets for kinds of result (websites, code, data, documents and others) are in [fields](../fields) and apply alongside a card.
 
 Cards for health, law, finance and building give general working rules. They do not replace a licensed specialist.
 
-""" + by_group("| [{title}](../{path}) | {ru} | {about} |".replace("{path}", "fields/{file}"), "## {}\n\n| Profession | По-русски | Covers |\n|---|---|---|") + "\n"
+## What a request receives
+
+The card of the profession and the one method that fits the request. The other methods are only named, with the path to their file. A request that belongs to no profession receives nothing.
+
+""" + rows + f"""
+
+## Skill sets by other authors
+
+Optional. The descriptions of installed skills are loaded into every chat, so a set is worth installing for work done almost every day. The column "Tokens" is an estimate of that constant load. The sets were read and their installation was tested; the skills themselves were not used. Nothing is installed without your consent.
+
+| Set | Covers | Skills | Tokens in every chat | Licence | Installation |
+|---|---|---|---|---|---|
+{sets}""" + "\n"
 
 
 def check_part(text):

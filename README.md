@@ -85,9 +85,13 @@ In Claude Code the order of checks is enforced by the program: at levels 2 to 4 
 
 Rules for 139 professions and tasks supplement 13 detailed standards for websites, 3D, applications, code, business, marketing, presentations, data, texts, contracts, research, games and careers. The applicable rules are selected from the wording of the request, and only those are loaded. Each card contains working rules, a table of checks and its sources.
 
+Each profession also has three working methods, 417 in total: the order of steps for a typical task, the questions to settle first and the contents of a finished result. A request receives the card and the one method that fits it, about 1,200 characters. All other cards and methods stay on disk and take no space in the chat.
+
+For daily work in one field, the list also names open skill sets by other authors for 52 professions, with the licence and the space each set takes in every chat. They are optional and are installed only with your consent.
+
 <p align="center"><a href="docs/PROFESSIONS.md"><img src="assets/professions-en.png" alt="The list of 139 professions and tasks in 13 groups; the same list as text is in docs/PROFESSIONS.md" width="100%"></a></p>
 
-[Full list with descriptions](docs/PROFESSIONS.md) · [Sources](fields/SOURCES.md) · [Adding a profession](fields/new-field.md)
+[Full list with methods and skill sets](docs/PROFESSIONS.md) · [Sources](fields/SOURCES.md) · [Adding a profession](fields/new-field.md)
 
 Cards for health, law, finance and construction contain general working rules. They do not replace a licensed specialist.
 

@@ -31,7 +31,8 @@ flowchart TD
 1. **`UserPromptSubmit`** runs before Claude sees your message. Commands (`/…`), very short replies ("ok", "continue") and Claude Code's own notifications are let through at once, with no model call. For the rest, two questions are asked at the same time:
    - *How much checking?* A model gives two labels: how much work it is and what a mistake would cost. If you said how to run the work (quicker, or more carefully), it adds a third, which lowers or raises the level. The code, not the model, turns the labels into a level.
    - *Is a brief worth it?* A quick filter drops the obvious cases, a precise one labels the kind of request, its size and how much you have already described. A brief is written only for something new, of at least medium size, that you left mostly open. If the thing cannot be made without facts only you know, you get up to three questions instead.
-   - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 139 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents get the paths and check the result against the "Checks" table of each set.
+   - *Which field is it?* `scripts/fields.py` selects up to two sets of professional rules from the 13 standards and 139 profession cards in `fields/` by the wording of the message. If the wording identifies no profession, the model that sets the level also receives the list of names and may choose one card, within the same call. The agents check the result against the "Checks" table of each set.
+   - *How does the profession work?* Each profession has three working methods in `fields/methods/`: the order of steps for its typical tasks, what to ask first, and what a finished result contains. The card and the one method that fits the request are inserted as text, without the list of sources: about 1,200 characters, 1,430 at most. No file has to be opened for them. The other two methods are only named, with the path. Outside a request that needs them, cards and methods take no space in the chat.
    - *Is a tool missing?* `scripts/tools.py` compares the words with the checked list, `tools/catalogue.json`, also without a model. If the message plainly needs something you do not have, Claude gets one entry from the list and mentions it in one line. Each tool is offered once.
 2. **The work.** At levels 1 and 2 your chat does it itself: for a small job, starting an agent costs more than it saves. At levels 3 and 4 it is done by the `worker` agent. It starts with an almost empty context, so each of its steps is cheaper than the same step in a long chat. Your chat passes the request on with a short decision about the look, and reports the result. For a new website, 3D scene or presentation (setting `first_draft_for`) your chat's own model writes the first draft in one go, and the worker checks and finishes it.
 3. **`SubagentStop`** runs when an agent finishes. The script records who finished and with what verdict. If the worker tries to finish before its stages are done, it is sent back with the name of the missing stage.
@@ -135,6 +136,7 @@ See [For a team or a company](TEAMS.md).
 | `scripts/connect.py` | other AI programs: rules files, common skills, taking them out |
 | `scripts/team.py` | settings files for a team |
 | `scripts/tools.py`, `tools/catalogue.json` | the checked list of skills and connectors |
+| `tools/packs.json` | open skill sets by profession, with the space each takes in every chat |
 | `skills/` | setup, improve, plan, prompt, full-check |
 | `scripts/improve.py` | approved, reversible changes to the user's own instructions |
 | `prompts/rules.md` | the standing rules |
@@ -147,13 +149,14 @@ See [For a team or a company](TEAMS.md).
 | `agents/` | the four agents |
 | `fields/*.md`, `fields.json` | 13 detailed standards, and the wording that selects them |
 | `fields/professions/*.md`, `professions.json` | 139 profession and task cards, and the wording that selects them |
+| `fields/methods/*.md` | 417 working methods, three for each profession, and the word stems that select them |
 | `fields/measure.mjs` | measures a page: contrast, sideways scroll, press targets, LCP, CLS |
 | `fields/new-field.md`, `SOURCES.md` | how to add a field; where the rules come from |
 | `tests/logic.py` | free test of the code, no model calls |
 | `tests/setup.py` | free test of the setup, parts, copies, offers, export and removal |
 | `tests/connect.py` | free test of other programs, the installer and team files |
 | `tests/fields.py` | free test of the field choice on 144 messages, and of the rule files |
-| `tests/professions.py` | free test of the 139 cards: structure, sources and choice on 313 messages |
+| `tests/professions.py` | free test of the 139 cards: structure, sources, and the choice of card and method on 427 messages |
 | `tests/improve.py` | free test of changes to existing files: approval, refusal, return |
 | `assets/` | pictures for this page and their source |
 | `tests/levels.py` | paid test of the level and brief choice, about $0.10 |

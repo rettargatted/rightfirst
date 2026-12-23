@@ -36,13 +36,19 @@ Four errors were planted in a finished thing. In three runs the tester found 3, 
 
 30 of 31 test messages got the expected level, at about $0.005 and 0.7 s each. One expectation was corrected after the run. The wording about the cost of a mistake was changed after that and has not been measured again. `tests/levels.py` checks a small set in English, Spanish and Russian for about $0.10. The third label ("quicker", "more careful") has been tested only in code, with the model's answers substituted.
 
-`tests/levels.py` was run on version 0.4.0: all 16 answers were as expected, at $0.125.
+`tests/levels.py` was run on version 0.4.0: all 16 answers were as expected, at $0.125. The choice of level was not changed in 0.5.0.
 
 ## Choosing the professional rules
 
-The choice by wording uses no model. It is tested on 144 messages in `tests/fields.py` and 313 in `tests/professions.py`. These messages were also used while writing the patterns, so the result on them does not predict the result on others.
+The choice by wording uses no model. It is tested on 144 messages in `tests/fields.py` and 427 in `tests/professions.py`; 80 of these also check the method. These messages were also used while writing the patterns, so the result on them does not predict the result on others.
 
 A separate set of 30 requests was therefore written without reference to the patterns and run through the complete choice, wording and model together. The first run gave the expected card in 22 of 30. After corrections it gave 26 of 30; this second figure is no longer from unseen requests. Two of the four differences were acceptable alternatives, two were errors.
+
+For version 0.5.0 two further sets of 50 new requests were run through the wording alone, without the model. Both the profession and the method were right in 19 of 50 and 22 of 50; in most other cases nothing was selected. The wording was then extended, and the same requests gave 39 and 42; these figures are no longer from unseen requests. When the wording selects nothing, the model that sets the level may name the card. That second step was not measured again on these requests.
+
+## Size of the professional rules
+
+A card with one method adds 1,222 characters to a request on average and 1,430 at most, measured over all 417 methods: about 300 tokens at four characters per token. In version 0.4.0 the card was a separate file that the agent had to open. The effect on the total use of a task was not measured.
 
 ## Not measured and not tested
 
@@ -51,7 +57,8 @@ A separate set of 30 requests was therefore written without reference to the pat
 - Copilot CLI lists the rules and skills after connecting; no task was given to it. Codex, Gemini CLI, OpenCode and Cursor were not started at all.
 - The team files in a real company.
 - The skills and connectors from the checked list: pages, licences and access were read, the programs were not run.
-- The effect of the 139 profession cards on the quality of real work. Their structure, sources and selection were tested; the cards were not reviewed by practitioners of each profession.
+- The effect of the 139 profession cards and 417 methods on the quality of real work. Their structure and selection were tested, and the sources of the cards; neither was reviewed by practitioners of each profession.
+- The open skill sets listed by profession: they were read, and each installation command was run once in a separate profile without an error; the skills themselves were not used. Their constant load is an estimate.
 - Improving existing settings as a live conversation. The commands, refusals and return were tested automatically.
 - Eleven of the thirteen detailed standards on real work; only websites and 3D were tried. 3D speed on a real phone.
 - A presentation at level 3, level 4 on anything else, several runs of one task, long real chats.

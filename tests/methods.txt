@@ -1,0 +1,40 @@
+lawyer | Review | проверь договор аренды офиса | review this contract before I sign
+lawyer | Legal | найди судебную практику юридически по неустойке | do legal research on non-competes
+hr | Policy | напиши политику удалённой работы для hr | write a remote work policy for HR
+hr | Perf | подготовь ревью эффективности сотрудника для hr | write a performance review for an employee
+recruiter | Interview | вопросы для собеседования на менеджера | interview questions for a sales manager
+teacher | Test | сделай контрольную по физике для 8 класса | make a quiz with a rubric for my class
+teacher | Talk | напиши письмо родителям ученика от учителя | teacher email to a parent about behaviour
+nurse | Handover | сделай передачу смены для медсестры | nurse SBAR handover template
+nurse | Dose | задача на расчёт дозы для медсестры | nursing dose calculation practice
+electrician | Fault | выбивает автомат в щитке | the breaker keeps tripping
+plumber | Pressure | слабый напор воды в душе | low water pressure in my shower
+carpenter | Wood | чем покрыть деревянный стол | what finish for an oak table, woodworking
+cook | Scale | чем заменить яйца в рецепте | double this recipe for ten people
+cook | Dinner | меню ужина на 12 гостей | cook a dinner party for eight guests
+veterinarian | Sick | собаку рвёт с утра | my dog is vomiting
+gardener | Sick | желтеют листья у помидоров | yellow leaves on my tomato plants
+personal-budget | Debt | как закрыть долги по кредиткам | pay off my credit card debt
+buyer | Is | как понять что интернет-магазин не мошенники | is this online shop a scam before I buy
+public-speaking | Pres | подготовь выступление с презентацией | help me rehearse a presentation speech
+seo | Drop | упал трафик из поиска seo | organic traffic drop after a google update, seo
+paid-ads | Exp | дорогая заявка в рекламе, оптимизируй | optimize Google Ads, CPA too high
+email-marketer | Letters | рассылка попадает в спам | our newsletter emails go to spam
+founder | Pres | сделай питч для инвесторов стартапа | write a pitch deck for my startup
+product-manager | Metric | упала конверсия продукта, продакт | product manager: retention dropped, find out why
+project-manager | Status | статус отчёт по проекту | write a project status report
+project-manager | Project | проект опаздывает, что делать | the project is late, what now
+sales | Objection | клиент говорит дорого, ответ на возражение | handle a sales objection about price
+translator | Review | проверь машинный перевод | review this machine translation
+musician | Mix | сведение трека, что проверить | how do I mix and master my song
+photographer | Sel | обработка фото в лайтруме | edit photos in Lightroom
+statistician | Expl | распиши доверительный интервал результата | write up the regression results for the report
+landlord | Arrears | жилец не платит за аренду | my tenant is late with rent
+farmer | Disease | пятна на листьях пшеницы у фермера | pest in my corn field
+hvac | Poor | кондиционер не охлаждает | my air conditioner is not cooling
+auto-mechanic | Service | регламент то для машины | car maintenance schedule
+hobby-maker | 3D | настройки слайсера для 3d печати | 3D printer settings for PETG
+moving | Company | как выбрать компанию для переезда | compare moving company quotes
+parent | School | сын плохо учится, поговори как быть | my son gets bad grades at school
+fitness-trainer | Running | план подготовки к марафону | marathon training plan
+restaurant-owner | Food | посчитай фудкост ресторана | calculate food cost for my restaurant

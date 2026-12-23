@@ -137,7 +137,15 @@ assert "FIRST DRAFT READY" in heavy and "FIRST DRAFT READY" not in light + told(
 os.environ["CLAUDE_PLUGIN_OPTION_FIRST_DRAFT_FOR"] = "none"; assert "FIRST DRAFT READY" not in told("taskoutfit 3: make me a landing page")
 del os.environ["CLAUDE_PLUGIN_OPTION_FIRST_DRAFT_FOR"]
 os.environ["CLAUDE_PLUGIN_OPTION_FIELD_RULES"] = "false"; assert "FIELD RULES" not in task_file(told("taskoutfit 3: make me a landing page"))
+assert "METHOD, " not in told("taskoutfit 1: the kitchen tap is leaking")
 del os.environ["CLAUDE_PLUGIN_OPTION_FIELD_RULES"]
+# Skill sets: found by the name of a profession or by a task, the lightest first; none is a normal answer.
+import tools
+assert tools.packs("School teacher")[0]["name"] == "teacher" and [k["name"] for k in tools.packs("accountant")[1]] == ["month-end-closer", "finance"] and tools.packs("plumber")[1] == [] and tools.packs("zzz") == (None, [])
+# A profession card arrives as text with one method, without its sources, so nobody opens a file for it.
+for card in (told("taskoutfit 1: the kitchen tap is leaking"), task_file(told("taskoutfit 3: the kitchen tap is leaking"))):
+    assert "FIELD RULES, Plumber (" in card and card.count("METHOD, ") == 1 and "Checks:" in card and "## Sources" not in card and "Other methods, open only" in card
+assert "METHOD, " not in told("taskoutfit 3: the kitchen tap is leaking")  # the worker has it, the chat does not pay for it
 os.environ["CLAUDE_PLUGIN_OPTION_WORKER_MODEL"] = "haiku"; assert 'model "haiku"' in r.orders(3) and 'model "opus"' in r.orders(4)
 rules = Path(os.environ["TASKOUTFIT_STATE"]) / "rules.md"; rules.write_text("Metric units. api_key = abcdef123456")
 os.environ["CLAUDE_PLUGIN_OPTION_RULES_FILE"] = str(rules); assert str(rules) in told("taskoutfit 1: make me a page") and str(rules) in task_file(told("taskoutfit 3: make me a page"))

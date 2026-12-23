@@ -112,7 +112,7 @@ def show(notes):
 def check():
     print(home.report())
     print(connect.report())
-    bad = [f for f in ("prompts/rules.md", "hooks/hooks.json", "skills/setup/SKILL.md", "fields/fields.json", "fields/professions.json", "tools/catalogue.json") if not (home.ROOT / f).is_file()]
+    bad = [f for f in ("prompts/rules.md", "hooks/hooks.json", "skills/setup/SKILL.md", "fields/fields.json", "fields/professions.json", "fields/methods/accountant.md", "tools/catalogue.json", "tools/packs.json") if not (home.ROOT / f).is_file()]
     if len(home.session_rules()) < 200 and home.has("rules"):
         bad.append("the rules for a new chat")
     print("✓ all files are in place" if not bad else "✗ missing: " + ", ".join(bad) + ". Reinstall the plugin.")

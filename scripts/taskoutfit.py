@@ -152,7 +152,7 @@ def write_task(folder, text, brief, rules):
     if rules:
         check = folder / f"check-{now}.md"
         check.write_text("\n\n".join(f"# {n}: thresholds\n{c}" for n, _, c in rules) + "\n", encoding="utf-8")
-        parts += [rules_line(rules), f"FOR THE CHECKERS: {check}"]
+        parts += [rules_part(rules, text), f"FOR THE CHECKERS: {check}"]
     task = folder / f"task-{now}.md"
     task.write_text("\n\n".join(p for p in parts if p) + "\n", encoding="utf-8")
     return task
@@ -164,8 +164,15 @@ def own_rules():
     return "THE PERSON'S OWN RULES (read before you start): " + ", ".join(map(str, files)) if files else ""
 
 
-def rules_line(rules):
-    return "FIELD RULES (read before you start): " + ", ".join(str(p) for _, p, _ in rules) if rules else ""
+def rules_part(rules, text):
+    """Detailed sets are long: the model opens them by path. A profession card and its one method are short: they are given at once."""
+    sets = [str(p) for _, p, _ in rules if p.parent.name != "professions"]
+    cards = [n for n, p, _ in rules if p.parent.name == "professions"]
+    parts = ["FIELD RULES (read before you start): " + ", ".join(sets)] if sets else []
+    if cards:
+        import fields
+        parts += [fields.ready(n, text) for n in cards]
+    return "\n\n".join(parts)
 
 
 def orders(level, task="", names=()):
@@ -461,7 +468,7 @@ def on_prompt(data, sid):
         task = write_task(chat.dir, text, brief, rules)
         shown = brief if brief.startswith("First learn") else ""  # the chat asks the question, the brief is in the file
     else:
-        shown = "\n\n".join(p for p in (brief, own_rules(), rules_line(rules)) if p)
+        shown = "\n\n".join(p for p in (brief, own_rules(), rules_part(rules, text)) if p)
     s.update(active=True, level=level, done=[], blocks=0, need="", same=0, worker=False, t=int(time.time()))
     chat.save()
     journal(what="start", chat=sid, level=level, labels=why, brief=made, fields=[n for n, _, _ in rules])

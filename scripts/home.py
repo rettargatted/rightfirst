@@ -15,7 +15,7 @@ KEEP, WEEK, BIG = 8, 7 * 86400, 1_000_000
 PARTS = {
     "pipeline": "determines the depth of checking for each request and returns work whose checks are outstanding",
     "brief": "develops a short request for something new into a full brief",
-    "fields": "rules of the relevant profession: 13 detailed standards and 139 professions and tasks",
+    "fields": "rules of the relevant profession: 13 detailed standards and 139 professions and tasks with working methods",
     "rules": "general working rules at the start of each chat",
     "memory": "stores your corrections and applies them in later work",
     "skills": "takes your installed skills into account and selects the suitable one",

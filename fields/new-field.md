@@ -18,7 +18,7 @@ Health, law, taxes, money: only official sources of the person's own country, wi
 3. At least 4 phrases in `tests/fields.py`, written the way people write: 3 that fit and 1 that looks similar but does not. `python3 tests/fields.py` shows no errors.
 4. Try it on one small real task. Fix or remove a rule that did not help or got in the way.
 
-A profession needs less: a card `professions/<name>.md` built like its neighbours, up to 2500 characters, a line in `professions.json`, one Russian and one English message in `tests/professions.txt`, then `python3 scripts/fields.py --page` and `python3 tests/professions.py`.
+A profession needs less: a card `professions/<name>.md` built like its neighbours, up to 2500 characters, a line in `professions.json`, one Russian and one English message in `tests/professions.txt`, three methods in `methods/<name>.md` built like the neighbouring files (a title, a comment with word stems, steps up to 700 characters), then `python3 scripts/fields.py --page` and `python3 tests/professions.py`.
 
 ## When to update
 A rule gets in the way, a threshold is out of date, or a person corrected the result: change the rule at once. Library versions and prices are not written into the sets, they are looked up on the day of work.
